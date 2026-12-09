@@ -1,1 +1,23 @@
-# itta-
+# Itta!
+
+"I went!" in Japanese. A travel stamp-rally app: places you save from TikTok or Instagram reels become planned stamps in a stamp book for each country, and you collect them by going there.
+
+## Run it
+
+Open `index.html` in a browser. Everything is in that one file (HTML, CSS and JavaScript), with no build step and no dependencies.
+
+Accounts, friends and the AI place finder only work when the app is opened from its Claude link. Opened as a plain file, stamps are saved in that browser only.
+
+## Features
+
+- Destination search with a book-opening intro, plus location and notification permissions
+- City map with planned and collected stamps, suggested places, routes and long-press
+- Country stamp books with a cover for each country and unique stamp designs
+- Rarity: Rare (sunrise, after dark, first of the trip), Epic (gold landmarks), Ultra rare
+- Opening hours, collections, and saves along your route
+- Trip recap story with a shareable sticker
+- Friends: usernames and friend codes, activity feed, reactions, sending places, leaderboard, achievements
+
+## Versions
+
+v1.8: performance pass. Tabs are cached, live updates are targeted, reactions update in place, off-screen map markers are skipped, and hidden tabs are pre-built when the app is idle.
