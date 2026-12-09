@@ -3,10 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.11</title>
+<title>Itta! App v1.12</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>/* web build: app icon and "Add to Home Screen" (Vercel site only) */
+if(/\.vercel\.app$/.test(location.hostname)){const add=(tag,a)=>{const e=document.createElement(tag);for(const k in a)e.setAttribute(k,a[k]);document.head.appendChild(e)};
+  add('link',{rel:'manifest',href:'/manifest.webmanifest'});add('link',{rel:'icon',href:'/icon.svg',type:'image/svg+xml'});add('link',{rel:'apple-touch-icon',href:'/apple-touch-icon.png'});
+  add('meta',{name:'theme-color',content:'#D85A4B'});add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});
+  add('meta',{name:'apple-mobile-web-app-title',content:'Itta!'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'})}</script>
 <script>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap";document.head.appendChild(l)}</script>
 <style>
 /* VOICE: a real, warm travel app; collectible and tidy, like a paper passport
@@ -1512,7 +1517,15 @@ function cityPlaces(){return [...LABELS,...(RECS[S.city]||[]).map(r=>({n:r.name,
 const findArea=n=>{const q=n.toLowerCase();return cityPlaces().find(p=>q.includes(p.n.toLowerCase())||p.n.toLowerCase().includes(q))||null};
 $('cSector').innerHTML=Object.entries(SECT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 function openShare(){renderReels();mode('r');$('bk').classList.remove('on');curBk=null;sheet('sShare')}
-$('share').onclick=lock(openShare,400);
+$('share').onclick=lock(openShare,400)
+/* web build: Android share menu. Sharing a reel to the installed app opens /?url=…&text=…&title=…
+   We wait until the map is showing, then open "Save a reel" with the link and caption filled in. */
+if(ON_WEB){const qp=new URLSearchParams(location.search),sText=(qp.get('text')||'').trim(),sTitle=/^(tiktok|instagram|youtube|threads|x|twitter)$/i.test((qp.get('title')||'').trim())?'':(qp.get('title')||'').trim();let sUrl=(qp.get('url')||'').trim();
+  if(sUrl||sText){if(!sUrl){const m=sText.match(/https?:\/\/\S+/);if(m)sUrl=m[0]}
+    const cap=[sTitle,sText.replace(sUrl,'')].map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).join(' ').slice(0,600);
+    try{history.replaceState(null,'',location.pathname)}catch(_){}
+    let tries=0;const iv=setInterval(()=>{if(++tries>1200){clearInterval(iv);return}if(!$('home').classList.contains('on')||!S.city)return;clearInterval(iv);
+      openShare();mode('r');$('fLink').value=/^https?:\/\//.test(sUrl)?sUrl:'';$('fCap').value=cap;toast('Reel added. Tap Find the place.')},500)}};
 function renderReels(){const B=$('sampleBox');B.innerHTML='<p class="sub" style="margin:0 0 10px">Example reels from people visiting '+esc(CITY.name)+'. Pick one to see how saving works.</p>';const saved=new Set(S.ghosts.map(g=>g.recId));
   (RECS[S.city]||[]).filter(r=>!r.sponsored&&!saved.has(r.id)).slice(0,4).forEach((r,i)=>{const b=document.createElement('button');b.className='reel';b.type='button';
   b.innerHTML=`<span class="thumb" style="background:${INK[(i+1)%INK.length]}">▶</span><span><b></b><small></small></span>`;b.querySelector('b').textContent=`“${r.blurb}”`;b.querySelector('small').textContent='Example reel · '+r.area;
