@@ -1,0 +1,111 @@
+# Itta!
+
+"I went!" in Japanese. Itta! is a travel stamp-rally app made for our design-thinking class in Tokyo. You save places from TikTok or Instagram reels, and each one becomes a **planned stamp** in that country's **stamp book**. When you go there and check in (with "I'm here" or GPS), the stamp is **collected** with an inked stamping animation.
+
+Target user: tourists, not locals. The core problem: saved reels get lost and never visited.
+
+## Tools
+
+- **One file, no build.** The whole app is `index.html`: plain HTML, CSS and JavaScript. No framework, bundler or npm packages. Don't add libraries.
+- **Hosting.** It's published as a Claude artifact. Shared features use the artifact capabilities through `window.claude.use(name)`:
+  - `user`: the Claude account (id, name, avatar)
+  - `db`: shared store for profiles, friends, published stamps, sends and reactions
+  - `sample`: the AI place finder that reads a reel's link, caption or screenshot
+  - `downloads`: saving and sharing the trip sticker
+  - `window.claude` can arrive late, so always go through `waitClaude()`. Never check for it only once at load.
+- **Local data.** Each person's stamps are kept in `localStorage` under `itta-app-v1`. Saving is debounced (`save()` then `flush()`).
+- **Fonts.** Playfair Display for headings, Plus Jakarta Sans for body text, from Google Fonts.
+
+## Folders
+
+```
+index.html   the whole app
+README.md    what it is and how to run it
+CLAUDE.md    this file
+```
+
+`index.html` is organised into commented sections, in this order:
+
+1. **Styles:** one `<style>` block per screen
+2. **Screens:** login, intro ("Where are you headed?"), book opening, permissions, home (map, Book, Friends, Profile tabs), country stamp book, sheets, place card, modals, trip recap, share
+3. **Script:**
+   - helpers and opening hours
+   - stamp motifs (`ICON`) and per-country frame styles (`CSTYLE`)
+   - `stamp()`, book covers (`CTRY`, `cover()`)
+   - cities and suggested places (`CITIES`, `RAW`/`RECS`, `GOLD`)
+   - state, map, routes, nearby alerts, place card, stamping
+   - collections, Book tab, country book, coach marks, trip recap
+   - saving reels, sticker
+   - accounts and friends, achievements, Profile tab, keyboard, boot
+
+## Team rules
+
+**Design**
+
+- Use the design system only:
+  - Coral `#D85A4B` (brand)
+  - Sage `#557A5C` (progress and collected)
+  - Cream `#FAF7F1` (paper)
+  - Charcoal `#2E2E2E` (text)
+- Don't change the colours, fonts, name or layouts without agreeing it as a team first.
+- It should feel like a collectible paper passport: organised and fun, never childish.
+
+**Code**
+
+- **Never push to `main`.** Make a branch, open a pull request, and get it merged.
+- **Keep it fast.**
+  - Re-render only what changed: there are cache keys for the Book, Friends and Profile tabs.
+  - Build the map from layers.
+  - No animations that loop forever in lists.
+  - Respect `prefers-reduced-motion`.
+- **Keep it accessible.**
+  - Buttons get labels.
+  - Text must be readable.
+  - Tap targets are at least 44 px.
+  - Esc closes the top layer.
+- **Write copy in plain English.** Short, friendly, and no jargon.
+
+**Privacy**
+
+- Friends see collected stamps only: place, date, time and rarity.
+- Notes, unvisited saves and live location are never shared.
+- Location is used live and never stored.
+
+**Honesty**
+
+- Suggested places and opening hours are examples and may be wrong.
+- Paid spots are labelled "Sponsored · example" until they're real.
+
+**Before opening a pull request, test the whole journey:**
+
+- sign-in
+- picking a city
+- saving a reel
+- the map
+- the country book
+- stamping
+- the recap and sticker
+- friends and reactions
+- switching tabs back and forth
+
+There should be no console errors. Bump the version in `<title>` and add a line to the README.
+
+## Who owns what
+
+The owner reviews pull requests that touch their area.
+
+| Area | What it covers | Owner |
+|---|---|---|
+| Product and concept | Itta! idea, user research, personas, priorities | _TBD_ |
+| Design system | Colours, type, layouts, mascot | _TBD_ |
+| Stamps and books | Stamp designs, country styles, covers, rarity | _TBD_ |
+| Map and location | Map, routes, nearby alerts, GPS check-in | _TBD_ |
+| Saving reels | Share flow, AI place finder, suggested places | _TBD_ |
+| Trip recap and sharing | Recap story, Traveller ID, sticker | _TBD_ |
+| Friends and accounts | Login, usernames, feed, reactions, sending places, achievements | _TBD_ |
+| Performance and testing | Speed, accessibility, end-to-end checks | _TBD_ |
+
+## Planned
+
+- Real GPS check-in alongside "I'm here"
+- Suggested places becoming paid placements
