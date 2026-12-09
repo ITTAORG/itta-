@@ -428,8 +428,7 @@ textarea.f{min-height:64px;resize:vertical}
       <form id="realBox">
         <label class="f" for="fLink">Reel link</label>
         <input class="f" id="fLink" type="text" inputmode="url" placeholder="https://www.tiktok.com/@…" autocomplete="off">
-        <label class="f" for="fCap">Where is it? <span style="font-weight:600;color:#6B6158">(optional, helps a lot)</span></label>
-        <textarea class="f" id="fCap" rows="2" placeholder="Paste the caption, or type the place"></textarea>
+        <input type="hidden" id="fCap">
         <details class="more"><summary id="shotSum">+ Add a screenshot</summary><input class="f" id="fShot" type="file" accept="image/*" style="padding:9px" aria-label="Screenshot of the reel"></details>
         <div style="margin-top:12px"><button class="btn" id="find" type="submit">Find the place</button></div>
         <div class="skel" id="aiSkel" hidden aria-hidden="true"></div>
@@ -1746,7 +1745,7 @@ $('realBox').addEventListener('submit',async e=>{
   e.preventDefault();let link=$('fLink').value.trim(),cap=$('fCap').value.trim();const shot=$('fShot').files[0]||null;
   const um=link.match(/https?:\/\/\S+/);if(um&&link!==um[0]){const rest=link.replace(um[0],'').replace(/\s+/g,' ').trim();link=um[0];$('fLink').value=link;if(rest&&!cap){cap=rest.slice(0,600);$('fCap').value=cap}}
   if(link&&!/^https?:\/\//.test(link)&&!cap){cap=link;link='';$('fCap').value=cap;$('fLink').value=''}
-  if(!ON_WEB&&link&&!cap&&!shot&&!aiWarned){aiWarned=true;$('aiMsg').textContent='A link alone rarely says where a place is, because the app can’t open TikTok or Instagram. Add the caption or a screenshot, or tap Find the place again to try anyway.';try{$('fCap').focus({preventScroll:true})}catch(_){}return}aiWarned=false;
+  if(!ON_WEB&&link&&!cap&&!shot&&!aiWarned){aiWarned=true;$('aiMsg').textContent='This version of the app can’t open TikTok or Instagram, so a link alone rarely says where a place is. Add a screenshot of the reel, or tap Find the place again to try anyway.';return}aiWarned=false;
   if(!link&&!cap&&!shot){$('aiMsg').textContent='Paste the reel link first.';return}
   const label=cap||(link?'Saved reel':'Reel screenshot');
   if(!sample&&!sampleTried){$('aiMsg').textContent='Connecting to the place finder… try again in a moment.';return}
