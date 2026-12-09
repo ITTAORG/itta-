@@ -141,7 +141,7 @@ function firstJson(t) {
   return null;
 }
 
-const buildPrompt = ({ link, cap, city, country, reel, shot, cover }) => `You identify the one real-world place a short travel video (TikTok / Instagram reel) is about, so a tourist can save it on a map.
+const buildPrompt = ({ link, cap, city, country, reel, shot, cover }) => `You identify the real-world places a short travel video (TikTok / Instagram reel) is about, so a tourist can save them on a map.
 The tourist is travelling in ${city || 'an unknown city'}${country ? ', ' + country : ''}. The reel is probably about somewhere there, but it may be about anywhere.
 
 What we know about the reel:
@@ -158,19 +158,19 @@ How to decide:
 1. A creator's location tag is the strongest clue. Use it unless it is clearly just a city or country name.
 2. Then a shop or place name in the caption, hashtags (often Japanese, e.g. #渋谷カフェ = Shibuya cafe) or on-screen text.
 3. Food or travel accounts often name the shop in 【brackets】 or after 📍. Use the shop's real name, not the dish.
-4. If several places appear, pick the main one the reel is about.
+4. Many reels feature several places ("5 cafés in Shibuya", a food crawl, a day plan). List every place the reel actually features, in the order they appear, up to 10. Skip places it only passes through or mentions in passing (the station it starts from, "near Shibuya"). If it is about one place, list just that one.
 5. Give the place's real coordinates from your knowledge. If you only know the neighbourhood, use its centre and say confidence "low".
-6. Do not invent a place. If the clues don't point to a specific place, return {"found":false}.
+6. Do not invent a place. Only list places the clues point to. If they don't point to any specific place, return {"found":false}.
 
 Return ONLY a JSON object, no other text:
-{"found":true,"name":"place name as a tourist would search it (English or romaji, keep the brand spelling)","local_name":"name in the local language if different, else null","area":"neighbourhood","city":"city","country":"country in English","lat":number,"lng":number,"category":"temple|shrine|tower|food|cafe|sweets|crossing|shop|bar|park|view","sector":"food|sights|shopping|cafes|nightlife","open":"HH:MM or null","close":"HH:MM or null","always_open":true|false,"famous_landmark":true|false,"confidence":"high|medium|low","clue":"which clue identified it, in a few words"}`;
+{"found":true,"places":[{"name":"place name as a tourist would search it (English or romaji, keep the brand spelling)","local_name":"name in the local language if different, else null","area":"neighbourhood","city":"city","country":"country in English","lat":number,"lng":number,"category":"temple|shrine|tower|food|cafe|sweets|crossing|shop|bar|park|view","sector":"food|sights|shopping|cafes|nightlife","open":"HH:MM or null","close":"HH:MM or null","always_open":true|false,"famous_landmark":true|false,"confidence":"high|medium|low","clue":"which clue identified it, in a few words"}]}`;
 
 const SEARCH_NOTE = `
 
-The clues above didn't clearly name the place. Use web search: search the caption's key words (a shop type + area + dish or feature, in Japanese if the caption is Japanese), and the creator's name with the area. Food and café sites (Tabelog, Hot Pepper, Retty, hamoni, Google Maps listings) often name the shop a viral video is about. Only answer found:true if a search result clearly matches the reel's details. Then reply with the same JSON object only.`;
+The clues above didn't clearly name the place or places. Use web search: search the caption's key words (a shop type + area + dish or feature, in Japanese if the caption is Japanese), and the creator's name with the area. Food and café sites (Tabelog, Hot Pepper, Retty, hamoni, Google Maps listings) often name the shop a viral video is about. Only include a place if a search result clearly matches the reel's details. Then reply with the same JSON object only.`;
 
 async function ask(KEY, content, search, ms) {
-  const body = { model: MODEL, max_tokens: search ? 1500 : 600, messages: [{ role: 'user', content }] };
+  const body = { model: MODEL, max_tokens: search ? 3000 : 2000, messages: [{ role: 'user', content }] };
   if (search) body.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', signal: AbortSignal.timeout(ms),
@@ -216,6 +216,14 @@ async function refine(r) {
   return r;
 }
 
+// One shape for the app: the first place at the top level (older app versions read that), plus places[] (up to 10).
+function norm(r) {
+  if (!r || !r.found) return { found: false };
+  const list = (Array.isArray(r.places) && r.places.length ? r.places : [r]).filter(p => p && p.name).slice(0, 10);
+  return list.length ? { found: true, places: list } : { found: false };
+}
+const allLow = r => !r.found || r.places.every(p => p.confidence === 'low');
+
 async function find({ link, cap, city, country, img }) {
   const KEY = process.env.ANTHROPIC_API_KEY;
   const reel = link ? await readReel(link) : null;
@@ -224,14 +232,14 @@ async function find({ link, cap, city, country, img }) {
   if (cover) content.push({ type: 'image', source: { type: 'base64', ...cover } });
   if (img) content.push({ type: 'image', source: { type: 'base64', media_type: img.media_type, data: img.data } });
   content.push({ type: 'text', text: buildPrompt({ link, cap, city, country, reel, shot: !!img, cover: !!cover }) });
-  let r = await ask(KEY, content, false, 18000);
+  let r = norm(await ask(KEY, content, false, 20000));
   // The reel didn't name the place (e.g. "a hidden café in Shibuya with tiramisu"): let Claude search the web
   // with the caption's clues, like a person would. Skipped if it already knows, or if there's nothing to search with.
-  if ((!r.found || r.confidence === 'low') && ((reel && reel.caption) || cap)) {
+  if (allLow(r) && ((reel && reel.caption) || cap)) {
     const more = [...content.slice(0, -1), { type: 'text', text: content[content.length - 1].text + SEARCH_NOTE }];
-    try { const r2 = await ask(KEY, more, true, 26000); if (r2.found && (!r.found || r2.confidence !== 'low')) r = { ...r2, searched: true }; } catch {}
+    try { const r2 = norm(await ask(KEY, more, true, 28000)); if (r2.found && (!r.found || !allLow(r2))) r = { ...r2, searched: true }; } catch {}
   }
-  if (r && r.found) r = await refine(r);
+  if (r.found) { const places = await Promise.all(r.places.map(refine)); r = { ...places[0], found: true, places, searched: r.searched }; }
   const read = reel ? { site: reel.site, caption: !!reel.caption, locationTag: reel.locationTag || null, cover: !!cover } : null;
   return { result: r, read };
 }
