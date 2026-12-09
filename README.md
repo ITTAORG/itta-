@@ -20,6 +20,7 @@ Accounts, friends and the AI place finder only work when the app is opened from 
 
 ## Versions
 
+v1.13: smoother map. While you drag or pinch, the map slides and scales what's already drawn instead of redrawing everything each frame (0 full redraws per drag, was about 30), then redraws once you stop. Spare tiles around the edges, a steadier zoom level, old tiles kept until new ones load, no tile fade-in flicker, and + / − glide (instant with reduced motion).
 v1.12: install it like an app. On the Vercel site, "Add to Home Screen" (iPhone: Safari › Share; Android: Chrome menu) gives Itta! its own icon and full screen. On Android, once it's added, Itta! shows up in the share menu: sharing a TikTok or Instagram reel opens "Save a reel" with the link and caption filled in. iPhones don't allow this for websites. The database setup is saved in `supabase/docs.sql`. Icons from Pratham's version.
 v1.11: a real street map on the Vercel site. Geoapify map tiles (OpenStreetMap data) are fetched through `api/tile.mjs` so the key stays secret, cached by Vercel for 30 days, and drawn under the stamps with the cream paper look. If tiles can't load, the hand-drawn paper map stays. Map code adapted from Pratham's Netlify version.
 v1.10: accounts and friends on the Vercel site, stored in Supabase (project `xlvuiosaoxejyjvdnyvn`, Tokyo). Each browser gets its own account automatically; you pick a username. Database rules make sure people can only change their own data, and places you send are only visible to you and the friend.

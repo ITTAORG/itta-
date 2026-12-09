@@ -65,6 +65,7 @@ CLAUDE.md    this file
 - **Keep it fast.**
   - Re-render only what changed: there are cache keys for the Book, Friends and Profile tabs.
   - Build the map from layers.
+  - Map gestures call `live()` (CSS transform on the svg, no redraw); `draw()` does the real redraw when the gesture settles. Measure the map with `mapRect()`, never `svg.getBoundingClientRect()` (the svg may be mid-transform).
   - No animations that loop forever in lists.
   - Respect `prefers-reduced-motion`.
 - **Keep it accessible.**
