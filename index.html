@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.8</title>
+<title>Itta! App v1.9</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1499,7 +1499,7 @@ ${shot?'A screenshot of the reel is attached: read any place name, location tag,
 Use every clue you have: the account name or words in the link, the caption, and the screenshot.
 Return ONLY a JSON object: {"found":true|false,"name":"short place name","area":"neighbourhood","city":"city","country":"country name in English","lat":number,"lng":number,"category":"temple|shrine|tower|food|cafe|sweets|crossing|shop|bar|park|view","sector":"food|sights|shopping|cafes|nightlife","open":"HH:MM or null","close":"HH:MM or null","always_open":true|false,"famous_landmark":true|false,"confidence":"high|medium|low"}
 Use your best knowledge of the real coordinates and usual opening hours; use null for hours you don't know. If only a neighbourhood is named, use its centre with confidence "low". If you cannot tell, return {"found":false}.`;
-  try{let r;const o={modelTier:shot?'default':'quick',signal:ac.signal};if(shot){try{const lim=await sample.limits();if(lim&&lim.images)o.images=[shot]}catch(_){}}if(typeof sample.json==='function')r=await sample.json(prompt,o);else{const t=(await sample(prompt,o)).text||'';const m=t.match(/\{[\s\S]*\}/);r=m?JSON.parse(m[0]):null}
+  try{let r;const o={modelTier:shot?'default':'quick',signal:ac.signal};if(ON_WEB)o.fields={link,cap,city:CITY.name,country:CITY.country};if(shot){try{const lim=await sample.limits();if(lim&&lim.images)o.images=[shot]}catch(_){}}if(typeof sample.json==='function')r=await sample.json(prompt,o);else{const t=(await sample(prompt,o)).text||'';const m=t.match(/\{[\s\S]*\}/);r=m?JSON.parse(m[0]):null}
     if(ac.signal.aborted)throw{code:'timeout'};
     if(!r||!r.found||!isFinite(+r.lat)||!isFinite(+r.lng)){confirmG({name:label.slice(0,60),known:false,link,conf:'typed'});$('cMeta').textContent=shot||cap?'Type it below, or save it without a pin':'The link alone wasn’t enough. Add a screenshot of the reel, or type the place below'}
     else{const hours=r.always_open===true?'24h':okHM(r.open)&&okHM(r.close)?{o:String(r.open),c:String(r.close)}:null;
@@ -1811,7 +1811,14 @@ renderLoginHero();if(S.onboarded&&S.city){setCity();show('home');requestAnimatio
 initCloud();
 setInterval(()=>{if(!document.hidden&&$('home').classList.contains('on')){draw();routeBar();if(!$('book').classList.contains('off'))markBook()}},60000);
 let sampleTried=false;
-(async()=>{try{const c=await waitClaude();if(c){const s=await c.use('sample');if(s)sample=s}}catch(_){}sampleTried=true})();
+/* ---------- web build (Vercel): place finder through /api/find ---------- */
+// As a Claude artifact the app uses window.claude. On the Vercel site there is no
+// window.claude, so the place finder goes to our own /api/find function instead.
+const ON_WEB=/\.vercel\.app$/.test(location.hostname);
+async function shrinkShot(file){const url=URL.createObjectURL(file);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return{media_type:'image/jpeg',data:c.toDataURL('image/jpeg',.82).split(',')[1]}}catch(_){return null}finally{URL.revokeObjectURL(url)}}
+const webSample={limits:async()=>({images:true}),async json(_prompt,o={}){const f=o.fields||{};const image=o.images&&o.images[0]?await shrinkShot(o.images[0]):null;const res=await fetch('/api/find',{method:'POST',signal:o.signal,headers:{'content-type':'application/json'},body:JSON.stringify({link:f.link||'',caption:f.cap||'',city:f.city||'',country:f.country||'',image})});let j={};try{j=await res.json()}catch(_){}if(!res.ok)throw{code:j.code||'upstream'};return j.result||{found:false}}};
+(async()=>{if(ON_WEB){try{const r=await fetch('/api/find',{cache:'no-store'});const j=await r.json();if(j&&j.ready)sample=webSample}catch(_){}sampleTried=true;return}
+  try{const c=await waitClaude();if(c){const s=await c.use('sample');if(s)sample=s}}catch(_){}sampleTried=true})();
 }
 </script>
 </body>

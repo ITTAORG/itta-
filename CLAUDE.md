@@ -13,6 +13,7 @@ Target user: tourists, not locals. The core problem: saved reels get lost and ne
   - `sample`: the AI place finder that reads a reel's link, caption or screenshot
   - `downloads`: saving and sharing the trip sticker
   - `window.claude` can arrive late, so always go through `waitClaude()`. Never check for it only once at load.
+- **Vercel site.** `main` also deploys to https://itta-five.vercel.app. There is no `window.claude` there, so when the address ends in `.vercel.app` (`ON_WEB`) the place finder calls `/api/find` instead. Its key is `ANTHROPIC_API_KEY` in Vercel › Settings › Environment Variables, never in the code. Accounts, friends and sticker downloads only work in the Claude artifact for now.
 - **Local data.** Each person's stamps are kept in `localStorage` under `itta-app-v1`. Saving is debounced (`save()` then `flush()`).
 - **Fonts.** Playfair Display for headings, Plus Jakarta Sans for body text, from Google Fonts.
 
@@ -20,6 +21,7 @@ Target user: tourists, not locals. The core problem: saved reels get lost and ne
 
 ```
 index.html   the whole app
+api/find.mjs the AI place finder for the Vercel site (no packages)
 README.md    what it is and how to run it
 CLAUDE.md    this file
 ```

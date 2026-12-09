@@ -20,4 +20,6 @@ Accounts, friends and the AI place finder only work when the app is opened from 
 
 ## Versions
 
+v1.9: the Vercel site (itta-five.vercel.app) gets the AI place finder through `api/find.mjs`. The Anthropic key is set in Vercel's environment variables, never in the code. Accounts and friends still need the Claude artifact.
+
 v1.8: performance pass. Tabs are cached, live updates are targeted, reactions update in place, off-screen map markers are skipped, and hidden tabs are pre-built when the app is idle.
