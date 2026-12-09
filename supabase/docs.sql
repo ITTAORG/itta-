@@ -47,3 +47,48 @@ create policy "delete own docs" on public.docs for delete to authenticated
 create or replace function public.docs_touch() returns trigger language plpgsql set search_path = '' as $$
 begin new.updated_at := now(); return new; end $$;
 create trigger docs_touch before update on public.docs for each row execute function public.docs_touch();
+
+-- ---------------------------------------------------------------------------
+-- Applied 2026-12-09 as migration "itta_login_and_vault".
+-- 1. Private backup of each person's stamp book ("vault"): readable only by its owner.
+alter table public.docs drop constraint docs_col_check;
+alter table public.docs add constraint docs_col_check check (col in ('profiles','pub','links','sends','reactions','usernames','vault'));
+drop policy "read shared docs" on public.docs;
+create policy "read shared docs" on public.docs for select to authenticated
+  using (
+    owner = (select auth.uid())
+    or (col not in ('sends','vault'))
+    or (col = 'sends' and data->'to' ? (select auth.uid())::text)
+  );
+
+-- 2. Username + password. Called by a signed-in person for their OWN account and their OWN username.
+-- The password is stored only as a bcrypt hash. Login email is internal (username@users.itta.invalid):
+-- no emails are ever sent to it. There is no password reset.
+create or replace function public.set_login(p_username text, p_password text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  em text;
+begin
+  if uid is null then raise exception 'Not signed in' using errcode = '28000'; end if;
+  if p_username is null or p_username !~ '^[a-z0-9._]{3,20}$' then raise exception 'Bad username' using errcode = '22023'; end if;
+  if p_password is null or char_length(p_password) < 8 or octet_length(p_password) > 72 then
+    raise exception 'Password must be 8 to 72 characters' using errcode = '22023'; end if;
+  if not exists (select 1 from public.docs where col = 'usernames' and id = p_username and owner = uid) then
+    raise exception 'That username isn''t yours' using errcode = '42501'; end if;
+  em := p_username || '@users.itta.invalid';
+  update auth.users set
+    email = em,
+    encrypted_password = extensions.crypt(p_password, extensions.gen_salt('bf', 10)),
+    email_confirmed_at = coalesce(email_confirmed_at, now()),
+    is_anonymous = false,
+    raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"provider":"email","providers":["email"]}'::jsonb,
+    updated_at = now()
+  where id = uid;
+  insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+  values (gen_random_uuid(), uid, uid::text, 'email',
+          jsonb_build_object('sub', uid::text, 'email', em, 'email_verified', true), now(), now(), now())
+  on conflict (provider_id, provider) do update set identity_data = excluded.identity_data, updated_at = now();
+end $$;
+revoke all on function public.set_login(text, text) from public, anon;
+grant execute on function public.set_login(text, text) to authenticated;
