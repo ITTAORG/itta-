@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.14</title>
+<title>Itta! App v1.15</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1594,13 +1594,13 @@ $('realBox').addEventListener('submit',async e=>{
   e.preventDefault();let link=$('fLink').value.trim(),cap=$('fCap').value.trim();const shot=$('fShot').files[0]||null;
   const um=link.match(/https?:\/\/\S+/);if(um&&link!==um[0]){const rest=link.replace(um[0],'').replace(/\s+/g,' ').trim();link=um[0];$('fLink').value=link;if(rest&&!cap){cap=rest.slice(0,600);$('fCap').value=cap}}
   if(link&&!/^https?:\/\//.test(link)&&!cap){cap=link;link='';$('fCap').value=cap;$('fLink').value=''}
-  if(link&&!cap&&!shot&&!aiWarned){aiWarned=true;$('aiMsg').textContent='A link alone rarely says where a place is, because the app can’t open TikTok or Instagram. Add the caption or a screenshot, or tap Find the place again to try anyway.';try{$('fCap').focus({preventScroll:true})}catch(_){}return}aiWarned=false;
+  if(!ON_WEB&&link&&!cap&&!shot&&!aiWarned){aiWarned=true;$('aiMsg').textContent='A link alone rarely says where a place is, because the app can’t open TikTok or Instagram. Add the caption or a screenshot, or tap Find the place again to try anyway.';try{$('fCap').focus({preventScroll:true})}catch(_){}return}aiWarned=false;
   if(!link&&!cap&&!shot){$('aiMsg').textContent='Paste the reel link first.';return}
   const label=cap||(link?'Saved reel':'Reel screenshot');
   if(!sample&&!sampleTried){$('aiMsg').textContent='Connecting to the place finder… try again in a moment.';return}
   if(!sample){$('aiMsg').textContent='';confirmG({name:label.slice(0,60),known:false,link,conf:'typed'});$('cMeta').textContent='The place finder isn’t available here. Type the place below, or save it without a pin.';return}
   if(navigator.onLine===false){$('aiMsg').textContent='You’re offline. Save it now and add the place later.';confirmG({name:label.slice(0,60),known:false,link,conf:'typed'});return}
-  const b=$('find');if(b.disabled)return;b.disabled=true;b.textContent='Finding the place…';$('aiMsg').textContent='';$('aiSkel').hidden=false;const ac=new AbortController();aiAbort=ac;const tm=setTimeout(()=>ac.abort(),20000);
+  const b=$('find');if(b.disabled)return;b.disabled=true;b.textContent=ON_WEB&&link?'Reading the reel…':'Finding the place…';$('aiMsg').textContent='';$('aiSkel').hidden=false;const ac=new AbortController();aiAbort=ac;const tm=setTimeout(()=>ac.abort(),ON_WEB?40000:20000);
   const prompt=`You identify the real-world place a short travel video (TikTok/Instagram reel) is about. The user is travelling in ${CITY.name}, ${CITY.country}, but the reel may be about anywhere.
 Video link: ${link||'(none)'}
 Caption: ${cap?cap.slice(0,800):'(not given)'}
