@@ -13,7 +13,7 @@ Target user: tourists, not locals. The core problem: saved reels get lost and ne
   - `sample`: the AI place finder that reads a reel's link, caption or screenshot
   - `downloads`: saving and sharing the trip sticker
   - `window.claude` can arrive late, so always go through `waitClaude()`. Never check for it only once at load.
-- **Vercel site.** `main` also deploys to https://itta-five.vercel.app. There is no `window.claude` there, so when the address ends in `.vercel.app` (`ON_WEB`) the place finder calls `/api/find` instead. Its key is `ANTHROPIC_API_KEY` in Vercel › Settings › Environment Variables, never in the code. Accounts and friends use Supabase on the Vercel site (see below). Sticker downloads fall back to a normal link.
+- **Vercel site.** `main` also deploys to https://itta-five.vercel.app. There is no `window.claude` there, so when the address ends in `.vercel.app` (`ON_WEB`) the place finder calls `/api/find` instead. Its key is `ANTHROPIC_API_KEY` in Vercel › Settings › Environment Variables, never in the code. Accounts and friends use Supabase on the Vercel site (see below). Sticker downloads fall back to a normal link. The street map comes from `/api/tile` (`drawTiles()`, only when `ON_WEB`), using `GEOAPIFY_API_KEY`; tiles sit under the stamps with `mix-blend-mode: multiply`, the OpenStreetMap · Geoapify credit must stay visible on the map, and the paper map is the fallback.
 - **Supabase (Vercel site only).** Project `xlvuiosaoxejyjvdnyvn` (Tokyo). One table, `public.docs` (`col`, `id`, `owner`, `data`), stands in for the artifact's `db`; the code that talks to it is the "web build" section near `waitClaude()`, with plain `fetch`, no Supabase library. Each browser signs in anonymously (Authentication › "Allow anonymous sign-ins" must stay on). Row-level security enforces the privacy rules: you can only write your own documents, usernames must point at you, and `sends` are visible only to sender and recipient. Friends' updates arrive by checking every 8 seconds. The publishable key in the code is meant to be public; never put the secret or service-role key in the code.
 - **Local data.** Each person's stamps are kept in `localStorage` under `itta-app-v1`. Saving is debounced (`save()` then `flush()`).
 - **Fonts.** Playfair Display for headings, Plus Jakarta Sans for body text, from Google Fonts.
@@ -23,6 +23,8 @@ Target user: tourists, not locals. The core problem: saved reels get lost and ne
 ```
 index.html   the whole app
 api/find.mjs the AI place finder for the Vercel site (no packages)
+api/tile.mjs street map tiles for the Vercel site (Geoapify, key stays on the server)
+vercel.json  sends /api/tile/z/x/y to api/tile.mjs
 README.md    what it is and how to run it
 CLAUDE.md    this file
 ```

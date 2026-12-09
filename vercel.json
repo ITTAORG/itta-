@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/api/tile/:z/:x/:y", "destination": "/api/tile?z=:z&x=:x&y=:y" }
+  ]
+}

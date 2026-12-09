@@ -20,6 +20,7 @@ Accounts, friends and the AI place finder only work when the app is opened from 
 
 ## Versions
 
+v1.11: a real street map on the Vercel site. Geoapify map tiles (OpenStreetMap data) are fetched through `api/tile.mjs` so the key stays secret, cached by Vercel for 30 days, and drawn under the stamps with the cream paper look. If tiles can't load, the hand-drawn paper map stays. Map code adapted from Pratham's Netlify version.
 v1.10: accounts and friends on the Vercel site, stored in Supabase (project `xlvuiosaoxejyjvdnyvn`, Tokyo). Each browser gets its own account automatically; you pick a username. Database rules make sure people can only change their own data, and places you send are only visible to you and the friend.
 v1.9: the Vercel site (itta-five.vercel.app) gets the AI place finder through `api/find.mjs`. The Anthropic key is set in Vercel's environment variables, never in the code. Accounts and friends still need the Claude artifact.
 
