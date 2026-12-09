@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.16</title>
-<meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
+<title>Itta! App v1.17</title>
+<meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* web build: app icon and "Add to Home Screen" (Vercel site only) */
@@ -428,8 +428,7 @@ textarea.f{min-height:64px;resize:vertical}
       <form id="realBox">
         <label class="f" for="fLink">Reel link</label>
         <input class="f" id="fLink" type="text" inputmode="url" placeholder="https://www.tiktok.com/@…" autocomplete="off">
-        <label class="f" for="fCap">Where is it? <span style="font-weight:600;color:#6B6158">(optional, helps a lot)</span></label>
-        <textarea class="f" id="fCap" rows="2" placeholder="Paste the caption, or type the place"></textarea>
+        <input type="hidden" id="fCap">
         <details class="more"><summary id="shotSum">+ Add a screenshot</summary><input class="f" id="fShot" type="file" accept="image/*" style="padding:9px" aria-label="Screenshot of the reel"></details>
         <div style="margin-top:12px"><button class="btn" id="find" type="submit">Find the place</button></div>
         <div class="skel" id="aiSkel" hidden aria-hidden="true"></div>
@@ -454,6 +453,31 @@ textarea.f{min-height:64px;resize:vertical}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn lite" id="useTyped" type="button">Use this</button><button class="btn lite" id="unknown" type="button">Save without pin</button></div>
         <div class="msg" id="typeMsg" role="status"></div>
       </details>
+    </section>
+
+<style>
+#sMulti .mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+#sMulti .mhead .link{flex:none}
+.picks{display:grid;gap:8px;margin:8px 0 14px}
+.pick{display:grid;grid-template-columns:26px 52px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:8px 12px;min-height:68px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.pick:has(input:checked){border-color:var(--red);background:#FFF6F2}
+.pick input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border-radius:8px;border:2px solid #C9AA88;background:#fff;display:grid;place-items:center;cursor:pointer}
+.pick input:checked{background:var(--red);border-color:var(--red)}
+.pick input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.pick input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pick svg{width:52px;height:52px}
+.pick b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick small{display:block;color:var(--soft);font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick.dup{opacity:.55;cursor:default}
+</style>
+    <!-- SEVERAL PLACES IN ONE REEL -->
+    <section class="sheet" id="sMulti" aria-label="Places in this reel">
+      <div class="grab"></div>
+      <h2 class="h1" id="muTitle">Places in this reel</h2>
+      <div class="mhead"><span class="sub" id="muSub">Pick the ones you want to collect.</span><button class="link" id="muAll" type="button">Clear all</button></div>
+      <div class="picks" id="muList" role="group" aria-labelledby="muTitle"></div>
+      <button class="btn" id="muGo" type="button">Add stamps</button>
+      <button class="link" id="muType" type="button" style="display:block;margin:4px auto 0">Not right? Type the place yourself</button>
     </section>
 
     <!-- CHANGE TRIP -->
@@ -1188,7 +1212,7 @@ const lock=(fn,ms=500)=>{let t=-1e9;const w=function(...a){const n=performance.n
 const ctry=g=>g.country||'Japan';
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 function show(id){['login','intro','perms','home'].forEach(s=>$(s).classList.toggle('on',s===id))}
-const SHEETS=['sShare','sConfirm','sDest','sRoute','sTrip','sPress','sAdd','sFriend','sSend'];
+const SHEETS=['sShare','sConfirm','sMulti','sDest','sRoute','sTrip','sPress','sAdd','sFriend','sSend'];
 function sheet(id){if(id!=='sShare'&&aiAbort){aiAbort.abort();aiAbort=null}SHEETS.forEach(s=>$(s).classList.toggle('on',s===id));$('dim').classList.toggle('on',!!id)}
 $('dim').onclick=()=>{sheet(null);closeCol()};
 let CITY=null,C0={lat:35.6775,lng:139.73};
@@ -1694,30 +1718,54 @@ function commit(c,quiet){if(!c)return;if(c.recId){const ex=S.ghosts.find(x=>x.re
   const mb=$('miniBk');mb.classList.remove('bump');void mb.offsetWidth;mb.classList.add('bump');
   if(!quiet&&$('vBook').getAttribute('aria-pressed')==='true')view('map');renderAll();if(curBk)renderBk();
   toast(`Planned stamp added to your ${g.country} book`);return g}
+/* several places in one reel: pick some or all */
+function toCand(x,link){const hours=x.always_open===true?'24h':okHM(x.open)&&okHM(x.close)?{o:String(x.open),c:String(x.close)}:null;
+  return{gold:x.famous_landmark===true,name:String(x.name||'Saved place').slice(0,80),country:String(x.country||CITY.country),city:String(x.city||''),area:String(x.area||''),cat:String(x.category||'view'),sector:String(x.sector||''),hours,lat:+x.lat,lng:+x.lng,known:true,link,conf:['high','medium','low'].includes(x.confidence)?x.confidence:'low',clue:x.clue?String(x.clue).slice(0,110):''}}
+const placesOf=r=>(Array.isArray(r&&r.places)&&r.places.length?r.places:[r]).filter(x=>x&&x.found!==false&&x.name&&x.lat!=null&&x.lng!=null&&isFinite(+x.lat)&&isFinite(+x.lng)).slice(0,10);
+let multi=null;
+function confirmMany(list,label,link){
+  multi={label,link,items:list.map(c=>{const cat=CATS.includes(c.cat)?c.cat:'view',it={...c,cat,sector:SECT[c.sector]?c.sector:CAT2S[cat]||'sights'};it.dup=S.ghosts.some(g=>String(g.name).toLowerCase()===it.name.toLowerCase()&&ctry(g)===it.country);it.on=!it.dup;return it})};
+  const L=$('muList');L.innerHTML='';
+  multi.items.forEach((it,i)=>{const lb=document.createElement('label');lb.className='pick'+(it.dup?' dup':'');lb.innerHTML=`<input type="checkbox"${it.on?' checked':''}${it.dup?' disabled':''}>`+stamp({...it,id:'mu'+i},false,0)+'<span><b></b><small></small></span>';
+    lb.querySelector('b').textContent=it.name;lb.querySelector('small').textContent=it.dup?'Already in your book':[it.area,it.city&&it.city!==CITY.name?it.city:'',hrs(it).label].filter(Boolean).join(' · ');
+    lb.querySelector('input').onchange=e=>{it.on=e.target.checked;muSync()};L.appendChild(lb)});
+  $('muTitle').textContent=`${list.length} places in this reel`;muSync();sheet('sMulti')}
+function muSync(){if(!multi)return;const ok=multi.items.filter(x=>!x.dup),n=ok.filter(x=>x.on).length;
+  $('muGo').textContent=!ok.length?'Nothing new to add':n?`Add ${n} ${n===1?'stamp':'stamps'}`:'Pick at least one';$('muGo').disabled=!n;
+  $('muAll').textContent=n===ok.length?'Clear all':'Select all';$('muAll').hidden=!ok.length;$('muSub').textContent=ok.length?'Pick the ones you want to collect.':'You’ve already saved all of these.'}
+$('muAll').onclick=()=>{if(!multi)return;const ok=multi.items.filter(x=>!x.dup),all=ok.every(x=>x.on);ok.forEach(x=>x.on=!all);[...$('muList').querySelectorAll('input')].forEach((inp,i)=>{if(!multi.items[i].dup)inp.checked=multi.items[i].on});muSync()};
+$('muGo').onclick=lock(()=>{if(!multi)return;const pick=multi.items.filter(x=>x.on&&!x.dup);if(!pick.length)return;multi=null;
+  for(const it of pick){const {dup,on,clue,...c}=it;commit(c,true)}
+  const here=pick.filter(x=>inCity(x));if(here.length>1){const la=here.map(x=>x.lat),lo=here.map(x=>x.lng);frame([Math.min(...la),Math.min(...lo)],[Math.max(...la),Math.max(...lo)]);draw()}
+  if($('vBook').getAttribute('aria-pressed')==='true')view('map');
+  const cs=[...new Set(pick.map(x=>x.country))];toast(`${pick.length} planned ${pick.length===1?'stamp':'stamps'} added`+(cs.length===1?` to your ${cs[0]} book`:''))},800);
+$('muType').onclick=()=>{if(!multi)return;const m=multi;multi=null;confirmG({name:String(m.label).slice(0,60),known:false,link:m.link,conf:'typed'})};
 const okHM=s=>/^\d{1,2}:\d{2}$/.test(String(s||''));
 $('realBox').addEventListener('submit',async e=>{
   e.preventDefault();let link=$('fLink').value.trim(),cap=$('fCap').value.trim();const shot=$('fShot').files[0]||null;
   const um=link.match(/https?:\/\/\S+/);if(um&&link!==um[0]){const rest=link.replace(um[0],'').replace(/\s+/g,' ').trim();link=um[0];$('fLink').value=link;if(rest&&!cap){cap=rest.slice(0,600);$('fCap').value=cap}}
   if(link&&!/^https?:\/\//.test(link)&&!cap){cap=link;link='';$('fCap').value=cap;$('fLink').value=''}
-  if(!ON_WEB&&link&&!cap&&!shot&&!aiWarned){aiWarned=true;$('aiMsg').textContent='A link alone rarely says where a place is, because the app can’t open TikTok or Instagram. Add the caption or a screenshot, or tap Find the place again to try anyway.';try{$('fCap').focus({preventScroll:true})}catch(_){}return}aiWarned=false;
+  if(!ON_WEB&&link&&!cap&&!shot&&!aiWarned){aiWarned=true;$('aiMsg').textContent='This version of the app can’t open TikTok or Instagram, so a link alone rarely says where a place is. Add a screenshot of the reel, or tap Find the place again to try anyway.';return}aiWarned=false;
   if(!link&&!cap&&!shot){$('aiMsg').textContent='Paste the reel link first.';return}
   const label=cap||(link?'Saved reel':'Reel screenshot');
   if(!sample&&!sampleTried){$('aiMsg').textContent='Connecting to the place finder… try again in a moment.';return}
   if(!sample){$('aiMsg').textContent='';confirmG({name:label.slice(0,60),known:false,link,conf:'typed'});$('cMeta').textContent='The place finder isn’t available here. Type the place below, or save it without a pin.';return}
   if(navigator.onLine===false){$('aiMsg').textContent='You’re offline. Save it now and add the place later.';confirmG({name:label.slice(0,60),known:false,link,conf:'typed'});return}
-  const b=$('find');if(b.disabled)return;b.disabled=true;b.textContent=ON_WEB&&link?'Reading the reel…':'Finding the place…';$('aiMsg').textContent='';$('aiSkel').hidden=false;const ac=new AbortController();aiAbort=ac;const tm=setTimeout(()=>ac.abort(),ON_WEB?40000:20000);
-  const prompt=`You identify the real-world place a short travel video (TikTok/Instagram reel) is about. The user is travelling in ${CITY.name}, ${CITY.country}, but the reel may be about anywhere.
+  const b=$('find');if(b.disabled)return;b.disabled=true;b.textContent=ON_WEB&&link?'Reading the reel…':'Finding the place…';$('aiMsg').textContent='';$('aiSkel').hidden=false;const ac=new AbortController();aiAbort=ac;const tm=setTimeout(()=>ac.abort(),ON_WEB?58000:25000);
+  const prompt=`You identify the real-world places a short travel video (TikTok/Instagram reel) is about. The user is travelling in ${CITY.name}, ${CITY.country}, but the reel may be about anywhere.
 Video link: ${link||'(none)'}
 Caption: ${cap?cap.slice(0,800):'(not given)'}
 ${shot?'A screenshot of the reel is attached: read any place name, location tag, sign, caption or text on screen.':''}
 Use every clue you have: the account name or words in the link, the caption, and the screenshot.
-Return ONLY a JSON object: {"found":true|false,"name":"short place name","area":"neighbourhood","city":"city","country":"country name in English","lat":number,"lng":number,"category":"temple|shrine|tower|food|cafe|sweets|crossing|shop|bar|park|view","sector":"food|sights|shopping|cafes|nightlife","open":"HH:MM or null","close":"HH:MM or null","always_open":true|false,"famous_landmark":true|false,"confidence":"high|medium|low"}
+If the reel shows several different places (a list, a food crawl, a day plan), include every one of them in "places", in the order they appear, up to 10. Skip places it only passes through, like the station it starts from. If it is about one place, "places" has one item.
+Return ONLY a JSON object: {"found":true|false,"places":[{"name":"short place name","area":"neighbourhood","city":"city","country":"country name in English","lat":number,"lng":number,"category":"temple|shrine|tower|food|cafe|sweets|crossing|shop|bar|park|view","sector":"food|sights|shopping|cafes|nightlife","open":"HH:MM or null","close":"HH:MM or null","always_open":true|false,"famous_landmark":true|false,"confidence":"high|medium|low"}]}
 Use your best knowledge of the real coordinates and usual opening hours; use null for hours you don't know. If only a neighbourhood is named, use its centre with confidence "low". If you cannot tell, return {"found":false}.`;
   try{let r;const o={modelTier:shot?'default':'quick',signal:ac.signal};if(ON_WEB)o.fields={link,cap,city:CITY.name,country:CITY.country};if(shot){try{const lim=await sample.limits();if(lim&&lim.images)o.images=[shot]}catch(_){}}if(typeof sample.json==='function')r=await sample.json(prompt,o);else{const t=(await sample(prompt,o)).text||'';const m=t.match(/\{[\s\S]*\}/);r=m?JSON.parse(m[0]):null}
     if(ac.signal.aborted)throw{code:'timeout'};
-    if(!r||!r.found||!isFinite(+r.lat)||!isFinite(+r.lng)){confirmG({name:label.slice(0,60),known:false,link,conf:'typed'});$('cMeta').textContent=shot||cap?'Type it below, or save it without a pin':ON_WEB?'The reel didn’t say where this is. Add a screenshot, or type the place below':'The link alone wasn’t enough. Add a screenshot of the reel, or type the place below'}
-    else{const hours=r.always_open===true?'24h':okHM(r.open)&&okHM(r.close)?{o:String(r.open),c:String(r.close)}:null;
-      confirmG({gold:r.famous_landmark===true,name:String(r.name||'Saved place'),country:String(r.country||CITY.country),city:String(r.city||''),area:String(r.area||''),cat:String(r.category||'view'),sector:String(r.sector||''),hours,lat:+r.lat,lng:+r.lng,known:true,link,conf:['high','medium','low'].includes(r.confidence)?r.confidence:'low'});if(ON_WEB&&r.clue)$('cMeta').textContent+=' · '+String(r.clue).slice(0,110)}
+    const list=r&&r.found?placesOf(r).map(x=>toCand(x,link)):[];
+    if(!list.length){confirmG({name:label.slice(0,60),known:false,link,conf:'typed'});$('cMeta').textContent=shot||cap?'Type it below, or save it without a pin':ON_WEB?'The reel didn’t say where this is. Add a screenshot, or type the place below':'The link alone wasn’t enough. Add a screenshot of the reel, or type the place below'}
+    else if(list.length>1)confirmMany(list,label,link);
+    else{const {clue,...c}=list[0];confirmG(c);const cl=clue||(r.clue?String(r.clue).slice(0,110):'');if(ON_WEB&&cl)$('cMeta').textContent+=' · '+cl}
   }catch(err){if(aiAbort!==ac)return;$('aiMsg').textContent=err&&err.code==='rate_limited'?'The AI is busy, try again in a minute.':(ac.signal.aborted||err&&err.code==='timeout')?'That took too long. Check your connection, or type the place yourself.':'Couldn’t reach the AI. Try an example reel.'}
   finally{clearTimeout(tm);if(aiAbort===ac)aiAbort=null;b.disabled=false;b.textContent='Find the place';$('aiSkel').hidden=true}
 });

@@ -7,7 +7,7 @@
   ],
   "functions": {
     "api/find.mjs": {
-      "maxDuration": 40
+      "maxDuration": 60
     }
   }
 }
