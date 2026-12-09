@@ -165,6 +165,27 @@ How to decide:
 Return ONLY a JSON object, no other text:
 {"found":true,"name":"place name as a tourist would search it (English or romaji, keep the brand spelling)","local_name":"name in the local language if different, else null","area":"neighbourhood","city":"city","country":"country in English","lat":number,"lng":number,"category":"temple|shrine|tower|food|cafe|sweets|crossing|shop|bar|park|view","sector":"food|sights|shopping|cafes|nightlife","open":"HH:MM or null","close":"HH:MM or null","always_open":true|false,"famous_landmark":true|false,"confidence":"high|medium|low","clue":"which clue identified it, in a few words"}`;
 
+const SEARCH_NOTE = `
+
+The clues above didn't clearly name the place. Use web search: search the caption's key words (a shop type + area + dish or feature, in Japanese if the caption is Japanese), and the creator's name with the area. Food and café sites (Tabelog, Hot Pepper, Retty, hamoni, Google Maps listings) often name the shop a viral video is about. Only answer found:true if a search result clearly matches the reel's details. Then reply with the same JSON object only.`;
+
+async function ask(KEY, content, search, ms) {
+  const body = { model: MODEL, max_tokens: search ? 1500 : 600, messages: [{ role: 'user', content }] };
+  if (search) body.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', signal: AbortSignal.timeout(ms),
+    headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (res.status === 429 || res.status === 529) throw { code: 'rate_limited' };
+  if (!res.ok) { console.error('anthropic', res.status, (await res.text()).slice(0, 300)); throw { code: 'upstream' }; }
+  const out = (await res.json()).content || [];
+  // With search, the answer is the text after the last search result.
+  let last = -1; out.forEach((b, i) => { if (b.type === 'web_search_tool_result') last = i; });
+  const t = out.slice(last + 1).filter(x => x.type === 'text').map(x => x.text).join('');
+  return firstJson(t) || firstJson(out.filter(x => x.type === 'text').map(x => x.text).join('')) || { found: false };
+}
+
 const dist = (a, b, c, d) => {
   const R = 6371000, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(x));
@@ -203,15 +224,13 @@ async function find({ link, cap, city, country, img }) {
   if (cover) content.push({ type: 'image', source: { type: 'base64', ...cover } });
   if (img) content.push({ type: 'image', source: { type: 'base64', media_type: img.media_type, data: img.data } });
   content.push({ type: 'text', text: buildPrompt({ link, cap, city, country, reel, shot: !!img, cover: !!cover }) });
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', signal: AbortSignal.timeout(20000),
-    headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 600, messages: [{ role: 'user', content }] }),
-  });
-  if (res.status === 429 || res.status === 529) throw { code: 'rate_limited' };
-  if (!res.ok) { console.error('anthropic', res.status, (await res.text()).slice(0, 300)); throw { code: 'upstream' }; }
-  const t = ((await res.json()).content || []).filter(x => x.type === 'text').map(x => x.text).join('');
-  let r = firstJson(t) || { found: false };
+  let r = await ask(KEY, content, false, 18000);
+  // The reel didn't name the place (e.g. "a hidden café in Shibuya with tiramisu"): let Claude search the web
+  // with the caption's clues, like a person would. Skipped if it already knows, or if there's nothing to search with.
+  if ((!r.found || r.confidence === 'low') && ((reel && reel.caption) || cap)) {
+    const more = [...content.slice(0, -1), { type: 'text', text: content[content.length - 1].text + SEARCH_NOTE }];
+    try { const r2 = await ask(KEY, more, true, 26000); if (r2.found && (!r.found || r2.confidence !== 'low')) r = { ...r2, searched: true }; } catch {}
+  }
   if (r && r.found) r = await refine(r);
   const read = reel ? { site: reel.site, caption: !!reel.caption, locationTag: reel.locationTag || null, cover: !!cover } : null;
   return { result: r, read };
