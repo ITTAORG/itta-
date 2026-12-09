@@ -1,5 +1,13 @@
 {
   "rewrites": [
-    { "source": "/api/tile/:z/:x/:y", "destination": "/api/tile?z=:z&x=:x&y=:y" }
-  ]
+    {
+      "source": "/api/tile/:z/:x/:y",
+      "destination": "/api/tile?z=:z&x=:x&y=:y"
+    }
+  ],
+  "functions": {
+    "api/find.mjs": {
+      "maxDuration": 40
+    }
+  }
 }
