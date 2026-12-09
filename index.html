@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.9</title>
+<title>Itta! App v1.10</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1015,6 +1015,41 @@ let dataVer=0;
 function save(){dataVer++;if(typeof frDirty!=='undefined')frDirty=true;clearTimeout(saveT);saveT=setTimeout(flush,250);if(typeof schedulePub==='function')schedulePub()}
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* ---------- web build (Vercel): accounts and friends through Supabase ---------- */
+// As a Claude artifact, window.claude gives the app its user and db. On the Vercel site
+// (ON_WEB) we build the same small API on Supabase with plain fetch, no libraries.
+// The publishable key is meant to be public: the database's row-level security rules
+// decide who can read and write what (see CLAUDE.md › Privacy).
+const ON_WEB=/\.vercel\.app$/.test(location.hostname);
+const SB_URL='https://xlvuiosaoxejyjvdnyvn.supabase.co',SB_KEY='sb_publishable_jtsAJauoLahLstzAimGQtg_aTqYlhlr',SB_LS='itta-sb';
+let sbSess=null,sbBusy=null;try{sbSess=JSON.parse(localStorage.getItem(SB_LS))}catch(_){}
+const sbSave=s=>{sbSess=s;try{s?localStorage.setItem(SB_LS,JSON.stringify(s)):localStorage.removeItem(SB_LS)}catch(_){}};
+async function sbAuth(path,body){const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:'auth',status:r.status};return{access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1e3)+(j.expires_in||3600),uid:j.user&&j.user.id}}
+function sbToken(){if(sbSess&&sbSess.access_token&&sbSess.expires_at-60>Date.now()/1e3)return Promise.resolve(sbSess.access_token);if(sbBusy)return sbBusy;
+  sbBusy=(async()=>{try{if(sbSess&&sbSess.refresh_token){try{sbSave(await sbAuth('token?grant_type=refresh_token',{refresh_token:sbSess.refresh_token}));return sbSess.access_token}catch(e){if(!(e.status>=400&&e.status<500))throw e;sbSave(null)}}
+    sbSave(await sbAuth('signup',{}));return sbSess.access_token}finally{sbBusy=null}})();return sbBusy}
+async function sbRest(q,o={}){const tk=await sbToken();const r=await fetch(SB_URL+'/rest/v1/docs'+q,{...o,headers:{apikey:SB_KEY,authorization:'Bearer '+tk,'content-type':'application/json',...(o.headers||{})}});
+  if(!r.ok)throw{code:r.status===401||r.status===403?'invalid_argument':'unavailable',status:r.status};return r.status===204||r.headers.get('content-length')==='0'?null:r.json().catch(()=>null)}
+const sbWatch={};const sbKick=col=>(sbWatch[col]||[]).forEach(L=>L());
+function sbDoc(path){const[col,id]=path.split('/');const q=`?col=eq.${encodeURIComponent(col)}&id=eq.${encodeURIComponent(id)}`;
+  return{async get(){const a=await sbRest(q+'&select=data');const row=a&&a[0];return{id,exists:!!row,data:()=>row?row.data:undefined}},
+    async set(data){await sbRest('?on_conflict=col,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({col,id,data})});sbKick(col)},
+    async update(data){const d=await this.get();await this.set({...(d.exists?d.data():{}),...data})},
+    async delete(){await sbRest(q,{method:'DELETE',headers:{Prefer:'return=minimal'}});sbKick(col)},
+    async acquire(){return{acquired:true}}}}
+function sbCollection(col,filter=''){return{
+  where(f,op,v){return sbCollection(col,`&data->${f}=cs.${encodeURIComponent(JSON.stringify([v]))}`)},
+  onSnapshot(cb,err){let on=true,t=0,busy=false,again=false,last='';
+    const run=async()=>{if(!on)return;if(busy){again=true;return}busy=true;clearTimeout(t);
+      try{const a=await sbRest(`?col=eq.${col}${filter}&select=id,data`)||[];const j=JSON.stringify(a);if(j!==last){last=j;cb({docs:a.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}})}}catch(e){if(err)err(e)}
+      busy=false;if(again){again=false;return run()}if(on)t=setTimeout(run,document.hidden?30000:8000)};
+    (sbWatch[col]=sbWatch[col]||new Set()).add(run);run();return()=>{on=false;clearTimeout(t);sbWatch[col].delete(run)}}}}
+const sbDb={doc:sbDoc,collection:c=>sbCollection(c)};
+const sbUser={async id(){await sbToken();return sbSess.uid||JSON.parse(atob(sbSess.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub},
+  async me(){return{name:'',avatarUrl:''}},async can(){return true},
+  async profiles(ids){const P=['#D85A4B','#557A5C','#B89A78','#2E2E2E'],h=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))|0;return Math.abs(x)};return Object.fromEntries((ids||[]).map(u=>[u,{color:P[h(u)%P.length]}]))}};
+if(ON_WEB&&!window.claude){window.claude={async use(n){if(n==='user'){await sbToken();return sbUser}if(n==='db'){await sbToken();return sbDb}throw{code:'unavailable'}}};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)Object.keys(sbWatch).forEach(sbKick)})}
 const waitClaude=(ms=20000)=>new Promise(res=>{const t0=Date.now();(function chk(){const c=window.claude;if(c&&typeof c.use==='function')return res(c);if(Date.now()-t0>ms)return res(null);setTimeout(chk,150)})()});
 const lock=(fn,ms=500)=>{let t=-1e9;const w=function(...a){const n=performance.now();if(n-t<ms)return;t=n;return fn.apply(this,a)};w.reset=()=>{t=-1e9};return w};
 const ctry=g=>g.country||'Japan';
@@ -1597,8 +1632,8 @@ async function loginRender(){
   const L=$('lgName'),Sb=$('lgSub'),F=$('lgForm'),Bk=$('lgBack');
   if(!cloudTried){L.textContent='Checking your account…';Sb.textContent='One moment';F.hidden=true;Bk.hidden=true;$('lgRetry').hidden=true;return}
   $('lgRetry').hidden=!!(DB&&ME);
-  if(!(DB&&ME)){$('lgAv').src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#EADFD0"/></svg>');L.textContent=!window.claude?'Accounts aren’t available here':!UC||!ME?'Sign in to Claude to create an account':'Accounts couldn’t connect';Sb.textContent=!window.claude?'Open Itta! from its Claude link, signed in, to make an account and add friends. You can still collect stamps on this device.':!UC||!ME?'Accounts use your Claude login. Sign in, then tap Try again.':'The account service didn’t answer. Check your connection and tap Try again.';F.hidden=true;Bk.hidden=true;return}
-  const me=UC?await UC.me():null;$('lgAv').src=me?.avatarUrl||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#C9AA88"/></svg>');L.textContent=me?.name?`Signed in with Claude as ${me.name}`:'Signed in with Claude';
+  if(!(DB&&ME)){$('lgAv').src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#EADFD0"/></svg>');L.textContent=ON_WEB?'Accounts couldn’t connect':!window.claude?'Accounts aren’t available here':!UC||!ME?'Sign in to Claude to create an account':'Accounts couldn’t connect';Sb.textContent=ON_WEB?'Check your connection and tap Try again. You can still collect stamps on this device.':!window.claude?'Open Itta! from its Claude link, signed in, to make an account and add friends. You can still collect stamps on this device.':!UC||!ME?'Accounts use your Claude login. Sign in, then tap Try again.':'The account service didn’t answer. Check your connection and tap Try again.';F.hidden=true;Bk.hidden=true;return}
+  const me=UC?await UC.me():null;$('lgAv').src=me?.avatarUrl||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#C9AA88"/></svg>');L.textContent=ON_WEB?'Your Itta! account':me?.name?`Signed in with Claude as ${me.name}`:'Signed in with Claude';
   if(REMOTE&&REMOTE.username){Sb.textContent='Welcome back. Your stamps and friends are waiting.';Bk.textContent=`Continue as @${REMOTE.username}`;Bk.hidden=false;F.hidden=true;return}
   if(CANW===false){Sb.textContent='You have view-only access to this app, so you can’t create a profile. Ask the owner for Contributor access.';F.hidden=true;Bk.hidden=true;return}
   Sb.textContent='Pick a username so friends can find you.';F.hidden=false;Bk.hidden=true;
@@ -1690,7 +1725,7 @@ function renderFriends(force){
   const F=$('friendsV'),keep=F.scrollTop;F.innerHTML='';
   const head=document.createElement('div');head.className='ptitle';head.innerHTML='<h2 class="h1">Friends</h2>';
   if(S.acct){const b=document.createElement('button');b.textContent='+ Add';b.onclick=openAdd;head.appendChild(b)}F.appendChild(head);
-  if(!S.acct){const c=document.createElement('div');c.className='card2';c.innerHTML='<b>Friends need an Itta! profile</b><p class="note2" style="margin:6px 0 10px"></p>';c.querySelector('p').textContent=DB&&ME?'Create a profile with your Claude account to add friends, see their stamps and send them places.':'Open Itta! in Claude, signed in, to add friends. Everything else works on this device.';if(DB&&ME){const b=document.createElement('button');b.className='btn';b.textContent='Create my profile';b.onclick=()=>{loginRender();show('login')};c.appendChild(b)}F.appendChild(c);requestAnimationFrame(()=>F.scrollTop=keep);return}
+  if(!S.acct){const c=document.createElement('div');c.className='card2';c.innerHTML='<b>Friends need an Itta! profile</b><p class="note2" style="margin:6px 0 10px"></p>';c.querySelector('p').textContent=DB&&ME?(ON_WEB?'Create a profile to add friends, see their stamps and send them places.':'Create a profile with your Claude account to add friends, see their stamps and send them places.'):ON_WEB?'Accounts couldn’t connect. Check your connection to add friends.':'Open Itta! in Claude, signed in, to add friends. Everything else works on this device.';if(DB&&ME){const b=document.createElement('button');b.className='btn';b.textContent='Create my profile';b.onclick=()=>{loginRender();show('login')};c.appendChild(b)}F.appendChild(c);requestAnimationFrame(()=>F.scrollTop=keep);return}
   if(socialSlow){const n=document.createElement('p');n.className='note2';n.textContent='Can’t reach your friends right now. What you see may be out of date.';F.appendChild(n)}
   const inc=friendsIncoming(),snd=pendingSends();
   if(inc.length||snd.length){const sec=document.createElement('section');sec.innerHTML='<h3 class="fhead">For you</h3>';sec.style.cssText='display:grid;gap:8px';
@@ -1775,7 +1810,7 @@ function renderMe(force){
   set.appendChild(setRow('Nearby alerts','When a planned stamp is close and open',toggle(S.perms.notif,v=>{S.perms.notif=v;save()},'Nearby alerts')));
   const lr=setRow('Location',S.perms.loc?'On, used live, never stored':'Off · check in with “I’m here”','button');lr.onclick=()=>askLocation(ok=>{toast(ok?'Location is on':'Location isn’t available here');renderMe()});set.appendChild(lr);
   const tr=setRow('Change destination',CITY?`Now: ${CITY.name}, ${CITY.country}`:'', 'button');tr.onclick=()=>{view('map');openTrip()};set.appendChild(tr);
-  if(S.acct){const so=setRow('Sign out on this device','Your profile and friends stay saved','button');so.onclick=()=>ask('Sign out?','Your stamps stay on this device. Sign back in any time with your Claude account.','Sign out',()=>{stopSocial();S.acct=null;save();PROF={};LINKS={};PUB={};SENDS=[];REACT={};renderAll();renderMe();toast('Signed out')},{no:'Cancel'});set.appendChild(so)}
+  if(S.acct){const so=setRow('Sign out on this device','Your profile and friends stay saved','button');so.onclick=()=>ask('Sign out?',ON_WEB?'Your stamps stay on this device. Sign back in any time on this browser.':'Your stamps stay on this device. Sign back in any time with your Claude account.','Sign out',()=>{stopSocial();S.acct=null;save();PROF={};LINKS={};PUB={};SENDS=[];REACT={};renderAll();renderMe();toast('Signed out')},{no:'Cancel'});set.appendChild(so)}
   const del=setRow('Delete my Itta! data',S.acct?'Your profile, shared stamps, friends and this device’s stamps':'All stamps and settings on this device','button','danger');del.onclick=()=>ask('Delete everything?','This can’t be undone.','Delete',deleteAll,{no:'Cancel'});set.appendChild(del);
   st.appendChild(set);const pn=document.createElement('p');pn.className='note2';pn.style.marginTop='8px';pn.textContent='Friends see only your collected stamps: place, date, time and rarity. Your notes, saves you haven’t visited and live location are never shared.';st.appendChild(pn);M.appendChild(st);
   requestAnimationFrame(()=>M.scrollTop=keep)}
@@ -1814,7 +1849,6 @@ let sampleTried=false;
 /* ---------- web build (Vercel): place finder through /api/find ---------- */
 // As a Claude artifact the app uses window.claude. On the Vercel site there is no
 // window.claude, so the place finder goes to our own /api/find function instead.
-const ON_WEB=/\.vercel\.app$/.test(location.hostname);
 async function shrinkShot(file){const url=URL.createObjectURL(file);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return{media_type:'image/jpeg',data:c.toDataURL('image/jpeg',.82).split(',')[1]}}catch(_){return null}finally{URL.revokeObjectURL(url)}}
 const webSample={limits:async()=>({images:true}),async json(_prompt,o={}){const f=o.fields||{};const image=o.images&&o.images[0]?await shrinkShot(o.images[0]):null;const res=await fetch('/api/find',{method:'POST',signal:o.signal,headers:{'content-type':'application/json'},body:JSON.stringify({link:f.link||'',caption:f.cap||'',city:f.city||'',country:f.country||'',image})});let j={};try{j=await res.json()}catch(_){}if(!res.ok)throw{code:j.code||'upstream'};return j.result||{found:false}}};
 (async()=>{if(ON_WEB){try{const r=await fetch('/api/find',{cache:'no-store'});const j=await r.json();if(j&&j.ready)sample=webSample}catch(_){}sampleTried=true;return}
