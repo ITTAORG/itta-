@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.12</title>
+<title>Itta! App v1.14</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,11 +142,23 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
         <form id="lgForm" hidden>
           <label class="f" for="lgUser">Choose a username</label>
           <div class="uin"><span>@</span><input id="lgUser" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"></div>
+          <label class="f" for="lgPass" data-web hidden>Choose a password</label>
+          <div class="uin" data-web hidden><input id="lgPass" type="password" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></div>
           <div class="msg" id="lgMsg" role="status"></div>
           <button class="btn" type="submit" id="lgGo">Create my profile</button>
         </form>
         <button class="btn" id="lgBack" hidden></button>
         <button class="btn lite" id="lgRetry" hidden>Try again</button>
+        <form id="lgIn" hidden>
+          <label class="f" for="inUser">Username</label>
+          <div class="uin"><span>@</span><input id="inUser" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="yourname"></div>
+          <label class="f" for="inPass">Password</label>
+          <div class="uin"><input id="inPass" type="password" maxlength="72" autocomplete="current-password"></div>
+          <div class="msg" id="inMsg" role="status"></div>
+          <button class="btn" type="submit" id="inGo">Log in</button>
+          <button class="link" type="button" id="inBack">Back</button>
+        </form>
+        <button class="link" id="lgHave" hidden>I already have an account</button>
         <div style="flex:1"></div>
         <button class="link" id="lgLocal">Continue without an account</button>
       </div>
@@ -236,7 +248,8 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 .mattr{position:absolute;left:8px;top:8px;font-size:10.5px;font-weight:700;color:#6B6158;background:rgba(250,247,241,.82);border-radius:8px;padding:2px 7px;pointer-events:auto}
 .mattr a{color:inherit}
 #map .tiles{mix-blend-mode:multiply}
-#map .tiles image{opacity:0;transition:opacity .25s}#map .tiles image.ok{opacity:1}
+#map{overflow:visible;transform-origin:0 0}#map.moving{will-change:transform}
+.view{background:var(--map)}
 .mctl button{width:44px;height:44px;border-radius:13px;border:0;background:var(--paper);color:var(--ink);font-size:20px;font-weight:800;box-shadow:0 2px 8px rgba(80,55,40,.18)}
 .rbar{position:absolute;left:12px;right:12px;bottom:12px;background:var(--paper);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 4px 16px rgba(80,55,40,.2);display:flex;align-items:center;gap:8px;min-height:56px}
 .rbar .t{flex:1;font-weight:800;font-size:14px;line-height:1.25}
@@ -1019,10 +1032,10 @@ const KEY='itta-app-v1';
 let S=load()||fresh();
 function fresh(){return{onboarded:false,city:null,perms:{loc:false,notif:false},ghosts:[],collections:[],filter:'all',showIdeas:true,route:null,you:null,youSrc:null,walked:0,tripStart:Date.now(),alerts:[],coach:0}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.ghosts?s:null}catch(_){return null}}
-let saveT=0;
-function flush(){clearTimeout(saveT);saveT=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
+let saveT=0,noSave=false;
+function flush(){clearTimeout(saveT);saveT=0;if(noSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
 let dataVer=0;
-function save(){dataVer++;if(typeof frDirty!=='undefined')frDirty=true;clearTimeout(saveT);saveT=setTimeout(flush,250);if(typeof schedulePub==='function')schedulePub()}
+function save(){dataVer++;if(typeof frDirty!=='undefined')frDirty=true;clearTimeout(saveT);saveT=setTimeout(flush,250);if(typeof schedulePub==='function')schedulePub();if(typeof scheduleVault==='function')scheduleVault()}
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 /* ---------- web build (Vercel): accounts and friends through Supabase ---------- */
@@ -1055,6 +1068,13 @@ function sbCollection(col,filter=''){return{
       busy=false;if(again){again=false;return run()}if(on)t=setTimeout(run,document.hidden?30000:8000)};
     (sbWatch[col]=sbWatch[col]||new Set()).add(run);run();return()=>{on=false;clearTimeout(t);sbWatch[col].delete(run)}}}}
 const sbDb={doc:sbDoc,collection:c=>sbCollection(c)};
+// Username + password. The login email is internal (username@users.itta.invalid): no email is ever sent.
+// set_login (supabase/docs.sql) stores the password as a bcrypt hash, for your own account and username only.
+function sbClaims(){try{return JSON.parse(atob(sbSess.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(_){return{}}}
+const sbHasPw=()=>!!(sbSess&&sbSess.access_token&&sbClaims().is_anonymous===false);
+async function sbRpc(fn,body){const tk=await sbToken();const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,authorization:'Bearer '+tk,'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw{code:'rpc',status:r.status}}
+async function sbSetPassword(username,pw){await sbRpc('set_login',{p_username:username,p_password:pw});sbSave(await sbAuth('token?grant_type=refresh_token',{refresh_token:sbSess.refresh_token}))}
+async function sbLogIn(username,pw){sbSave(await sbAuth('token?grant_type=password',{email:username+'@users.itta.invalid',password:pw}))}
 const sbUser={async id(){await sbToken();return sbSess.uid||JSON.parse(atob(sbSess.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub},
   async me(){return{name:'',avatarUrl:''}},async can(){return true},
   async profiles(ids){const P=['#D85A4B','#557A5C','#B89A78','#2E2E2E'],h=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))|0;return Math.abs(x)};return Object.fromEntries((ids||[]).map(u=>[u,{color:P[h(u)%P.length]}]))}};
@@ -1123,6 +1143,7 @@ const P=(la,ln)=>[(ln-C0.lng)*KX()/UPM,(C0.lat-la)*110540/UPM];
 const U=(x,y)=>[C0.lat-y*UPM/110540,C0.lng+x*UPM/KX()];
 const inCity=g=>g.lat!=null&&dist(g.lat,g.lng,C0.lat,C0.lng)<120000;
 const svg=$('map');let vb={x:-410,y:-410,w:820,h:820},BASE='',LABELS=[];
+const mapRect=()=>svg.parentElement.getBoundingClientRect();
 function setCity(){CITY=CITIES[S.city]||CITIES.tokyo;C0={lat:CITY.lat,lng:CITY.lng};LABELS=cityLabels();BASE=buildBase();baseKey=''}
 function cityLabels(){if(CITY.full)return TOKYO_LABELS.map(([n,a,b])=>({n,lat:a,lng:b}));const m=new Map();for(const r of RECS[S.city]||[]){if(!m.has(r.area))m.set(r.area,{n:r.area,lat:0,lng:0,k:0});const o=m.get(r.area);o.lat+=r.lat;o.lng+=r.lng;o.k++}return [...m.values()].map(o=>({n:o.n,lat:o.lat/o.k,lng:o.lng/o.k}))}
 const pts=a=>a.map(([la,lo])=>P(la,lo).map(v=>v.toFixed(0)).join(' ')).join(' L');
@@ -1139,37 +1160,54 @@ function buildBase(){
     b+=`<path d="${g}" stroke="#E2D0B8" stroke-width="1.2" fill="none"/>`+LABELS.map(l=>{const [x,y]=P(l.lat,l.lng);return `<ellipse cx="${x}" cy="${y}" rx="120" ry="90" fill="#E6D3BB" opacity=".7"/>`}).join('');
   }
   return b}
-function fitCity(){const r=svg.getBoundingClientRect(),asp=(r.height||600)/Math.max(r.width||390,1);
+function fitCity(){const r=mapRect(),asp=(r.height||600)/Math.max(r.width||390,1);
   if(CITY.full){const [cx,cy]=P(35.68,139.735);vb={x:cx-410,y:cy-410*asp,w:820,h:820*asp};return}
   const ps=(RECS[S.city]||[]).map(g=>P(g.lat,g.lng));if(!ps.length){vb={x:-400,y:-400*asp,w:800,h:800*asp};return}
   const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   let w=Math.max((x1-x0)*1.35,(y1-y0)*1.45/asp,320);vb={x:(x0+x1)/2-w/2,y:(y0+y1)/2-w*asp/2,w,h:w*asp}}
-function frame(a,b){const r=svg.getBoundingClientRect(),asp=r.height/Math.max(r.width,1),[x1,y1]=P(...a),[x2,y2]=P(...b);let w=Math.max(Math.abs(x2-x1)*1.5,Math.abs(y2-y1)*1.7/asp,300);vb={x:(x1+x2)/2-w/2,y:(y1+y2)/2-w*asp/2,w,h:w*asp}}
+function frame(a,b){const r=mapRect(),asp=r.height/Math.max(r.width,1),[x1,y1]=P(...a),[x2,y2]=P(...b);let w=Math.max(Math.abs(x2-x1)*1.5,Math.abs(y2-y1)*1.7/asp,300);vb={x:(x1+x2)/2-w/2,y:(y1+y2)/2-w*asp/2,w,h:w*asp}}
 /* ---------- real street map (Geoapify tiles through /api/tile) ---------- */
 const TILE_BG='<rect x="-30000" y="-30000" width="60000" height="60000" fill="#F3E7D6"/>';
-let mTiles=null,tileKey='',tilesOK=false,tilesOn=ON_WEB,tileFails=0;
+let mTiles=null,tileKey='',tilesOK=false,tilesOn=ON_WEB,tileFails=0,tileZ=0,tileOldT=0;
 const t2lon=(x,z)=>x/2**z*360-180,t2lat=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return 180/Math.PI*Math.atan(Math.sinh(n))};
 const lon2t=(lng,z)=>(lng+180)/360*2**z,lat2t=(lat,z)=>{const r=Math.max(-85,Math.min(85,lat))*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
 function tileReady(im){im.classList.add('ok');if(tilesOK)return;tilesOK=true;mBase.innerHTML=TILE_BG;$('mAttr').hidden=false;dynDirty=true;schedule()}
-function drawTiles(){const r=svg.getBoundingClientRect();if(!r.width||!mTiles)return;
-  const mpp=vb.w*UPM/r.width;const z=Math.max(3,Math.min(18,Math.round(Math.log2(156543.03*Math.cos(C0.lat*Math.PI/180)/mpp))));
-  const [la0,lo0]=U(vb.x,vb.y),[la1,lo1]=U(vb.x+vb.w,vb.y+vb.h),x0=Math.floor(lon2t(lo0,z)),x1=Math.floor(lon2t(lo1,z)),y0=Math.floor(lat2t(la0,z)),y1=Math.floor(lat2t(la1,z));
-  if((x1-x0+1)*(y1-y0+1)>90)return;const key=[S.city,z,x0,x1,y0,y1].join('|');if(key===tileKey)return;tileKey=key;
+function drawTiles(){const r=mapRect();if(!r.width||!mTiles)return;
+  // zoom level with a little "stickiness", so it doesn't flip back and forth mid-pinch
+  const mpp=vb.w*UPM/r.width,zf=Math.log2(156543.03*Math.cos(C0.lat*Math.PI/180)/mpp);
+  const z=Math.max(3,Math.min(18,tileZ&&Math.abs(zf-tileZ)<.75?tileZ:Math.round(zf)));
+  // spare tiles: a third of a screen on every side, so dragging never shows blank paper
+  const mx=vb.w*.35,my=vb.h*.35,[la0,lo0]=U(vb.x-mx,vb.y-my),[la1,lo1]=U(vb.x+vb.w+mx,vb.y+vb.h+my);
+  const x0=Math.floor(lon2t(lo0,z)),x1=Math.floor(lon2t(lo1,z)),y0=Math.floor(lat2t(la0,z)),y1=Math.floor(lat2t(la1,z));
+  if((x1-x0+1)*(y1-y0+1)>160)return;const key=[S.city,z,x0,x1,y0,y1].join('|');if(key===tileKey)return;tileKey=key;tileZ=z;
   const n=2**z,want=new Map();for(let x=x0;x<=x1;x++)for(let y=Math.max(0,y0);y<=Math.min(n-1,y1);y++)want.set(z+'/'+(((x%n)+n)%n)+'/'+y,[x,y]);
-  for(const el of [...mTiles.children]){const k=el.dataset.k;if(want.has(k)){want.delete(k);continue}
-    if(el.dataset.z==z)el.remove();else if(!el.dataset.old){el.dataset.old=1;setTimeout(()=>el.remove(),1500)}}
+  for(const el of [...mTiles.children]){const k=el.dataset.k;
+    if(el.dataset.z==z){delete el.dataset.old;if(want.has(k)){delete el.dataset.far;want.delete(k)}else el.dataset.far=1}
+    else el.dataset.old=1}
   for(const [k,[x,y]] of want){const [ax,ay]=P(t2lat(y,z),t2lon(x,z)),[bx,by]=P(t2lat(y+1,z),t2lon(x+1,z)),im=document.createElementNS('http://www.w3.org/2000/svg','image');
     im.dataset.k=k;im.dataset.z=z;im.setAttribute('x',ax);im.setAttribute('y',ay);im.setAttribute('width',bx-ax+.6);im.setAttribute('height',by-ay+.6);im.setAttribute('preserveAspectRatio','none');
-    im.onload=()=>{tileFails=0;tileReady(im)};im.onerror=()=>{im.remove();if(++tileFails>12&&!tilesOK)tilesOn=false};im.setAttribute('href','/api/tile/'+k);mTiles.appendChild(im)}}
+    im.onload=()=>{tileFails=0;tileReady(im);dropOldTiles()};im.onerror=()=>{im.remove();if(++tileFails>12&&!tilesOK)tilesOn=false};im.setAttribute('href','/api/tile/'+k);mTiles.appendChild(im)}
+  // keep up to 60 recent off-screen tiles, so panning back is instant
+  const far=mTiles.querySelectorAll(`image[data-far][data-z="${z}"]`);for(let i=0;i<far.length-60;i++)far[i].remove();
+  // the previous zoom level stays underneath until the new tiles have loaded (at most 3 s)
+  clearTimeout(tileOldT);tileOldT=setTimeout(()=>mTiles.querySelectorAll('image[data-old]').forEach(e=>e.remove()),3000);dropOldTiles()}
+function dropOldTiles(){if(!mTiles||!mTiles.querySelector('image[data-old]'))return;const cur=mTiles.querySelectorAll(`image[data-z="${tileZ}"]:not([data-far])`);
+  for(const e of cur)if(!e.classList.contains('ok'))return;mTiles.querySelectorAll('image[data-old]').forEach(e=>e.remove())}
 const pulses=[];
 let mBase=null,mDyn=null,baseKey='',raf=0,dynDirty=true;
 const mapVisible=()=>$('home').classList.contains('on')&&curView==='map';
 function draw(){dynDirty=true;schedule()}
+let cvb={...vb},liveT=0;
+function live(){const r=mapRect();if(!r.width||!mBase||!mapVisible()){schedule();return}
+  const k=cvb.w/vb.w,tx=(cvb.x-vb.x)*r.width/vb.w,ty=(cvb.y-vb.y)*r.height/vb.h;
+  svg.classList.add('moving');svg.style.transform=`translate(${tx}px,${ty}px) scale(${k})`;
+  if(Math.abs(tx)>r.width*.3||Math.abs(ty)>r.height*.3||k>1.8||k<.6)draw(); // past the spare tiles: redraw now
+  clearTimeout(liveT);liveT=setTimeout(draw,140)}
 function schedule(){if(!raf)raf=requestAnimationFrame(frameDraw)}
 function frameDraw(){raf=0;if(!CITY||!mapVisible())return;
   if(!mBase){svg.innerHTML='<g></g><g class="tiles"></g><g></g>';mBase=svg.firstChild;mTiles=mBase.nextSibling;mDyn=svg.lastChild}
-  if(baseKey!==S.city){mBase.innerHTML=tilesOK?TILE_BG:BASE;baseKey=S.city;dynDirty=true;mTiles.innerHTML='';tileKey=''}
-  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(tilesOn)drawTiles();
+  if(baseKey!==S.city){mBase.innerHTML=tilesOK?TILE_BG:BASE;baseKey=S.city;dynDirty=true;mTiles.innerHTML='';tileKey='';tileZ=0}
+  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);cvb={...vb};if(svg.style.transform){svg.style.transform='';svg.classList.remove('moving')}if(tilesOn)drawTiles();
   if(dynDirty){dynDirty=false;mDyn.innerHTML=dynLayer()}}
 function dynLayer(){
   const s=Math.max(vb.w/15,20),f=Math.max(vb.w/34,9),way=new Set(onWay().map(o=>o.g.id));
@@ -1186,22 +1224,24 @@ function dynLayer(){
   let frl='';if(S.showFriends!==false&&ME&&S.acct){const fs=friendsMutual();let n=0;for(const u of fs){for(const st of (PUB[u]?.stamps||[])){if(n>60||st.lat==null||!inCity(st)||!inV(st.lat,st.lng))continue;n++;const [x,y]=P(st.lat,st.lng),rr=s*.2,cx=x+s*.42,cy=y+s*.42;frl+=`<g class="pin" data-fr="${esc(u)}|${esc(st.id)}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${rr}" fill="${esc(colorOf(u))}" stroke="#FAF7F1" stroke-width="${rr*.25}"/><text x="${cx}" y="${cy+rr*.38}" text-anchor="middle" font-size="${rr*1.05}" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans,sans-serif">${esc(initialOf(u))}</text></g>`}}}
   return labels+route+ideas+pl+pins+frl+you;
 }
-const toU=(cx,cy)=>{const r=svg.getBoundingClientRect();return[vb.x+(cx-r.left)/Math.max(r.width,1)*vb.w,vb.y+(cy-r.top)/Math.max(r.height,1)*vb.h]};
-function zoom(k,cx,cy){const r=svg.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}const [ux,uy]=toU(cx,cy);const nw=Math.min(Math.max(vb.w*k,160),16000),q=nw/vb.w;vb={x:ux-(ux-vb.x)*q,y:uy-(uy-vb.y)*q,w:nw,h:vb.h*q};schedule();clearTimeout(zoomT);zoomT=setTimeout(draw,120)}
+const toU=(cx,cy)=>{const r=mapRect();return[vb.x+(cx-r.left)/Math.max(r.width,1)*vb.w,vb.y+(cy-r.top)/Math.max(r.height,1)*vb.h]};
+function zoom(k,cx,cy){const r=mapRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}const [ux,uy]=toU(cx,cy);const nw=Math.min(Math.max(vb.w*k,160),16000),q=nw/vb.w;vb={x:ux-(ux-vb.x)*q,y:uy-(uy-vb.y)*q,w:nw,h:vb.h*q};live()}
 let zoomT=0;
 const ptr=new Map();let st=null,moved=false,pinch=null,lp=null,press=null;
 svg.addEventListener('contextmenu',e=>e.preventDefault());
 svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);clearTimeout(lp);
-  if(ptr.size===1){st={x:e.clientX,y:e.clientY,vb:{...vb},t:e.target,long:false,k:vb.w/Math.max(svg.getBoundingClientRect().width,1)};moved=false;
+  if(ptr.size===1){st={x:e.clientX,y:e.clientY,vb:{...vb},t:e.target,long:false,k:vb.w/Math.max(mapRect().width,1)};moved=false;
     lp=setTimeout(()=>{if(st&&!moved&&ptr.size===1&&!(st.t.closest&&st.t.closest('.pin'))){st.long=true;const [la,lo]=U(...toU(st.x,st.y));openPress(la,lo)}},550)}
   else if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true}});
 svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptr.size===2&&pinch){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d){zoom(pinch/d,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d}return}
-  if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)>6)moved=true;if(!moved)return;clearTimeout(lp);vb.x=st.vb.x-dx*st.k;vb.y=st.vb.y-dy*st.k;schedule()});
+  if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)>6)moved=true;if(!moved)return;clearTimeout(lp);vb.x=st.vb.x-dx*st.k;vb.y=st.vb.y-dy*st.k;live()});
 svg.addEventListener('pointerup',e=>{clearTimeout(lp);ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size&&st&&moved&&!st.long)draw();if(!ptr.size&&st){if(!moved&&!st.long){const pin=st.t.closest&&st.t.closest('.pin');if(pin){if(pin.dataset.fr){const [u,sid]=pin.dataset.fr.split('|');openFriendStamp(u,sid)}else if(pin.dataset.rec)openRec(pin.dataset.rec);else openCard(pin.dataset.id)}}st=null}});
 svg.addEventListener('pointercancel',e=>{clearTimeout(lp);ptr.delete(e.pointerId);st=null});
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.pow(1.0015,Math.max(-120,Math.min(120,e.deltaY))),e.clientX,e.clientY)},{passive:false});
-$('zin').onclick=()=>zoom(1/1.4);$('zout').onclick=()=>zoom(1.4);
+let zAnim=0;function zoomGlide(k){cancelAnimationFrame(zAnim);if(RM.matches){zoom(k);draw();return}const r=mapRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t0=performance.now();let done=1;
+  const step=t=>{const p=Math.min(1,(t-t0)/240),e=1-Math.pow(1-p,3),to=Math.pow(k,e);zoom(to/done,cx,cy);done=to;if(p<1)zAnim=requestAnimationFrame(step);else draw()};zAnim=requestAnimationFrame(step)}
+$('zin').onclick=()=>zoomGlide(1/1.6);$('zout').onclick=()=>zoomGlide(1.6);
 $('me').onclick=lock(()=>{if(S.you&&inCity({lat:S.you[0],lng:S.you[1]})){const [x,y]=P(...S.you);vb.x=x-vb.w/2;vb.y=y-vb.h/2;draw();return}
   askLocation(ok=>{if(ok&&S.you&&inCity({lat:S.you[0],lng:S.you[1]})){const [x,y]=P(...S.you);vb.x=x-vb.w/2;vb.y=y-vb.h/2;draw()}else if(ok)toast(`You’re not in ${CITY.name} right now`);else toast('Location isn’t available here. Long-press the map to set your spot.')})},800);
 function nearName(la,lo){let best=null,bd=1e12;for(const l of LABELS){const d=dist(la,lo,l.lat,l.lng);if(d<bd){bd=d;best=l.n}}return best?(bd<700?best:'near '+best):CITY.name}
@@ -1653,6 +1693,22 @@ const colorOf=u=>PEOPLE[u]?.color||'#B89A78';
 const initialOf=u=>((PEOPLE[u]?.name||PROF[u]?.username||'?').trim()[0]||'?').toUpperCase();
 function avImg(u,cls){const im=document.createElement('img');im.className='av'+(cls?' '+cls:'');im.alt='';const a=PEOPLE[u]?.avatarUrl;if(a)im.src=a;else{im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#C9AA88"/><text x="20" y="26" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="17" fill="#fff">${esc(initialOf(u))}</text></svg>`)}return im}
 async function resolvePeople(){if(!UC)return;const ids=[...new Set([ME,...Object.keys(PROF),...Object.keys(LINKS)].filter(Boolean))];try{PEOPLE=await UC.profiles(ids)}catch(_){}}
+/* web build: private backup of your stamp book, so logging in on another phone brings it back.
+   Only you can read it (row-level security). Location is never included. Adapted from Pratham's version. */
+let vaultT=0,lastVault='';
+const vaultBody=()=>({ghosts:S.ghosts,collections:S.collections,favs:S.favs||{},ach:S.ach||{},removed:S.removed||{},gotSends:S.gotSends||{},ignored:S.ignored||{},sentCount:S.sentCount||0,city:S.city,tripStart:S.tripStart,walked:S.walked||0,onboarded:S.onboarded,showIdeas:S.showIdeas});
+function scheduleVault(now){if(!(ON_WEB&&DB&&ME&&S.acct))return;clearTimeout(vaultT);vaultT=setTimeout(async()=>{const s=vaultBody(),js=JSON.stringify(s);if(js===lastVault)return;try{await DB.doc('vault/'+ME).set({s,at:Date.now()});lastVault=js}catch(_){}},now?50:3000)}
+async function pullVault(){if(!(ON_WEB&&DB&&ME&&S.acct))return;let v=null;try{const d=await DB.doc('vault/'+ME).get();v=d.exists?d.data().s:null}catch(_){return}if(!v||!Array.isArray(v.ghosts)){scheduleVault(true);return}
+  const rm={...(v.removed||{}),...(S.removed||{})},m=new Map();S.removed=rm;
+  for(const g of [...v.ghosts,...S.ghosts]){if(!g||!g.id||rm[g.id])continue;const o=m.get(g.id);if(!o||(g.visited&&!o.visited))m.set(g.id,g)}
+  S.ghosts=[...m.values()].sort((a,b)=>(a.savedAt||0)-(b.savedAt||0));if(S.ghosts.length&&(S.coach||0)<2)S.coach=2;
+  const cs=new Map();for(const c of [...(v.collections||[]),...S.collections])if(c&&c.id)cs.set(c.id,c);S.collections=[...cs.values()];
+  for(const k of ['favs','ach','gotSends','ignored'])S[k]={...(v[k]||{}),...(S[k]||{})};S.sentCount=Math.max(S.sentCount||0,v.sentCount||0);
+  if(!S.city&&v.city&&CITIES[v.city]){S.city=v.city;S.tripStart=v.tripStart||S.tripStart;S.walked=v.walked||0}
+  if(!S.onboarded&&v.onboarded&&S.city)S.onboarded=true;
+  if(S.city){setCity();if($('home').classList.contains('on'))renderAll()}save();scheduleVault(true)}
+async function webLogout(){if(DB&&ME){try{clearTimeout(vaultT);await DB.doc('vault/'+ME).set({s:vaultBody(),at:Date.now()})}catch(_){toast('Couldn’t save your stamps first. Check your connection.');return}}
+  stopSocial();noSave=true;clearTimeout(saveT);sbSave(null);try{localStorage.removeItem(KEY)}catch(_){}location.reload()}
 async function initCloud(){
   cloudTried=false;loginRender();
   try{const c=await waitClaude();if(c){UC=await withTimeout(c.use('user'),20000);DB=await withTimeout(c.use('db'),20000);if(UC){ME=await UC.id();CANW=await UC.can('data.write')}}}catch(_){}
@@ -1660,10 +1716,11 @@ async function initCloud(){
   if(S.acct&&(!ME||S.acct.uid!==ME)){S.acct=null;save()}
   if(DB&&ME){try{const p=await DB.doc('profiles/'+ME).get();REMOTE=p.exists?p.data():null}catch(_){}}
   await resolvePeople();loginRender();
-  if(S.acct&&DB&&ME)startSocial();
+  if(S.acct&&DB&&ME){await pullVault();startSocial()}
 }
 async function loginRender(){
   const L=$('lgName'),Sb=$('lgSub'),F=$('lgForm'),Bk=$('lgBack');
+  if(ON_WEB){document.querySelectorAll('[data-web]').forEach(e=>e.hidden=false);$('lgHave').hidden=!cloudTried||!$('lgIn').hidden||!!(REMOTE&&REMOTE.username);if(!$('lgIn').hidden){F.hidden=true;Bk.hidden=true;$('lgRetry').hidden=true;L.textContent='Welcome back';Sb.textContent='Log in with your username and password.';return}}
   if(!cloudTried){L.textContent='Checking your account…';Sb.textContent='One moment';F.hidden=true;Bk.hidden=true;$('lgRetry').hidden=true;return}
   $('lgRetry').hidden=!!(DB&&ME);
   if(!(DB&&ME)){$('lgAv').src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#EADFD0"/></svg>');L.textContent=ON_WEB?'Accounts couldn’t connect':!window.claude?'Accounts aren’t available here':!UC||!ME?'Sign in to Claude to create an account':'Accounts couldn’t connect';Sb.textContent=ON_WEB?'Check your connection and tap Try again. You can still collect stamps on this device.':!window.claude?'Open Itta! from its Claude link, signed in, to make an account and add friends. You can still collect stamps on this device.':!UC||!ME?'Accounts use your Claude login. Sign in, then tap Try again.':'The account service didn’t answer. Check your connection and tap Try again.';F.hidden=true;Bk.hidden=true;return}
@@ -1682,15 +1739,27 @@ $('lgUser').addEventListener('input',()=>{const v=$('lgUser').value.trim().toLow
 const proceedAfterLogin=()=>{if(S.onboarded&&S.city){show('home');requestAnimationFrame(()=>{fitCity();renderAll()})}else{renderSearch('',$('dlIntro'),k=>pickCity(k,true));show('intro')}};
 $('lgForm').addEventListener('submit',lock(async e=>{e.preventDefault();const v=$('lgUser').value.trim().toLowerCase(),M=$('lgMsg'),B=$('lgGo');
   if(!okUser(v)){M.className='msg';M.textContent='3–20 letters, numbers, dots or underscores.';return}
+  const pw=ON_WEB?$('lgPass').value:'';if(ON_WEB&&pw.length<8){M.className='msg';M.textContent='Pick a password with at least 8 characters.';return}
   B.disabled=true;B.textContent='Creating…';
   try{const ref=DB.doc('usernames/'+v);let l={acquired:true};try{l=await ref.acquire({holder:ME,ttlMs:5000})}catch(_){}if(!l.acquired){M.className='msg';M.textContent='Someone is claiming that name right now. Try another.';return}
     const d=await ref.get();if(d.exists&&d.data().uid!==ME){M.className='msg';M.textContent='That username is taken.';return}
-    await ref.set({uid:ME});const prof={username:v,code:mkCode(),created:Date.now(),share:true};await DB.doc('profiles/'+ME).set(prof);
+    await ref.set({uid:ME});if(ON_WEB){try{await sbSetPassword(v,pw)}catch(_){M.className='msg';M.textContent='Couldn’t save your password. Try again.';return}}const prof={username:v,code:mkCode(),created:Date.now(),share:true};await DB.doc('profiles/'+ME).set(prof);
     REMOTE=prof;S.acct={uid:ME,...prof};S.localOnly=false;save();startSocial();schedulePub(true);toast(`Welcome, @${v}`);proceedAfterLogin()}
   catch(err){M.className='msg';M.textContent=err&&err.code==='invalid_argument'?'You don’t have permission to create a profile here. Continue without an account.':'Couldn’t create your profile. Check your connection and try again.'}
   finally{B.disabled=false;B.textContent='Create my profile'}},800));
-$('lgBack').onclick=lock(()=>{if(!REMOTE)return;S.acct={uid:ME,...REMOTE};S.localOnly=false;save();startSocial();schedulePub(true);proceedAfterLogin()},800);
+$('lgBack').onclick=lock(async()=>{if(!REMOTE)return;S.acct={uid:ME,...REMOTE};S.localOnly=false;save();await pullVault();startSocial();schedulePub(true);proceedAfterLogin()},800);
 $('lgRetry').onclick=lock(()=>initCloud(),1500);
+$('lgHave').onclick=()=>{$('lgIn').hidden=false;$('lgForm').hidden=true;$('lgBack').hidden=true;$('lgHave').hidden=true;$('lgRetry').hidden=true;$('lgName').textContent='Welcome back';$('lgSub').textContent='Log in with your username and password.';$('inMsg').textContent='';setTimeout(()=>{try{$('inUser').focus()}catch(_){}},50)};
+$('inBack').onclick=()=>{$('lgIn').hidden=true;loginRender()};
+$('inUser').addEventListener('input',()=>{$('inUser').value=$('inUser').value.trim().toLowerCase().replace(/^@/,'')});
+$('lgIn').addEventListener('submit',lock(async e=>{e.preventDefault();const u=$('inUser').value.trim().toLowerCase().replace(/^@/,''),pw=$('inPass').value,M=$('inMsg'),B=$('inGo');M.className='msg';
+  if(!okUser(u)||!pw){M.textContent='Type your username and password.';return}
+  B.disabled=true;B.textContent='Logging in…';
+  try{await sbLogIn(u,pw)}catch(err){M.textContent=err&&err.status===400?'Wrong username or password.':'Couldn’t log in. Check your connection and try again.';B.disabled=false;B.textContent='Log in';return}
+  try{stopSocial();REMOTE=null;await initCloud();
+    if(!(REMOTE&&REMOTE.username)){M.textContent='You’re logged in, but this account has no profile yet.';return}
+    $('inPass').value='';$('lgIn').hidden=true;S.acct={uid:ME,...REMOTE};S.localOnly=false;save();await pullVault();startSocial();schedulePub(true);toast(`Welcome back, @${REMOTE.username}`);proceedAfterLogin()}
+  finally{B.disabled=false;B.textContent='Log in'}},800));
 $('lgLocal').onclick=lock(()=>{S.localOnly=true;save();proceedAfterLogin()},800);
 
 function stopSocial(){for(const k in snapSeen)delete snapSeen[k];subs.forEach(f=>{try{f()}catch(_){}});subs=[];clearTimeout(socialT)}
@@ -1829,7 +1898,7 @@ function setRow(title,sub,ctrl,cls){const r=document.createElement(ctrl==='butto
 function toggle(on,fn,label){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.setAttribute('aria-checked',String(!!on));b.setAttribute('aria-label',label);b.onclick=()=>{const v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(v));fn(v)};return b}
 let meKey='';
 function renderMe(force){
-  const mk=dataVer+'|'+friendsMutual().length+'|'+(S.acct?S.acct.username+S.acct.share:'-')+'|'+(PEOPLE[ME]?.name||'')+'|'+S.perms.notif+S.perms.loc+'|'+(CITY?CITY.name:'');if(!force&&!meDirty&&mk===meKey&&$('meV').childElementCount)return;meKey=mk;meDirty=false;
+  const mk=dataVer+'|'+friendsMutual().length+'|'+(S.acct?S.acct.username+S.acct.share:'-')+'|'+(PEOPLE[ME]?.name||'')+'|'+S.perms.notif+S.perms.loc+'|'+(CITY?CITY.name:'')+'|'+(ON_WEB&&sbHasPw());if(!force&&!meDirty&&mk===meKey&&$('meV').childElementCount)return;meKey=mk;meDirty=false;
   const M=$('meV'),keep=M.scrollTop;M.innerHTML='';
   const top=document.createElement('div');top.className='frhead';top.appendChild(avImg(ME||'me','lg'));const d=document.createElement('div');d.innerHTML='<h2 class="h1"></h2><div class="sub"></div>';
   d.querySelector('h2').textContent=S.acct?(PEOPLE[ME]?.name||'@'+S.acct.username):'Your profile';d.querySelector('.sub').textContent=S.acct?`@${S.acct.username} · since ${new Date(S.acct.created||Date.now()).toLocaleDateString('en-GB',{month:'short',year:'numeric'})}`:'Not signed in · stamps stay on this device';top.appendChild(d);M.appendChild(top);
@@ -1844,11 +1913,18 @@ function renderMe(force){
   set.appendChild(setRow('Nearby alerts','When a planned stamp is close and open',toggle(S.perms.notif,v=>{S.perms.notif=v;save()},'Nearby alerts')));
   const lr=setRow('Location',S.perms.loc?'On, used live, never stored':'Off · check in with “I’m here”','button');lr.onclick=()=>askLocation(ok=>{toast(ok?'Location is on':'Location isn’t available here');renderMe()});set.appendChild(lr);
   const tr=setRow('Change destination',CITY?`Now: ${CITY.name}, ${CITY.country}`:'', 'button');tr.onclick=()=>{view('map');openTrip()};set.appendChild(tr);
-  if(S.acct){const so=setRow('Sign out on this device','Your profile and friends stay saved','button');so.onclick=()=>ask('Sign out?',ON_WEB?'Your stamps stay on this device. Sign back in any time on this browser.':'Your stamps stay on this device. Sign back in any time with your Claude account.','Sign out',()=>{stopSocial();S.acct=null;save();PROF={};LINKS={};PUB={};SENDS=[];REACT={};renderAll();renderMe();toast('Signed out')},{no:'Cancel'});set.appendChild(so)}
+  if(ON_WEB&&S.acct){const has=sbHasPw(),pr=setRow(has?'Change password':'Set a password',has?`For logging in as @${S.acct.username}`:'So you can log in on another phone','button'),pf=document.createElement('form');
+    pf.className='card2';pf.hidden=true;pf.style.margin='6px 0';pf.innerHTML='<label class="f" for="mePw">New password</label><div class="uin"><input id="mePw" type="password" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></div><div class="msg" role="status"></div><button class="btn" type="submit">Save password</button>';
+    pr.onclick=()=>{pf.hidden=!pf.hidden;if(!pf.hidden)setTimeout(()=>{try{pf.querySelector('input').focus()}catch(_){}},50)};
+    pf.onsubmit=async e=>{e.preventDefault();const pw=pf.querySelector('input').value,M=pf.querySelector('.msg'),b=pf.querySelector('button');M.className='msg';if(pw.length<8){M.textContent='At least 8 characters.';return}
+      b.disabled=true;b.textContent='Saving…';try{await sbSetPassword(S.acct.username,pw);toast('Password saved. You can log in on any phone.');renderMe(true)}catch(_){M.textContent='Couldn’t save it. Try again.';b.disabled=false;b.textContent='Save password'}};
+    set.appendChild(pr);set.appendChild(pf)}
+  if(ON_WEB&&S.acct){const so=setRow('Log out','Your stamps are saved to your account','button');so.onclick=()=>sbHasPw()?ask('Log out?','Log back in any time with your username and password.','Log out',webLogout,{no:'Cancel'}):ask('Set a password first?',`Without one, you can’t log back in to @${S.acct.username}.`,'Log out anyway',webLogout,{no:'Cancel'});set.appendChild(so)}
+  else if(S.acct){const so=setRow('Sign out on this device','Your profile and friends stay saved','button');so.onclick=()=>ask('Sign out?',ON_WEB?'Your stamps stay on this device. Sign back in any time on this browser.':'Your stamps stay on this device. Sign back in any time with your Claude account.','Sign out',()=>{stopSocial();S.acct=null;save();PROF={};LINKS={};PUB={};SENDS=[];REACT={};renderAll();renderMe();toast('Signed out')},{no:'Cancel'});set.appendChild(so)}
   const del=setRow('Delete my Itta! data',S.acct?'Your profile, shared stamps, friends and this device’s stamps':'All stamps and settings on this device','button','danger');del.onclick=()=>ask('Delete everything?','This can’t be undone.','Delete',deleteAll,{no:'Cancel'});set.appendChild(del);
   st.appendChild(set);const pn=document.createElement('p');pn.className='note2';pn.style.marginTop='8px';pn.textContent='Friends see only your collected stamps: place, date, time and rarity. Your notes, saves you haven’t visited and live location are never shared.';st.appendChild(pn);M.appendChild(st);
   requestAnimationFrame(()=>M.scrollTop=keep)}
-async function deleteAll(){if(S.acct&&DB&&ME){const un=S.acct.username;try{await Promise.all(['profiles','pub','links','sends','reactions'].map(c=>DB.doc(c+'/'+ME).delete()));const u=await DB.doc('usernames/'+un).get();if(u.exists&&u.data().uid===ME)await DB.doc('usernames/'+un).delete()}catch(_){toast('Couldn’t delete everything. Try again.');return}}
+async function deleteAll(){if(S.acct&&DB&&ME){const un=S.acct.username;try{await Promise.all(['profiles','pub','links','sends','reactions'].concat(ON_WEB?['vault']:[]).map(c=>DB.doc(c+'/'+ME).delete()));const u=await DB.doc('usernames/'+un).get();if(u.exists&&u.data().uid===ME)await DB.doc('usernames/'+un).delete()}catch(_){toast('Couldn’t delete everything. Try again.');return}}
   stopSocial();REMOTE=null;$('restart').click();toast('Your Itta! data is deleted')}
 
 /* ---------- keyboard ---------- */
