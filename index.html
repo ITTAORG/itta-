@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.20</title>
+<title>Itta! App v1.21</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1245,10 +1245,24 @@ const ON_WEB=/\.vercel\.app$/.test(location.hostname);
 const SB_URL='https://xlvuiosaoxejyjvdnyvn.supabase.co',SB_KEY='sb_publishable_jtsAJauoLahLstzAimGQtg_aTqYlhlr',SB_LS='itta-sb';
 let sbSess=null,sbBusy=null;try{sbSess=JSON.parse(localStorage.getItem(SB_LS))}catch(_){}
 const sbSave=s=>{sbSess=s;try{s?localStorage.setItem(SB_LS,JSON.stringify(s)):localStorage.removeItem(SB_LS)}catch(_){}};
+// Stay logged in across tabs: every sign-in renews its key once an hour and the old key stops working.
+// If two Itta! tabs are open, take the newest key another tab saved, and renew one tab at a time.
+const sbStored=()=>{try{return JSON.parse(localStorage.getItem(SB_LS))}catch(_){return null}};
+function sbSync(){const s=sbStored();if(s&&s.refresh_token&&(!sbSess||s.refresh_token!==sbSess.refresh_token)&&(s.expires_at||0)>=((sbSess&&sbSess.expires_at)||0))sbSess=s}
+addEventListener('storage',e=>{if(e.key===SB_LS)sbSync()});
+const sbOneAtATime=fn=>navigator.locks&&navigator.locks.request?navigator.locks.request('itta-sb-renew',fn):fn();
 async function sbAuth(path,body){const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:'auth',status:r.status};return{access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1e3)+(j.expires_in||3600),uid:j.user&&j.user.id}}
-function sbToken(){if(sbSess&&sbSess.access_token&&sbSess.expires_at-60>Date.now()/1e3)return Promise.resolve(sbSess.access_token);if(sbBusy)return sbBusy;
-  sbBusy=(async()=>{try{if(sbSess&&sbSess.refresh_token){try{sbSave(await sbAuth('token?grant_type=refresh_token',{refresh_token:sbSess.refresh_token}));return sbSess.access_token}catch(e){if(!(e.status>=400&&e.status<500))throw e;sbSave(null)}}
-    sbSave(await sbAuth('signup',{}));return sbSess.access_token}finally{sbBusy=null}})();return sbBusy}
+function sbToken(){sbSync();if(sbSess&&sbSess.access_token&&sbSess.expires_at-60>Date.now()/1e3)return Promise.resolve(sbSess.access_token);if(sbBusy)return sbBusy;
+  sbBusy=sbOneAtATime(async()=>{try{
+    sbSync();if(sbSess&&sbSess.access_token&&sbSess.expires_at-60>Date.now()/1e3)return sbSess.access_token; // another tab just renewed it
+    if(sbSess&&sbSess.refresh_token){const used=sbSess.refresh_token;
+      try{sbSave(await sbAuth('token?grant_type=refresh_token',{refresh_token:used}));return sbSess.access_token}
+      catch(e){if(!(e.status>=400&&e.status<500))throw e;
+        // Our key was already renewed somewhere else: use the newer one rather than starting over.
+        sbSync();if(sbSess&&sbSess.refresh_token&&sbSess.refresh_token!==used){if(sbSess.expires_at-60>Date.now()/1e3)return sbSess.access_token;
+          try{sbSave(await sbAuth('token?grant_type=refresh_token',{refresh_token:sbSess.refresh_token}));return sbSess.access_token}catch(e2){if(!(e2.status>=400&&e2.status<500))throw e2}}
+        sbSave(null)}}
+    sbSave(await sbAuth('signup',{}));return sbSess.access_token}finally{sbBusy=null}});return sbBusy}
 async function sbRest(q,o={}){const tk=await sbToken();const r=await fetch(SB_URL+'/rest/v1/docs'+q,{...o,headers:{apikey:SB_KEY,authorization:'Bearer '+tk,'content-type':'application/json',...(o.headers||{})}});
   if(!r.ok)throw{code:r.status===401||r.status===403?'invalid_argument':'unavailable',status:r.status};return r.status===204||r.headers.get('content-length')==='0'?null:r.json().catch(()=>null)}
 const sbWatch={};const sbKick=col=>(sbWatch[col]||[]).forEach(L=>L());
