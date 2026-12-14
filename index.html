@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.22</title>
+<title>Itta! App v1.23</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1348,9 +1348,9 @@ function drawYou(mode){if(!mYou)return;const p=youLive||S.you;if(!p||!CITY||!inC
   if(mode==='size'&&g.style.transform)return;const [x,y]=P(p[0],p[1]);
   g.style.transition=mode==='move'&&!RM.matches?'transform .9s linear':'none';g.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`}
 function setYou(la,ln,src,acc){if(acc)youAcc=acc;const onMap=$('home').classList.contains('on');
-  if(S.you){const d=dist(S.you[0],S.you[1],la,ln);if(src==='gps'&&S.youSrc==='gps'&&d<8){youLive=[la,ln];if(onMap)drawYou('move');return}S.walked=(S.walked||0)+Math.min(d,50000);
+  if(S.you){const d=dist(S.you[0],S.you[1],la,ln);if(src==='gps'&&S.youSrc==='gps'&&d<8){youLive=[la,ln];if(onMap)drawYou('move');if(followOpen)followFix();return}S.walked=(S.walked||0)+Math.min(d,50000);
     if(src==='gps'&&S.youSrc==='gps'&&lastFix){const sec=(Date.now()-lastFix)/1000;if(d<300&&d/Math.max(sec,1)<2.5)S.steps=(S.steps||0)+Math.round(d/STRIDE)}}
-  if(src==='gps')lastFix=Date.now();S.you=[la,ln];S.youSrc=src;youLive=null;save();
+  if(src==='gps')lastFix=Date.now();S.you=[la,ln];S.youSrc=src;youLive=null;save();if(src==='gps')setTimeout(followFix,0);
   if(onMap){const gps=src==='gps';drawYou(gps?'move':'jump');
     // the rest of the map (strip distances, route, "on the way") catches up every few seconds, not on every fix
     if(!gps||Date.now()-lastFull>4000||!lastFullAt||dist(lastFullAt[0],lastFullAt[1],la,ln)>40){lastFull=Date.now();lastFullAt=[la,ln];draw();routeBar()}}
@@ -1498,8 +1498,18 @@ svg.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.pow(1.0015,Math.ma
 let zAnim=0;function zoomGlide(k,px,py){cancelAnimationFrame(zAnim);if(RM.matches){zoom(k,px,py);draw();return}const r=mapRect(),cx=px??r.left+r.width/2,cy=py??r.top+r.height/2,t0=performance.now();let done=1;ANIM=true;
   const step=t=>{const p=Math.min(1,(t-t0)/300),e=1-Math.pow(1-p,3),to=Math.pow(k,e);zoom(to/done,cx,cy);done=to;if(p<1)zAnim=requestAnimationFrame(step);else{ANIM=false;draw()}};zAnim=requestAnimationFrame(step)}
 $('zin').onclick=()=>zoomGlide(1/1.6);$('zout').onclick=()=>zoomGlide(1.6);
-$('me').onclick=lock(()=>{if(S.you&&inCity({lat:S.you[0],lng:S.you[1]})){const [x,y]=P(...S.you);vb.x=x-vb.w/2;vb.y=y-vb.h/2;draw();return}
-  askLocation(ok=>{if(ok&&S.you&&inCity({lat:S.you[0],lng:S.you[1]})){const [x,y]=P(...S.you);vb.x=x-vb.w/2;vb.y=y-vb.h/2;draw()}else if(ok)toast(`You’re not in ${CITY.name} right now`);else toast('Location isn’t available here. Long-press the map to set your spot.')})},800);
+// Centre the map on you: when the app opens (or comes back after a while), the first fresh GPS fix glides the map
+// to your neighbourhood, unless you've already started moving the map yourself.
+let followOpen=false,followT=0,touchedMap=false,hiddenAt=0;
+const youHere=()=>S.you&&inCity({lat:S.you[0],lng:S.you[1]});
+function centreOnYou(){if(!youHere())return false;const [x,y]=P(...S.you);glideTo(x,y,Math.min(vb.w,320));return true}
+function followOnOpen(){if(!S.perms.loc)return;followOpen=true;touchedMap=false;clearTimeout(followT);followT=setTimeout(()=>followOpen=false,20000);startWatch()}
+function followFix(){if(!followOpen)return;followOpen=false;clearTimeout(followT);if(touchedMap||(DIR&&DIR.shown)||!$('home').classList.contains('on')||curView!=='map')return;centreOnYou()}
+for(const ev of ['pointerdown','wheel'])svg.addEventListener(ev,()=>{touchedMap=true},{passive:true});
+['zin','zout'].forEach(id=>$(id).addEventListener('click',()=>{touchedMap=true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>10*60e3&&S.onboarded&&S.city)followOnOpen()});
+$('me').onclick=lock(()=>{touchedMap=true;if(centreOnYou())return;
+  askLocation(ok=>{if(ok&&centreOnYou())return;if(ok)toast(`You’re not in ${CITY.name} right now`);else toast('Location isn’t available here. Long-press the map to set your spot.')})},800);
 /* ---------- easier map: glide, double-tap, grouped pins, nearest-saves strip ---------- */
 const trail=[];let lastTap=0,tapAt=[0,0],SEL=null,ANIM=false,FROZEN=null,prevMarks=new Map();
 // While a finger or an animation is moving the map, keep the same groups (only their positions update), so stacks don't flicker apart and back.
@@ -2467,7 +2477,7 @@ $('restart').onclick=()=>{bkKey='';DIR=null;dirReq++;if(aiAbort){aiAbort.abort()
   ['pLoc','pNot'].forEach(i=>$(i).classList.remove('ok'));$('pLocB').textContent='Turn on';$('pNotB').textContent='Allow';$('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true));view('map');stopSocial();PROF={};LINKS={};PUB={};SENDS=[];REACT={};loginRender();show('login');tourOn=false;$('tour').classList.remove('on');openGuide()};
 const ro=new ResizeObserver(en=>{const r=en[0].contentRect;if(r.width){vb.h=vb.w*r.height/r.width;draw()}});ro.observe(svg);
 renderSearch('',$('dlIntro'),k=>pickCity(k,true));renderIntroShelf();
-renderLoginHero();if(S.onboarded&&S.city){setCity();show('home');requestAnimationFrame(()=>{fitCity();renderAll()});if(S.perms.loc)startWatch()}else{show(S.acct||S.localOnly?'intro':'login');if(!S.guided)openGuide()}
+renderLoginHero();if(S.onboarded&&S.city){setCity();show('home');requestAnimationFrame(()=>{fitCity();renderAll()});followOnOpen()}else{show(S.acct||S.localOnly?'intro':'login');if(!S.guided)openGuide()}
 initCloud();
 setInterval(()=>{if(!document.hidden&&$('home').classList.contains('on')){draw();routeBar();if(!$('book').classList.contains('off'))markBook()}},60000);
 let sampleTried=false;
