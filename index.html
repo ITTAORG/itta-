@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.25</title>
+<title>Itta! App v1.26</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1415,7 +1415,127 @@ const NICHE={
   ['Long Biên Bridge','Long Biên','bridge',21.043,105.859,'24h','Walk the 1902 iron bridge at sunrise as trains rattle past.','local'],
   ['Đồng Xuân Market','Old Quarter','shop',21.038,105.85,'06:00-18:00','The Old Quarter’s big covered market, with street food at the back.','local'],
   ['Hàng Gai','Old Quarter','shop',21.0315,105.85,'','The old silk street of tailors and embroidered goods.','local'],
-  ['Bún chả Hương Liên','Hai Bà Trưng','food',21.018,105.853,'08:00-20:30','The bún chả shop where Obama and Bourdain ate. Touristy, but tasty.','popular']]
+  ['Bún chả Hương Liên','Hai Bà Trưng','food',21.018,105.853,'08:00-20:30','The bún chả shop where Obama and Bourdain ate. Touristy, but tasty.','popular']],
+ bali:[
+  ['Warung Babi Guling Ibu Oka','Ubud','food',-8.5065,115.2625,'11:00-18:00','Ubud’s famous roast suckling pig with crackling, rice and sambal. Touristy, but a classic.','popular'],
+  ['Warung Nasi Ayam Kedewatan','Ubud','food',-8.4935,115.2465,'08:00-17:00','Balinese spicy chicken rice that locals drive across town for.','local'],
+  ['Warung Mak Beng','Sanur','food',-8.674,115.2633,'08:00-22:00','One dish since 1941: fried fish and fish-head soup by the beach.','local'],
+  ['Campuhan Ridge Walk','Ubud','park',-8.502,115.252,'24h','An easy ridge path through elephant grass; go at sunrise.','local'],
+  ['Tirta Empul','Tampaksiring','temple',-8.4153,115.3153,'08:00-18:00','A spring water temple where Balinese come to bathe and pray.','local'],
+  ['Pura Gunung Kawi Sebatu','Sebatu','temple',-8.4385,115.29,'08:00-17:00','A quiet water temple with koi ponds, far fewer visitors than the big ones.','local'],
+  ['Sidemen valley','Karangasem','view',-8.475,115.43,'24h','Rice terraces and weaving villages under Mount Agung, without the crowds.','local'],
+  ['Ubud Market','Ubud','shop',-8.507,115.2627,'06:00-18:00','Come early for the local morning market before the souvenir stalls take over.','local'],
+  ['Sindhu night market','Sanur','food',-8.68,115.262,'17:00-23:00','Satay, martabak and bakso at plastic tables every evening.','local'],
+  ['Single Fin','Uluwatu','bar',-8.8155,115.0885,'08:00-23:00','A clifftop surf bar for sunset over the Uluwatu break.','local']],
+ mexicocity:[
+  ['El Huequito','Centro','food',19.4313,-99.1419,'10:00-21:00','Tacos al pastor since 1959, from a tiny hole-in-the-wall stand.','local'],
+  ['Mercado de Medellín','Roma Sur','food',19.4085,-99.1617,'08:00-18:00','A neighbourhood market with Latin American stalls and seafood counters.','local'],
+  ['Churrería El Moro','Centro','sweets',19.4335,-99.1413,'24h','Churros and thick hot chocolate, open since 1935.','local'],
+  ['Pulquería Las Duelistas','Centro','bar',19.4287,-99.1415,'12:00-21:00','Try pulque, an old agave drink, under colourful murals.','local'],
+  ['Xochimilco','Xochimilco','canal',19.2572,-99.103,'09:00-18:00','Hire a painted trajinera boat on the canals; go on a weekday morning.','local'],
+  ['Biblioteca Vasconcelos','Buenavista','view',19.4473,-99.1525,'08:30-19:30','A huge library of hanging bookshelves around a whale skeleton.','local'],
+  ['Parque México','Condesa','park',19.4123,-99.1714,'24h','Art Deco park full of dog walkers and joggers under the jacarandas.','local'],
+  ['La Ciudadela market','Centro','shop',19.4295,-99.1484,'10:00-19:00','Crafts from every Mexican state in one market, better prices than the tourist shops.','local'],
+  ['Bazar del Sábado','San Ángel','shop',19.346,-99.19,'10:00-19:00','Saturday art and crafts market in a colonial house.','local'],
+  ['Zócalo','Centro','view',19.4326,-99.1332,'24h','The giant main square, the cathedral and Templo Mayor ruins.','popular']],
+ toronto:[
+  ['St. Lawrence Market','Old Town','food',43.6487,-79.3715,'08:00-18:00','Get a peameal bacon sandwich at the historic market hall. Closed Mondays.','popular'],
+  ['Kensington Market','Kensington','shop',43.6545,-79.4005,'','Vintage shops, cheap eats and murals; Pedestrian Sundays in summer.','local'],
+  ['Pho Hung','Chinatown','food',43.6537,-79.398,'','Long-running pho shop on Spadina, a local favourite.','local'],
+  ['Banh Mi Boys','Queen West','food',43.6487,-79.3963,'','Pork belly bao and kimchi fries.','local'],
+  ['Bar Raval','Little Italy','bar',43.6555,-79.4118,'','A curvy wooden pintxos bar; great vermouth.','local'],
+  ['Toronto Islands','Harbour','park',43.6205,-79.3785,'','Take the ferry for skyline views, beaches and bike paths.','local'],
+  ['Evergreen Brick Works','Don Valley','park',43.684,-79.3653,'','Old brick factory turned park and Saturday farmers’ market.','local'],
+  ['Graffiti Alley','Queen West','view',43.6476,-79.4005,'24h','A long lane of street art behind Queen Street West.','local'],
+  ['Distillery District','Old Town','shop',43.6503,-79.3596,'','Victorian brick lanes with small shops and cafés.','local']],
+ rio:[
+  ['Bar Urca','Urca','bar',-22.9445,-43.159,'09:00-23:00','Buy a beer and a pastel at the counter and sit on the sea wall facing Sugarloaf.','local'],
+  ['Bar do Mineiro','Santa Teresa','food',-22.9195,-43.186,'','Feijoada and bean pastéis in a hillside botequim.','local'],
+  ['Confeitaria Colombo','Centro','cafe',-22.9049,-43.1786,'','A belle époque tea room with giant mirrors, open since 1894.','popular'],
+  ['Feira de São Cristóvão','São Cristóvão','food',-22.8964,-43.2215,'','North-eastern Brazilian food, music and forró dancing.','local'],
+  ['Escadaria Selarón','Lapa','stairs',-22.9153,-43.179,'24h','The tiled staircase in Lapa; go early before the crowds.','local'],
+  ['Parque Lage','Jardim Botânico','park',-22.9606,-43.2117,'08:00-17:00','A mansion café in the rainforest under Christ the Redeemer.','local'],
+  ['Pedra do Arpoador','Ipanema','view',-22.9887,-43.1914,'24h','Locals clap the sunset from this rock between Ipanema and Copacabana.','local'],
+  ['Feira Hippie de Ipanema','Ipanema','shop',-22.9845,-43.198,'07:00-19:00','Sunday craft and art market on Praça General Osório.','local'],
+  ['Pedra do Sal','Saúde','bar',-22.8976,-43.1856,'','Street samba on Monday and Friday nights where samba was born.','local']],
+ cusco:[
+  ['Mercado de San Pedro','San Pedro','food',-13.5205,-71.9845,'06:00-18:00','Juice stands, soups and fresh bread at Cusco’s main market.','local'],
+  ['Chicha por Gastón Acurio','Centro','food',-13.5175,-71.98,'','Andean dishes by Peru’s best-known chef.','local'],
+  ['Picantería La Chomba','Tullumayu','food',-13.522,-71.976,'','A local picantería serving chicha and big plates of Andean food.','local'],
+  ['San Blas','San Blas','shop',-13.5155,-71.9765,'','Steep lanes of artisan workshops and small cafés.','local'],
+  ['Sacsayhuamán','Saqsaywaman','view',-13.5094,-71.9817,'07:00-17:30','Giant Inca stone walls above the city, with a great view.','local'],
+  ['Qorikancha','Centro','temple',-13.5197,-71.9752,'08:30-17:30','The Inca sun temple under a colonial church.','local'],
+  ['Cristo Blanco viewpoint','San Cristóbal','view',-13.5097,-71.9796,'24h','Walk up for sunset over the red rooftops.','local'],
+  ['Museo del Pisco','Centro','bar',-13.517,-71.9775,'','Pisco sours and tastings in a lively bar.','local'],
+  ['Plaza de Armas','Centro','view',-13.5167,-71.9787,'24h','The main square with the cathedral and arcades.','popular']],
+ marrakech:[
+  ['Chez Lamine Hadj Mustapha','Medina','food',31.626,-7.988,'','Slow-roasted lamb mechoui sold by weight in Souk Ablueh.','local'],
+  ['Tanjia stalls','Medina','food',31.625,-7.989,'','Tanjia pots slow-cooked in the hammam embers, a Marrakech speciality.','local'],
+  ['Café des Épices','Medina','cafe',31.6295,-7.9862,'09:00-22:00','Mint tea on a rooftop above the spice square.','local'],
+  ['Le Jardin Secret','Medina','park',31.6315,-7.9875,'09:30-18:00','A restored riad garden, calm in the middle of the medina.','local'],
+  ['Ben Youssef Madrasa','Medina','mosque',31.6318,-7.9862,'09:00-18:00','Carved cedar and tilework in a 16th-century school.','local'],
+  ['Le Jardin Majorelle','Gueliz','park',31.6417,-8.0035,'08:00-18:00','The cobalt-blue garden; book a timed ticket.','popular'],
+  ['Souk Cherifia','Medina','shop',31.6305,-7.9865,'','Young Moroccan designers on the floor above the souks, fixed prices.','local'],
+  ['Ensemble Artisanal','Medina','shop',31.6255,-7.9965,'','Government crafts centre: watch artisans and see fair prices.','local'],
+  ['Jemaa el-Fnaa','Medina','food',31.6258,-7.9891,'24h','The big square of food stalls and storytellers after dark.','popular']],
+ dubai:[
+  ['Al Ustad Special Kebab','Bur Dubai','food',25.258,55.296,'','Iranian kebabs since 1978, walls covered in photos.','local'],
+  ['Ravi Restaurant','Satwa','food',25.2292,55.2768,'05:00-03:00','Cheap Pakistani curries loved by locals for decades.','local'],
+  ['Al Mallah','Satwa','food',25.2295,55.276,'','Shawarma and fresh juice on 2nd December Street.','local'],
+  ['Al Fahidi Historical Neighbourhood','Bur Dubai','view',25.2638,55.2998,'24h','Old wind-tower houses, small galleries and cafés.','local'],
+  ['Abra across the Creek','Deira','canal',25.2655,55.297,'','Cross the Creek by wooden boat for one dirham.','local'],
+  ['Deira Spice Souk','Deira','shop',25.2687,55.2975,'','Saffron, frankincense and dried limes; bargain politely.','local'],
+  ['Alserkal Avenue','Al Quoz','shop',25.143,55.226,'','Warehouses of galleries, design shops and coffee roasters.','local'],
+  ['Jumeirah Mosque','Jumeirah','mosque',25.2338,55.2655,'','A guided visit is one of the few ways to see a mosque inside.','local'],
+  ['Burj Khalifa','Downtown','tower',25.1972,55.2744,'','The tallest building in the world. Go at sunset.','popular']],
+ sydney:[
+  ['Bourke Street Bakery','Surry Hills','croissant',-33.8905,151.2125,'07:00-16:00','Sausage rolls and ginger brûlée tarts from a corner bakery.','local'],
+  ['Spice Alley','Chippendale','food',-33.8865,151.1985,'','A lane of Asian hawker-style stalls.','local'],
+  ['Harry’s Café de Wheels','Woolloomooloo','food',-33.8696,151.2213,'','The famous pie cart; get a “tiger” pie.','popular'],
+  ['Bondi to Coogee walk','Bondi','beach',-33.8915,151.2767,'24h','The clifftop coastal walk past bays and ocean pools.','local'],
+  ['Wylie’s Baths','Coogee','beach',-33.91,151.2585,'07:00-19:00','A 1907 ocean pool cut into the rocks.','local'],
+  ['Manly ferry','Circular Quay','view',-33.8615,151.2108,'','The ferry to Manly is the best-value harbour cruise.','local'],
+  ['Paddington Markets','Paddington','shop',-33.8848,151.2265,'10:00-16:00','Saturday market of local designers and makers.','local'],
+  ['Glebe Markets','Glebe','shop',-33.879,151.187,'10:00-16:00','Saturday vintage and records in a school playground.','local'],
+  ['Frankie’s Pizza','CBD','bar',-33.8665,151.2085,'','Rock music, pizza and a hidden bar behind a door.','local']],
+ telaviv:[
+  ['HaKosem','Center','food',32.0785,34.7765,'','Falafel and sabich with a free falafel ball while you wait.','local'],
+  ['Abu Hassan','Jaffa','food',32.0525,34.755,'08:00-15:00','The classic Jaffa hummus; it closes when it sells out.','local'],
+  ['Levinsky Market','Florentin','food',32.059,34.774,'','Spice shops, borekas and dried fruit in Florentin.','local'],
+  ['Jaffa Flea Market','Jaffa','shop',32.0525,34.7565,'','Antiques by day, bars by night. Closed Saturdays.','local'],
+  ['Neve Tzedek','Neve Tzedek','shop',32.0605,34.7655,'','Tel Aviv’s first neighbourhood of small boutiques and cafés.','local'],
+  ['Tel Aviv Port','Old Port','view',32.0975,34.7735,'24h','Wooden boardwalk with a farmers’ market by the sea.','local'],
+  ['Yarkon Park','North','park',32.0985,34.807,'24h','Locals cycle, picnic and rent boats here.','local'],
+  ['Florentin street art','Florentin','view',32.0575,34.769,'24h','Walls of street art in a grungy, lively area.','local'],
+  ['Old Jaffa','Jaffa','view',32.0545,34.7522,'24h','The clock tower, stone alleys and the old port.','popular']],
+ delhi:[
+  ['Karim’s','Jama Masjid','food',28.6495,77.2335,'09:00-00:30','Mughlai mutton and nihari since 1913, near Jama Masjid.','popular'],
+  ['Paranthe Wali Gali','Chandni Chowk','food',28.656,77.2295,'','A lane of deep-fried stuffed parathas served since the 1870s.','local'],
+  ['Jalebi Wala','Chandni Chowk','sweets',28.6558,77.2315,'','Huge hot jalebis at the corner of Dariba Kalan.','local'],
+  ['Natraj Dahi Bhalle','Chandni Chowk','food',28.656,77.231,'','Tiny stall selling dahi bhalla and aloo tikki.','local'],
+  ['Mehrauli Archaeological Park','Mehrauli','park',28.5195,77.1855,'24h','Ruined tombs and stepwells in a quiet forest near Qutub Minar.','local'],
+  ['Agrasen ki Baoli','Connaught Place','stairs',28.6262,77.2248,'07:00-18:00','A 14th-century stepwell hidden among office blocks.','local'],
+  ['Hauz Khas Village','Hauz Khas','bar',28.554,77.194,'','Lakeside ruins with rooftop bars and cafés.','local'],
+  ['Dilli Haat','INA','shop',28.5733,77.2075,'10:30-22:00','Crafts and regional food from every state.','local'],
+  ['Khan Market','Lodhi','shop',28.6003,77.2268,'','Bookshops, cafés and designer stores, then Lodhi Garden next door.','local'],
+  ['Nizamuddin Dargah','Nizamuddin','mosque',28.5911,77.2421,'','Thursday evening qawwali music at a Sufi shrine. Dress modestly.','local']],
+ agra:[
+  ['Mehtab Bagh','Across the river','park',27.1795,78.0428,'06:00-18:30','A Mughal garden facing the Taj Mahal from across the river, at sunset.','local'],
+  ['Itimad-ud-Daulah','Moti Bagh','abbey',27.1925,78.0315,'06:00-18:00','The “Baby Taj”, with fine marble inlay and few crowds.','local'],
+  ['Deviram Sweets','Pratap Pura','sweets',27.161,78.0055,'','Bedai, kachori and jalebi, the classic Agra breakfast.','local'],
+  ['Panchhi Petha','Hari Parwat','sweets',27.1975,78.005,'','Agra’s famous petha sweets, in dozens of flavours.','local'],
+  ['Kinari Bazaar','Old City','shop',27.1835,78.0145,'','The old market lanes by Jama Masjid.','local'],
+  ['Agra Fort','Agra Fort','palace',27.1795,78.0211,'06:00-18:00','The red sandstone Mughal fort, with Taj views from the walls.','local'],
+  ['Taj Mahal','Taj Ganj','abbey',27.1751,78.0421,'06:00-18:30','Go at sunrise. Closed on Fridays.','popular']],
+ quito:[
+  ['Mercado Central','Centro Histórico','food',-0.219,-78.508,'07:00-16:00','Corvina fish and fresh juices with locals at lunchtime.','local'],
+  ['Heladería San Agustín','Centro Histórico','gelato',-0.2205,-78.511,'','Paila ice cream made in copper pans since 1858.','local'],
+  ['Calle La Ronda','Centro Histórico','bar',-0.2245,-78.5135,'','A colonial lane for canelazo, empanadas and live music.','local'],
+  ['Basílica del Voto Nacional','Centro Histórico','abbey',-0.2147,-78.5072,'09:00-17:00','Climb the towers; the gargoyles are Ecuadorian animals.','local'],
+  ['TelefériQo','Rumipamba','view',-0.1922,-78.5195,'','A cable car up the Pichincha volcano to 4,000 m.','local'],
+  ['Parque La Carolina','La Carolina','park',-0.1835,-78.484,'24h','Where Quito jogs and plays football on weekends.','local'],
+  ['Mercado Artesanal La Mariscal','La Mariscal','shop',-0.2055,-78.4935,'','Wool, Panama hats and crafts from across the country.','local'],
+  ['Mitad del Mundo','San Antonio','view',-0.0022,-78.4558,'09:00-18:00','The equator monument; stand in both hemispheres.','popular']]
 };
 const PICKS={};for(const k in NICHE)PICKS[k]=NICHE[k].map((r,i)=>({id:'n-'+k+'-'+i,name:r[0],area:r[1],cat:r[2],lat:r[3],lng:r[4],hours:parseH(r[5]),blurb:r[6],niche:true,popular:r[7]==='popular',city:CITIES[k].name,country:CITIES[k].country,sector:CAT2S[r[2]]||'sights'}));
 const RECS={};for(const k in RAW)RECS[k]=RAW[k].map((r,i)=>({id:'r-'+k+'-'+i,name:r[0],area:r[1],cat:r[2],lat:r[3],lng:r[4],hours:parseH(r[5]),blurb:r[6],sponsored:!!r[7],gold:GOLD.has(r[0]),city:CITIES[k].name,country:CITIES[k].country,sector:CAT2S[r[2]]||'sights'}));
