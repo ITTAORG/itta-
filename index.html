@@ -535,7 +535,7 @@ textarea.f{min-height:64px;resize:vertical}
       <div class="mhead"><span class="sub" id="plSub">Pick the saves you want to visit. We’ll put them in a walking order.</span><button class="link" id="plAll" type="button">Clear all</button></div>
       <div class="picks" id="plList" role="group" aria-labelledby="plTitle"></div>
       <div id="plRecWrap"><h3 class="plh" id="plRecH"><svg width="20" height="23" aria-hidden="true"><use href="#pon"/></svg>Pon’s picks nearby</h3>
-        <div class="plnote">Hidden gems we hand-picked. Tick any to add them to your route. Hours may be wrong.</div>
+        <div class="plnote">Places locals love, plus the odd famous one done right. Tick any to add them to your route. Hours may be wrong.</div>
         <div class="picks" id="plRecs" role="group" aria-labelledby="plRecH"></div></div>
       <button class="btn" id="plGo" type="button">Make my route</button>
     </section>
@@ -663,6 +663,7 @@ textarea.f{min-height:64px;resize:vertical}
 .plnote{color:var(--soft);font-weight:700;font-size:13px;margin-bottom:8px}
 .pick.rec small i{font-style:normal;display:block;color:var(--ink);font-weight:600;white-space:normal;line-height:1.35;margin-top:2px}
 .pick.ad{background:#F4F7F2;border-color:#C9D6C5}
+.adtag.loc{background:#FBE9E5;color:#A8402F}.adtag.pop{background:#ECE6DC;color:#5C5248}
 .adtag{display:inline-block;margin:0 0 3px;padding:1px 7px;border-radius:999px;background:#E3EBE0;color:var(--green);font-size:11px;font-weight:800;vertical-align:1px}
 .planbtn{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin-top:12px;min-height:60px;text-align:left;background:#FFF6F2;border:1.5px solid var(--red);border-radius:16px;padding:8px 14px;color:var(--ink)}
 .planbtn b{display:block;font-size:16px}.planbtn small{display:block;color:var(--soft);font-weight:700;font-size:13px}
@@ -1222,22 +1223,37 @@ const GOLD=new Set(['Sensō-ji Temple','Tokyo Tower','Fushimi Inari Taisha','Kin
 // Pon's picks: hand-picked lesser-known spots for Plan my day. Checked against public listings in Dec 2026;
 // opening hours are a guide and may be wrong (same rule as suggested places). More cities to come.
 const NICHE={
- tokyo:[['Gōtoku-ji','Setagaya','temple',35.64877,139.64742,'06:00-17:00','The temple of the waving cat, with thousands of little maneki-neko left by visitors.'],
-  ['Todoroki Valley','Setagaya','park',35.6045,139.6463,'09:00-16:30','A real green ravine with a stream, a 3-minute walk from Todoroki Station. Reopened in 2026.'],
-  ['Nezu Shrine','Nezu','shrine',35.7203,139.7608,'06:00-17:00','A tunnel of red torii up a hillside, like a small Fushimi Inari without the crowds.'],
-  ['Yanaka Ginza','Yanaka','shop',35.7277,139.766,'10:00-18:00','An old-Tokyo lane of snack stalls and family shops. Come at sunset for the Yuyake Dandan steps.'],
-  ['Sabouru','Jimbocho','cafe',35.6958,139.7584,'11:00-19:30','A 1955 kissaten with scribbled walls in the secondhand book district. Closed Sundays.'],
-  ['Koganeyu','Kinshicho','bar',35.7016,139.8132,'11:00-24:00','A modern bathhouse with a DJ booth and its own craft beer. Tattoo-friendly.'],
-  ['Nonbei Yokocho','Shibuya','bar',35.6593,139.703,'17:00-24:00','Two lantern-lit alleys of tiny bars by the tracks, a calmer Golden Gai.'],
-  ['Hie Shrine','Akasaka','shrine',35.6747,139.7397,'06:00-17:00','Red torii over a staircase, hidden between office towers.'],
-  ['Kappabashi Street','Asakusa','shop',35.714,139.7884,'09:00-17:00','The kitchen-tool street: Japanese knives, ceramics and the plastic food samples restaurants use.'],
-  ['Kiyosumi Garden','Kiyosumi','park',35.6816,139.7975,'09:00-17:00','Stepping stones across a pond, with specialty coffee shops a short walk away.'],
-  ['Bonus Track','Shimokitazawa','shop',35.6625,139.6654,'','Low-rise lanes of indie shops, a bookshop and bakeries on the old train line.'],
-  ['Kyu-Furukawa Gardens','Komagome','park',35.7428,139.7468,'09:00-17:00','A 1917 stone mansion with a rose garden above a quiet Japanese garden.'],
-  ['Tsukishima Monja Street','Tsukishima','food',35.6631,139.7826,'11:00-22:00','A whole street of monjayaki grills, the gooey Tokyo cousin of okonomiyaki.'],
-  ['Fuglen Tokyo','Tomigaya','cafe',35.6667,139.6919,'','A Norwegian coffee bar in a 1960s-style room, a quiet corner near Yoyogi Park.']]
+ tokyo:[
+  // food and drink
+  ['Taiyaki Wakaba','Yotsuya','sweets',35.6866,139.7236,'09:00-19:00','One of Tokyo’s “big three” taiyaki shops, grilled one mould at a time since 1953. Closed Sundays, cash only.','local'],
+  ['Kanda Yabusoba','Awajicho','food',35.6964,139.7685,'11:30-20:30','Head house of the old Edo “Yabu” soba family, open since 1880. Order the seiro soba. Closed Wednesdays.','local'],
+  ['Marugo','Akihabara','food',35.699,139.7703,'11:30-20:00','A Tabelog top-100 tonkatsu shop just off Electric Town. Closed Mon and Tue; go early for the queue.','local'],
+  ['Kayaba Coffee','Yanaka','cafe',35.7246,139.7711,'08:00-18:00','A 1938 coffee house in a century-old townhouse, saved by locals. Get the egg sandwich. Closed Mondays.','local'],
+  ['Sabouru','Jimbocho','cafe',35.6958,139.7584,'11:00-19:30','A 1955 kissaten with scribbled walls in the secondhand book district. Closed Sundays.','local'],
+  ['Tachinomi Ikoi','Akabane','bar',35.7778,139.7225,'11:00-22:00','Akabane’s classic standing bar: small plates from about 130 yen, drinking from 11am.','local'],
+  ['Maruken Suisan','Akabane','food',35.7793,139.723,'','An oden stall where regulars pour dashi into their sake cup.','local'],
+  ['Tsukishima Monja Street','Tsukishima','food',35.6631,139.7826,'11:00-22:00','A whole street of monjayaki grills, the gooey Tokyo cousin of okonomiyaki.','local'],
+  ['Togoshi Ginza','Togoshi','shop',35.6155,139.7151,'10:00-20:00','About 1.3 km and 400 shops: Tokyo’s longest shopping street. Try the oden croquette.','local'],
+  // shopping
+  ['Nakano Broadway','Nakano','shop',35.7095,139.666,'12:00-20:00','A 1966 mall turned collectors’ maze: Mandarake, vintage watches and tiny hobby shops.','popular'],
+  ['Koenji vintage shops','Koenji','shop',35.7054,139.6496,'12:00-20:00','Over 100 secondhand clothing shops in the side streets, the locals’ answer to Harajuku.','local'],
+  ['Kappabashi Street','Asakusa','shop',35.714,139.7884,'09:00-17:00','The kitchen-tool street: Japanese knives, ceramics and the plastic food samples restaurants use.','local'],
+  ['Yanaka Ginza','Yanaka','shop',35.7277,139.766,'10:00-18:00','An old-Tokyo lane of snack stalls and family shops. Come at sunset for the Yuyake Dandan steps.','local'],
+  ['Bonus Track','Shimokitazawa','shop',35.6625,139.6654,'','Low-rise lanes of indie shops, a bookshop and bakeries on the old train line.','local'],
+  ['Fuglen Tokyo','Tomigaya','cafe',35.6667,139.6919,'','A Norwegian coffee bar in a 1960s-style room, a quiet corner near Yoyogi Park.','local'],
+  // sights
+  ['Gōtoku-ji','Setagaya','temple',35.64877,139.64742,'06:00-17:00','The temple of the waving cat, with thousands of little maneki-neko left by visitors.','local'],
+  ['Todoroki Valley','Setagaya','park',35.6045,139.6463,'09:00-16:30','A real green ravine with a stream, a 3-minute walk from Todoroki Station. Reopened in 2026.','local'],
+  ['Nezu Shrine','Nezu','shrine',35.7203,139.7608,'06:00-17:00','A tunnel of red torii up a hillside, like a small Fushimi Inari without the crowds.','local'],
+  ['Hie Shrine','Akasaka','shrine',35.6747,139.7397,'06:00-17:00','Red torii over a staircase, hidden between office towers.','local'],
+  ['Kiyosumi Garden','Kiyosumi','park',35.6816,139.7975,'09:00-17:00','Stepping stones across a pond, with specialty coffee shops a short walk away.','local'],
+  ['Kyu-Furukawa Gardens','Komagome','park',35.7428,139.7468,'09:00-17:00','A 1917 stone mansion with a rose garden above a quiet Japanese garden.','local'],
+  ['Koganeyu','Kinshicho','bar',35.7016,139.8132,'11:00-24:00','A modern bathhouse with a DJ booth and its own craft beer. Tattoo-friendly.','local'],
+  // a couple of famous ones, done well
+  ['Shibuya Sky','Shibuya','view',35.6584,139.7022,'10:00-21:20','The open rooftop above Shibuya Crossing. Touristy, but worth it: book a sunset slot online.','popular'],
+  ['Nonbei Yokocho','Shibuya','bar',35.6593,139.703,'17:00-24:00','Two lantern-lit alleys of tiny bars by the tracks, a calmer Golden Gai.','popular']]
 };
-const PICKS={};for(const k in NICHE)PICKS[k]=NICHE[k].map((r,i)=>({id:'n-'+k+'-'+i,name:r[0],area:r[1],cat:r[2],lat:r[3],lng:r[4],hours:parseH(r[5]),blurb:r[6],niche:true,city:CITIES[k].name,country:CITIES[k].country,sector:CAT2S[r[2]]||'sights'}));
+const PICKS={};for(const k in NICHE)PICKS[k]=NICHE[k].map((r,i)=>({id:'n-'+k+'-'+i,name:r[0],area:r[1],cat:r[2],lat:r[3],lng:r[4],hours:parseH(r[5]),blurb:r[6],niche:true,popular:r[7]==='popular',city:CITIES[k].name,country:CITIES[k].country,sector:CAT2S[r[2]]||'sights'}));
 const RECS={};for(const k in RAW)RECS[k]=RAW[k].map((r,i)=>({id:'r-'+k+'-'+i,name:r[0],area:r[1],cat:r[2],lat:r[3],lng:r[4],hours:parseH(r[5]),blurb:r[6],sponsored:!!r[7],gold:GOLD.has(r[0]),city:CITIES[k].name,country:CITIES[k].country,sector:CAT2S[r[2]]||'sights'}));
 const TOKYO_LABELS=[['Shinjuku',35.6896,139.7006],['Shibuya',35.658,139.7016],['Harajuku',35.6702,139.7027],['Ikebukuro',35.7295,139.7109],['Ueno',35.7138,139.7773],['Tokyo Station',35.6812,139.7671],['Ginza',35.6717,139.765],['Roppongi',35.6628,139.7314],['Ebisu',35.6467,139.7101],['Shimokitazawa',35.6616,139.668],['Asakusa',35.7148,139.7967],['Akihabara',35.6984,139.7731],['Tsukiji',35.6655,139.7707]];
 
@@ -1729,12 +1745,17 @@ function openPlan(){
   // Pon's picks: the nearest hand-picked gems you haven't saved, plus one clearly labelled sponsored slot.
   const savedNames=new Set(S.ghosts.map(g=>g.name.toLowerCase()));
   const near=(PICKS[S.city]||[]).filter(r=>!savedNames.has(r.name.toLowerCase())).map(r=>({g:r,d:dist(o[0],o[1],r.lat,r.lng),h:hrs(r)}));
-  near.sort((a,b)=>(a.d>7000)-(b.d>7000)||(!(b.h.open||b.h.unknown))-(!(a.h.open||a.h.unknown))||a.d-b.d);
-  PR=near.slice(0,5);const ad=(RECS[S.city]||[]).find(r=>r.sponsored&&!savedNames.has(r.name.toLowerCase()));
+  near.sort((a,b)=>(a.d>7000)-(b.d>7000)||(!(a.h.open||a.h.unknown))-(!(b.h.open||b.h.unknown))||a.d-b.d);
+  // a mix: take the nearest of each kind in turn (food, sights, shopping, cafés and bars), with at most one famous spot
+  const kind=g=>({food:'food',cafes:'drink',nightlife:'drink',shopping:'shop'})[g.sector]||'see',buckets={};
+  for(const p of near)(buckets[kind(p.g)]=buckets[kind(p.g)]||[]).push(p);
+  PR=[];let famous=0;for(let round=0;PR.length<5&&round<6;round++)for(const k of ['food','see','shop','drink']){const b=buckets[k];
+    while(b&&b.length){const p=b.shift();if(p.g.popular){if(famous)continue;famous++}PR.push(p);break}if(PR.length>=5)break}
+  PR.sort((a,b)=>a.d-b.d);const ad=(RECS[S.city]||[]).find(r=>r.sponsored&&!savedNames.has(r.name.toLowerCase()));
   if(ad)PR.splice(Math.min(2,PR.length),0,{g:ad,d:dist(o[0],o[1],ad.lat,ad.lng),h:hrs(ad),ad:true});
   PR.forEach(p=>p.on=false);const R=$('plRecs');R.innerHTML='';$('plRecWrap').hidden=!PR.length;
   PR.forEach(p=>{const lb=document.createElement('label');lb.className='pick rec'+(p.ad?' ad':'');lb.innerHTML='<input type="checkbox">'+stamp(p.g,false,0)+'<span><b></b><small></small></span>';
-    const b=lb.querySelector('b');b.textContent=p.g.name;if(p.ad)b.insertAdjacentHTML('beforebegin','<span class="adtag">Sponsored · example</span>');
+    const b=lb.querySelector('b');b.textContent=p.g.name;b.insertAdjacentHTML('beforebegin',p.ad?'<span class="adtag">Sponsored · example</span>':p.g.popular?'<span class="adtag pop">Famous spot</span>':'<span class="adtag loc">Local favourite</span>');
     const sm=lb.querySelector('small');sm.textContent=[fmtD(p.d)+' away',p.g.area,p.h.label].filter(Boolean).join(' · ');
     const why=document.createElement('i');why.textContent=p.g.blurb;sm.appendChild(why);
     lb.querySelector('input').onchange=e=>{p.on=e.target.checked;plSync()};R.appendChild(lb)});
