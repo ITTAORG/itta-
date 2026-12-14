@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.18</title>
+<title>Itta! App v1.19</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -243,7 +243,7 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 .filt button.add{border-style:dashed;color:var(--soft)}
 .filt small{font-weight:700;opacity:.7;margin-left:3px}
 .view{position:relative;flex:1;overflow:hidden}
-#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block;background:var(--map);-webkit-user-select:none;user-select:none}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transform-origin:0 0;cursor:grab;display:block;background:var(--map);-webkit-user-select:none;user-select:none}
 .mctl{position:absolute;right:12px;top:12px;display:grid;gap:8px}
 .mattr{position:absolute;left:8px;top:8px;font-size:10.5px;font-weight:700;color:#6B6158;background:rgba(250,247,241,.82);border-radius:8px;padding:2px 7px;pointer-events:auto}
 .mattr a{color:inherit}
@@ -1421,12 +1421,17 @@ svg.addEventListener('contextmenu',e=>e.preventDefault());
 svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);clearTimeout(lp);
   if(ptr.size===1){st={x:e.clientX,y:e.clientY,vb:{...vb},t:e.target,long:false,k:vb.w/Math.max(mapRect().width,1)};moved=false;
     lp=setTimeout(()=>{if(st&&!moved&&ptr.size===1&&!(st.t.closest&&st.t.closest('.pin'))){st.long=true;const [la,lo]=U(...toU(st.x,st.y));openPress(la,lo)}},550)}
-  else if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=true}});
+  else if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};moved=true;cancelAnimationFrame(zAnim)}});
+// After a pinch, carry on dragging from where the remaining finger is now (not from where the gesture began).
+function regrab(){const [p]=[...ptr.values()];if(!p||!st)return;st.x=p[0];st.y=p[1];st.vb={...vb};st.k=vb.w/Math.max(mapRect().width,1)}
 svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptr.size===2&&pinch){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d){zoom(pinch/d,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d}return}
+  if(ptr.size>=2&&pinch){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    if(d){const k=vb.w/Math.max(mapRect().width,1);vb.x-=(mx-pinch.x)*k;vb.y-=(my-pinch.y)*k;zoom(pinch.d/d,mx,my);pinch={d,x:mx,y:my}}return}
   if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)>6)moved=true;if(!moved)return;clearTimeout(lp);vb.x=st.vb.x-dx*st.k;vb.y=st.vb.y-dy*st.k;live()});
-svg.addEventListener('pointerup',e=>{clearTimeout(lp);ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size&&st&&moved&&!st.long)draw();if(!ptr.size&&st){if(!moved&&!st.long){const pin=st.t.closest&&st.t.closest('.pin');if(pin){if(pin.dataset.fr){const [u,sid]=pin.dataset.fr.split('|');openFriendStamp(u,sid)}else if(pin.dataset.rec)openRec(pin.dataset.rec);else openCard(pin.dataset.id)}}st=null}});
-svg.addEventListener('pointercancel',e=>{clearTimeout(lp);ptr.delete(e.pointerId);st=null});
+svg.addEventListener('pointerup',e=>{clearTimeout(lp);ptr.delete(e.pointerId);if(ptr.size<2&&pinch){pinch=null;regrab()}if(!ptr.size&&st&&moved&&!st.long)draw();if(!ptr.size&&st){if(!moved&&!st.long){const pin=st.t.closest&&st.t.closest('.pin');if(pin){if(pin.dataset.fr){const [u,sid]=pin.dataset.fr.split('|');openFriendStamp(u,sid)}else if(pin.dataset.rec)openRec(pin.dataset.rec);else openCard(pin.dataset.id)}}st=null}});
+svg.addEventListener('pointercancel',e=>{clearTimeout(lp);ptr.delete(e.pointerId);if(ptr.size<2&&pinch){pinch=null;regrab()}if(!ptr.size){if(st&&moved)draw();st=null}});
+// Safari's own pinch-to-zoom would scale the whole page on top of ours.
+for(const ev of ['gesturestart','gesturechange','gestureend'])svg.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.pow(1.0015,Math.max(-120,Math.min(120,e.deltaY))),e.clientX,e.clientY)},{passive:false});
 let zAnim=0;function zoomGlide(k){cancelAnimationFrame(zAnim);if(RM.matches){zoom(k);draw();return}const r=mapRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t0=performance.now();let done=1;
   const step=t=>{const p=Math.min(1,(t-t0)/240),e=1-Math.pow(1-p,3),to=Math.pow(k,e);zoom(to/done,cx,cy);done=to;if(p<1)zAnim=requestAnimationFrame(step);else draw()};zAnim=requestAnimationFrame(step)}
