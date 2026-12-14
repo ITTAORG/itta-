@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.23</title>
+<title>Itta! App v1.26</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -268,9 +268,10 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 .rbar{position:absolute;left:12px;right:12px;bottom:12px;background:var(--paper);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 4px 16px rgba(80,55,40,.2);display:flex;align-items:center;gap:8px;min-height:56px}
 .rbar .t{flex:1;font-weight:800;font-size:14px;line-height:1.25}
 .rbar .t small{display:block;font-weight:700;color:var(--soft);font-size:12.5px}
-.rbar button{min-height:40px;border:0;border-radius:12px;font-weight:800;padding:0 12px}
+.rbar button{min-height:44px;border:0;border-radius:12px;font-weight:800;padding:0 12px}
+.rbar[hidden]{display:none}.rbar .rpon{flex:none}
 .rbar .go{background:var(--red);color:#fff}
-.rbar .x{background:var(--chip);color:var(--ink);width:40px;padding:0}
+.rbar .x{background:var(--chip);color:var(--ink);width:44px;padding:0}
 .coach{position:absolute;left:12px;right:12px;bottom:12px;z-index:5;background:var(--ink);color:#fff;border-radius:18px;padding:14px 14px 12px;box-shadow:0 10px 30px rgba(46,36,30,.35);animation:coachIn .5s cubic-bezier(.2,1.3,.4,1)}
 .coach::after{content:"";position:absolute;left:50%;bottom:-9px;width:18px;height:18px;background:var(--ink);transform:translateX(-50%) rotate(45deg);border-radius:3px}
 @keyframes coachIn{from{opacity:0;transform:translateY(20px) scale(.95)}}
@@ -430,8 +431,13 @@ textarea.f{min-height:64px;resize:vertical}
     <!-- SAVE A REEL -->
     <section class="sheet" id="sShare" aria-label="Save a reel">
       <div class="grab"></div>
-      <h2 class="h1">Save a reel</h2>
+      <div class="shead"><h2 class="h1">Save a reel</h2><button class="planlink" id="shPlan" type="button"><svg width="18" height="21" aria-hidden="true"><use href="#pon"/></svg>Plan my day<span aria-hidden="true">›</span></button></div>
 <style>
+#sShare .shead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sShare .shead .h1{margin:0}
+.planlink{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid var(--red);border-radius:999px;background:#FFF6F2;color:var(--ink);font-weight:800;font-size:13px}
+.planlink span{color:var(--red);font-size:16px}
+.planlink[hidden]{display:none}
 #sShare .sub{margin-top:2px}
 #sShare .more{margin-top:4px}
 #sShare .more summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:14px;color:var(--red)}
@@ -503,23 +509,6 @@ textarea.f{min-height:64px;resize:vertical}
       <div class="dl" id="dlTrip"></div>
     </section>
 
-    <!-- ROUTE: WHERE TO -->
-    <section class="sheet" id="sDest" aria-label="Where are you going">
-      <div class="grab"></div>
-      <h2 class="h1">Where are you going?</h2>
-      <div class="sub" id="destSub">We’ll look for saves along the way. You can also long-press anywhere on the map.</div>
-      <button class="planbtn" id="planB" type="button"><svg width="30" height="35" aria-hidden="true"><use href="#pon"/></svg><span><b>Plan my day</b><small>Walk to several saves in a smart order</small></span><i aria-hidden="true">›</i></button>
-      <div class="dests" id="dests"></div>
-    </section>
-
-    <!-- ON YOUR WAY -->
-    <section class="sheet" id="sRoute" aria-label="Saves on your way">
-      <div class="grab"></div>
-      <h2 class="h1" id="rTitle"></h2>
-      <div class="sub" id="rSub" style="margin-bottom:12px"></div>
-      <div id="rList"></div>
-    </section>
-
     <!-- DIRECTIONS -->
     <section class="sheet" id="sDir" aria-label="Directions">
       <div class="grab"></div>
@@ -545,6 +534,9 @@ textarea.f{min-height:64px;resize:vertical}
       <h2 class="h1" id="plTitle">Plan my day</h2>
       <div class="mhead"><span class="sub" id="plSub">Pick the saves you want to visit. We’ll put them in a walking order.</span><button class="link" id="plAll" type="button">Clear all</button></div>
       <div class="picks" id="plList" role="group" aria-labelledby="plTitle"></div>
+      <div id="plRecWrap"><h3 class="plh" id="plRecH"><svg width="20" height="23" aria-hidden="true"><use href="#pon"/></svg>Pon’s picks nearby</h3>
+        <div class="plnote">Places locals love, plus the odd famous one done right. Tick any to add them to your route. Hours may be wrong.</div>
+        <div class="picks" id="plRecs" role="group" aria-labelledby="plRecH"></div></div>
       <button class="btn" id="plGo" type="button">Make my route</button>
     </section>
 
@@ -553,7 +545,7 @@ textarea.f{min-height:64px;resize:vertical}
       <div class="grab"></div>
       <h2 class="h1" id="prTitle">This spot</h2>
       <div class="sub" id="prSub"></div>
-      <div class="acts"><button class="btn" id="prHere">I’m here</button><button class="btn lite" id="prGo">Head here</button><button class="link" id="prNo">Cancel</button></div>
+      <div class="acts"><button class="btn" id="prHere">I’m here</button><button class="btn lite" id="prGo">Directions here</button><button class="link" id="prNo">Cancel</button></div>
     </section>
 
     <!-- ADD FRIEND -->
@@ -667,6 +659,12 @@ textarea.f{min-height:64px;resize:vertical}
 .dapps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dnote{font-weight:700;color:var(--soft);font-size:13px;text-align:center}
 .dnote:empty{display:none}
+.plh{display:flex;align-items:center;gap:8px;margin:16px 0 2px;font:700 18px "Playfair Display",Georgia,serif}
+.plnote{color:var(--soft);font-weight:700;font-size:13px;margin-bottom:8px}
+.pick.rec small i{font-style:normal;display:block;color:var(--ink);font-weight:600;white-space:normal;line-height:1.35;margin-top:2px}
+.pick.ad{background:#F4F7F2;border-color:#C9D6C5}
+.adtag.loc{background:#FBE9E5;color:#A8402F}.adtag.pop{background:#ECE6DC;color:#5C5248}
+.adtag{display:inline-block;margin:0 0 3px;padding:1px 7px;border-radius:999px;background:#E3EBE0;color:var(--green);font-size:11px;font-weight:800;vertical-align:1px}
 .planbtn{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin-top:12px;min-height:60px;text-align:left;background:#FFF6F2;border:1.5px solid var(--red);border-radius:16px;padding:8px 14px;color:var(--ink)}
 .planbtn b{display:block;font-size:16px}.planbtn small{display:block;color:var(--soft);font-weight:700;font-size:13px}
 .planbtn i{font-style:normal;font-weight:800;font-size:22px;color:var(--red)}
@@ -1222,6 +1220,324 @@ const RAW={
  agra:[['Taj Mahal','Taj Ganj','taj',27.1751,78.0421,'06:00-18:30','The white marble mausoleum. Closed on Fridays.'],['Agra Fort','Rakabganj','palace',27.1795,78.0211,'06:00-18:00','Red sandstone fort along the river.'],['Mehtab Bagh','Mehtab Bagh','park',27.1803,78.0438,'06:00-18:30','Riverside garden facing the Taj at sunset.']],
  quito:[['Basílica del Voto Nacional','Centro Histórico','spires',-0.2147,-78.5070,'09:00-17:00','Gothic basilica with towers you can climb.'],['Mitad del Mundo','San Antonio','equator',-0.0022,-78.4558,'09:00-18:00','Monument on the line of the equator.'],['TelefériQo','Cruz Loma','view',-0.1922,-78.5197,'09:00-20:00','Cable car up the Pichincha volcano.'],['La Ronda','Centro Histórico','food',-0.2235,-78.5130,'10:00-22:00','Colonial street of cafés and canelazo.']]};
 const GOLD=new Set(['Sensō-ji Temple','Tokyo Tower','Fushimi Inari Taisha','Kinkaku-ji','Eiffel Tower','Louvre Museum','Colosseum','Trevi Fountain','Statue of Liberty','Brooklyn Bridge','Big Ben','Tower Bridge','Sagrada Família','Gyeongbokgung Palace','Grand Palace','Wat Arun','Hoan Kiem Lake','Gardens by the Bay','Tanah Lot','Belém Tower','Acropolis','Rijksmuseum','Brandenburg Gate','Teotihuacan','Palacio de Bellas Artes','CN Tower','Christ the Redeemer','Sugarloaf Mountain','Machu Picchu','Hagia Sophia','Blue Mosque','Jemaa el-Fnaa','Burj Khalifa','Sydney Opera House','Sydney Harbour Bridge','Old Jaffa','India Gate','Red Fort','Taj Mahal','Mitad del Mundo','Basílica del Voto Nacional']);
+// Pon's picks: hand-picked lesser-known spots for Plan my day. Checked against public listings in Dec 2026;
+// opening hours are a guide and may be wrong (same rule as suggested places). More cities to come.
+const NICHE={
+ tokyo:[
+  // food and drink
+  ['Taiyaki Wakaba','Yotsuya','sweets',35.6866,139.7236,'09:00-19:00','One of Tokyo’s “big three” taiyaki shops, grilled one mould at a time since 1953. Closed Sundays, cash only.','local'],
+  ['Kanda Yabusoba','Awajicho','food',35.6964,139.7685,'11:30-20:30','Head house of the old Edo “Yabu” soba family, open since 1880. Order the seiro soba. Closed Wednesdays.','local'],
+  ['Marugo','Akihabara','food',35.699,139.7703,'11:30-20:00','A Tabelog top-100 tonkatsu shop just off Electric Town. Closed Mon and Tue; go early for the queue.','local'],
+  ['Kayaba Coffee','Yanaka','cafe',35.7246,139.7711,'08:00-18:00','A 1938 coffee house in a century-old townhouse, saved by locals. Get the egg sandwich. Closed Mondays.','local'],
+  ['Sabouru','Jimbocho','cafe',35.6958,139.7584,'11:00-19:30','A 1955 kissaten with scribbled walls in the secondhand book district. Closed Sundays.','local'],
+  ['Tachinomi Ikoi','Akabane','bar',35.7778,139.7225,'11:00-22:00','Akabane’s classic standing bar: small plates from about 130 yen, drinking from 11am.','local'],
+  ['Maruken Suisan','Akabane','food',35.7793,139.723,'','An oden stall where regulars pour dashi into their sake cup.','local'],
+  ['Tsukishima Monja Street','Tsukishima','food',35.6631,139.7826,'11:00-22:00','A whole street of monjayaki grills, the gooey Tokyo cousin of okonomiyaki.','local'],
+  ['Togoshi Ginza','Togoshi','shop',35.6155,139.7151,'10:00-20:00','About 1.3 km and 400 shops: Tokyo’s longest shopping street. Try the oden croquette.','local'],
+  // shopping
+  ['Nakano Broadway','Nakano','shop',35.7095,139.666,'12:00-20:00','A 1966 mall turned collectors’ maze: Mandarake, vintage watches and tiny hobby shops.','popular'],
+  ['Koenji vintage shops','Koenji','shop',35.7054,139.6496,'12:00-20:00','Over 100 secondhand clothing shops in the side streets, the locals’ answer to Harajuku.','local'],
+  ['Kappabashi Street','Asakusa','shop',35.714,139.7884,'09:00-17:00','The kitchen-tool street: Japanese knives, ceramics and the plastic food samples restaurants use.','local'],
+  ['Yanaka Ginza','Yanaka','shop',35.7277,139.766,'10:00-18:00','An old-Tokyo lane of snack stalls and family shops. Come at sunset for the Yuyake Dandan steps.','local'],
+  ['Bonus Track','Shimokitazawa','shop',35.6625,139.6654,'','Low-rise lanes of indie shops, a bookshop and bakeries on the old train line.','local'],
+  ['Fuglen Tokyo','Tomigaya','cafe',35.6667,139.6919,'','A Norwegian coffee bar in a 1960s-style room, a quiet corner near Yoyogi Park.','local'],
+  // sights
+  ['Gōtoku-ji','Setagaya','temple',35.64877,139.64742,'06:00-17:00','The temple of the waving cat, with thousands of little maneki-neko left by visitors.','local'],
+  ['Todoroki Valley','Setagaya','park',35.6045,139.6463,'09:00-16:30','A real green ravine with a stream, a 3-minute walk from Todoroki Station. Reopened in 2026.','local'],
+  ['Nezu Shrine','Nezu','shrine',35.7203,139.7608,'06:00-17:00','A tunnel of red torii up a hillside, like a small Fushimi Inari without the crowds.','local'],
+  ['Hie Shrine','Akasaka','shrine',35.6747,139.7397,'06:00-17:00','Red torii over a staircase, hidden between office towers.','local'],
+  ['Kiyosumi Garden','Kiyosumi','park',35.6816,139.7975,'09:00-17:00','Stepping stones across a pond, with specialty coffee shops a short walk away.','local'],
+  ['Kyu-Furukawa Gardens','Komagome','park',35.7428,139.7468,'09:00-17:00','A 1917 stone mansion with a rose garden above a quiet Japanese garden.','local'],
+  ['Koganeyu','Kinshicho','bar',35.7016,139.8132,'11:00-24:00','A modern bathhouse with a DJ booth and its own craft beer. Tattoo-friendly.','local'],
+  // a couple of famous ones, done well
+  ['Shibuya Sky','Shibuya','view',35.6584,139.7022,'10:00-21:20','The open rooftop above Shibuya Crossing. Touristy, but worth it: book a sunset slot online.','popular'],
+  ['Nonbei Yokocho','Shibuya','bar',35.6593,139.703,'17:00-24:00','Two lantern-lit alleys of tiny bars by the tracks, a calmer Golden Gai.','popular']],
+ kyoto:[
+  ['Demachi Futaba','Demachiyanagi','sweets',35.0298,135.7704,'08:30-17:30','Mame-mochi (bean rice cakes) made here since 1899. The queue moves fast; eat them by the Kamo River delta. Closed Tue and 4th Wed.','local'],
+  ['Ichiwa','Murasakino','sweets',35.044,135.742,'10:00-17:00','Charcoal-grilled aburi-mochi with white miso, served by Imamiya Shrine for about 1,000 years.','local'],
+  ['Inoda Coffee Honten','Sanjo','cafe',35.0083,135.761,'07:00-18:00','Kyoto’s classic breakfast coffee house since 1940; locals come for the “Kyoto breakfast”.','local'],
+  ['Fushimi sake district','Fushimi','bar',34.9316,135.7612,'09:30-16:30','Old sake breweries by a willow-lined canal; taste at the Gekkeikan Okura museum.','local'],
+  ['Shimogamo Shrine','Demachiyanagi','shrine',35.0389,135.7729,'06:30-17:00','An ancient forest shrine where locals walk the Tadasu no Mori woods.','local'],
+  ['Hōnen-in','Higashiyama','temple',35.0206,135.7958,'06:00-16:00','A moss-roofed gate and raked sand mounds just off the Philosopher’s Path. Free and quiet.','local'],
+  ['Otagi Nenbutsu-ji','Arashiyama','temple',35.0298,135.6535,'08:00-16:30','1,200 smiling stone statues carved by visitors, up in the Arashiyama hills.','local'],
+  ['Ippodo Tea','Teramachi','shop',35.0146,135.7672,'10:00-17:00','A tea merchant since 1717; try matcha in the tea room next door.','local'],
+  ['Ichizawa Shinzaburo Hanpu','Higashiyama','shop',35.0049,135.7781,'10:00-18:00','Canvas bags hand-sewn in Kyoto, a local favourite for over a century.','local'],
+  ['Nishiki Market','Downtown','food',35.005,135.7649,'10:00-17:00','“Kyoto’s kitchen”: a covered lane of pickles, tofu and tamagoyaki. Busy, but go early.','popular']],
+ seoul:[
+  ['Cheongjinok','Jongno','food',37.5715,126.98,'','Haejangguk (hangover soup) served since 1937.','local'],
+  ['Munhwaok','Euljiro','food',37.566,126.993,'','Gomtang and seolleongtang since 1952, a Euljiro old-timer.','local'],
+  ['Mangwon Market','Mangwon','food',37.556,126.906,'10:00-21:00','A locals’ market: fried chicken, hotteok and kalguksu at stall prices.','local'],
+  ['Nogari Alley','Euljiro','bar',37.5662,126.991,'16:00-24:00','Plastic stools, cold beer and dried pollack in Euljiro’s after-work alley.','local'],
+  ['Seosulla-gil','Jongno','park',37.5735,126.9925,'24h','A lane along Jongmyo Shrine’s stone wall, with hanok cafés and craft workshops.','local'],
+  ['Naksan Park city wall','Ihwa','park',37.5806,127.0074,'24h','Walk the old city wall at sunset above the Ihwa mural village.','local'],
+  ['Seongsu-dong','Seongsu','shop',37.5446,127.0557,'11:00-21:00','Old shoe factories turned into cafés, pop-ups and Korean design shops.','local'],
+  ['Ikseon-dong','Jongno','cafe',37.5743,126.9898,'11:00-22:00','Tiny hanok lanes packed with cafés and small shops.','local'],
+  ['Dongmyo flea market','Dongmyo','shop',37.5733,127.0154,'10:00-18:00','Seoul’s vintage flea market: piles of second-hand clothes and old cameras.','local'],
+  ['Gwangjang Market','Jongno','food',37.5701,126.9997,'09:00-23:00','The old textile market’s food alleys: bindaetteok and mayak gimbap.','popular']],
+ bangkok:[
+  ['Thipsamai','Phra Nakhon','food',13.7527,100.5048,'','The pad thai shop at Pratu Phi, cooked over high flame and wrapped in egg.','local'],
+  ['Yaowarat street food','Chinatown','food',13.741,100.5085,'17:00-24:00','Chinatown’s main road after dark: roll noodles, grilled seafood and dim sum carts.','local'],
+  ['Soi Nana bars','Chinatown','bar',13.7398,100.5137,'18:00-24:00','Small cocktail bars in old shophouses in Chinatown’s Soi Nana.','local'],
+  ['Ari cafés','Ari','cafe',13.7796,100.5446,'','A leafy residential area of independent coffee shops and brunch spots.','local'],
+  ['Talat Noi','Talat Noi','park',13.733,100.513,'','Riverside lanes of old Chinese houses, car-part shops and street art.','local'],
+  ['Wat Ratchanatdaram','Phra Nakhon','temple',13.7546,100.5045,'08:00-17:00','Loha Prasat’s 37 iron spires and quiet corridors, a short walk from the Golden Mount.','local'],
+  ['Bang Krachao','Phra Pradaeng','park',13.69,100.56,'','Rent a bike in the jungle-like “green lung” across the river.','local'],
+  ['Pak Khlong Talat','Phra Nakhon','shop',13.7425,100.497,'24h','The 24-hour flower market; at its busiest after midnight.','local'],
+  ['Chatuchak Weekend Market','Chatuchak','shop',13.7999,100.55,'09:00-18:00','Thousands of stalls of everything; weekends only, go early before the heat.','local'],
+  ['Jay Fai','Phra Nakhon','food',13.7524,100.5049,'09:00-19:30','Michelin-starred street wok famous for crab omelette. Wed–Sat only; book or queue.','popular']],
+ paris:[
+  ['Le Baratin','Belleville','food',48.8724,2.3813,'','A Belleville bistro since 1987 and a favourite of Paris chefs. Book ahead.','local'],
+  ['Marché des Enfants Rouges','Marais','food',48.8628,2.3619,'08:30-20:30','Paris’s oldest covered market (1615): eat at the stalls. Closed Mondays.','local'],
+  ['Marché d’Aligre','Bastille','food',48.849,2.378,'07:30-13:30','A noisy neighbourhood market with a flea market corner. Closed Mondays.','local'],
+  ['Rue des Martyrs','Pigalle','shop',48.879,2.3398,'','A locals’ food street of bakeries, cheese shops and cafés.','local'],
+  ['Canal Saint-Martin','10th','canal',48.871,2.3655,'24h','Locals bring wine to the canal edge at sunset.','local'],
+  ['Parc des Buttes-Chaumont','19th','park',48.8809,2.3828,'07:00-22:00','Cliffs, a temple on a rock and Parisians picnicking on the slopes.','local'],
+  ['Musée de la Vie romantique','Pigalle','view',48.8812,2.3333,'10:00-18:00','A free little museum with a hidden garden tea room. Closed Mondays.','local'],
+  ['Coulée verte','12th','park',48.8494,2.376,'08:00-21:00','The original elevated park on an old railway viaduct.','local'],
+  ['Puces de Saint-Ouen','Saint-Ouen','shop',48.9013,2.3433,'10:00-18:00','A huge antiques flea market; Saturday to Monday.','local'],
+  ['Bouillon Chartier','Grands Boulevards','food',48.8719,2.3436,'11:30-24:00','Since 1896: classic French dishes at low prices in a Belle Époque hall.','popular']],
+ london:[
+  ['E. Pellicci','Bethnal Green','diner',51.5265,-0.058,'08:00-15:30','A family-run café since 1900 with an Art Deco interior. Come for a full English. Closed Sundays.','local'],
+  ['Beigel Bake','Brick Lane','food',51.5246,-0.0718,'24h','Open 24 hours: hot salt beef bagels with mustard.','local'],
+  ['Maltby Street Market','Bermondsey','food',51.499,-0.077,'','Weekend food stalls under railway arches, a calmer Borough.','local'],
+  ['Ye Olde Cheshire Cheese','Fleet Street','bar',51.5143,-0.1063,'12:00-23:00','A pub rebuilt in 1667 after the Great Fire: dark wood and fireplaces.','local'],
+  ['Columbia Road Flower Market','Bethnal Green','shop',51.5294,-0.0697,'08:00-15:00','Sunday mornings only, with independent shops along the street.','local'],
+  ['Daunt Books','Marylebone','shop',51.5206,-0.152,'09:00-19:30','An Edwardian bookshop with long oak galleries, arranged by country.','local'],
+  ['Hampstead Heath','Hampstead','park',51.5608,-0.1631,'24h','Swim in the ponds or watch the city from Parliament Hill.','local'],
+  ['Sir John Soane’s Museum','Holborn','view',51.517,-0.1174,'10:00-17:00','An architect’s house crammed with treasures. Free; closed Mon and Tue.','local'],
+  ['Little Venice','Maida Vale','canal',51.5225,-0.183,'24h','Canal boats and waterside cafés; walk the towpath to Camden.','local'],
+  ['Borough Market','Southwark','food',51.5055,-0.091,'10:00-17:00','London’s famous food market. Busy, but the cheese and oysters are worth it.','popular']],
+ rome:[
+  ['Supplizio','Centro','food',41.8975,12.4679,'','A tiny street-food shop for supplì, Rome’s fried rice balls, by chef Arcangelo Dandini.','local'],
+  ['Trapizzino','Testaccio','food',41.8783,12.476,'','The pizza-pocket filled with Roman stews like oxtail or chicken cacciatore.','local'],
+  ['Mercato di Testaccio','Testaccio','food',41.8772,12.4752,'07:00-15:30','The neighbourhood market where Romans shop and lunch at the stalls. Closed Sundays.','local'],
+  ['Bar San Calisto','Trastevere','bar',41.8889,12.4694,'','Trastevere’s no-frills bar: cheap drinks and locals spilling onto the piazza.','local'],
+  ['Quartiere Coppedè','Trieste','view',41.9179,12.5034,'24h','A fairy-tale corner of odd towers, frescoes and a frog fountain.','local'],
+  ['Giardino degli Aranci','Aventino','park',41.8854,12.4797,'07:00-20:00','An orange-tree garden with a view over the domes; peek through the Knights’ keyhole nearby.','local'],
+  ['Basilica di San Clemente','Monti','abbey',41.8893,12.4976,'','Go down through a 4th-century church to a Roman temple two levels below the street.','local'],
+  ['Porta Portese market','Trastevere','shop',41.8822,12.4708,'06:00-14:00','Rome’s big Sunday flea market: vintage, records and bargains.','local'],
+  ['Via del Governo Vecchio','Centro','shop',41.8984,12.4703,'','A cobbled street of vintage and small designer shops near Piazza Navona.','local'],
+  ['Giolitti','Pantheon','gelato',41.901,12.4774,'07:30-24:00','Rome’s famous old gelateria by the Pantheon. Touristy, but pay first and order like a Roman.','popular']],
+ newyork:[
+  ['Russ & Daughters','Lower East Side','food',40.7226,-73.9883,'','Bagels and lox since 1914, still run by the Russ family on Houston Street.','local'],
+  ['Joe’s Pizza','Greenwich Village','food',40.7305,-74.0021,'','The classic New York slice, folded and eaten standing up.','local'],
+  ['Arthur Avenue','Bronx','food',40.8546,-73.888,'','The Bronx’s real Little Italy: delis, bakeries and the indoor market.','local'],
+  ['Jackson Heights','Queens','food',40.7469,-73.8913,'','Momos, tacos and Colombian bakeries under the 7 train.','local'],
+  ['McSorley’s Old Ale House','East Village','bar',40.7287,-73.9897,'11:00-01:00','A sawdust-floored tavern from 1854; two kinds of ale, light or dark.','local'],
+  ['Strand Book Store','Union Square','shop',40.7333,-73.9908,'10:00-20:00','A huge new-and-used bookshop with the $1 carts outside.','local'],
+  ['Green-Wood Cemetery','Brooklyn','park',40.6585,-73.9945,'07:00-19:00','Rolling hills, Gothic gates and a view of Manhattan from Battle Hill.','local'],
+  ['The Cloisters','Fort Tryon','abbey',40.8649,-73.9319,'10:00-17:00','Medieval cloisters and gardens high above the Hudson. Closed Wednesdays.','local'],
+  ['Roosevelt Island Tram','Midtown East','view',40.7612,-73.9641,'06:00-02:00','A cable car over the East River for the price of a subway ride.','local'],
+  ['Katz’s Delicatessen','Lower East Side','food',40.7223,-73.9874,'','The famous pastrami sandwich. Touristy, but keep your ticket and tip the cutter.','popular']],
+ barcelona:[
+  ['Quimet & Quimet','Poble-sec','bar',41.3741,2.1645,'12:00-22:30','A tiny standing-room bodega from 1914 known for montaditos on tins. Weekdays only, closed in August.','local'],
+  ['El Xampanyet','El Born','bar',41.3845,2.1813,'','A tiled old cava bar: house fizz and anchovies.','local'],
+  ['Granja M. Viader','El Raval','cafe',41.3818,2.1717,'','A milk bar since 1870 for thick hot chocolate with cream.','local'],
+  ['Mercat de Sant Antoni','Sant Antoni','food',41.3786,2.162,'08:00-20:00','The restored neighbourhood market, with tapas bars around it. Closed Sundays.','local'],
+  ['Carrer de Blai','Poble-sec','food',41.3729,2.164,'','A pedestrian street of cheap pintxos bars, busiest on Thursday nights.','local'],
+  ['Bunkers del Carmel','El Carmel','view',41.4189,2.1617,'24h','Old anti-aircraft bunkers with the best free view of the city at sunset.','local'],
+  ['Sant Pau Recinte Modernista','Guinardó','palace',41.4115,2.1745,'09:30-17:00','A tiled Modernista hospital complex, much quieter than the Sagrada Família nearby.','local'],
+  ['Gràcia squares','Gràcia','park',41.4017,2.1567,'24h','Plaça del Sol and its neighbours: where locals meet for evening drinks.','local'],
+  ['Els Encants','Glòries','shop',41.4004,2.1866,'09:00-20:00','A flea market under a giant mirrored roof. Mon, Wed, Fri and Sat.','local'],
+  ['La Boqueria','La Rambla','food',41.3817,2.1716,'08:00-20:30','The famous market off La Rambla. Busy; head to the back stalls and counter bars.','popular']],
+ lisbon:[
+  ['Tasca do Chico','Bairro Alto','bar',38.7121,-9.1443,'19:00-03:00','A tiny tasca where anyone can sing fado vadio. Arrive early for a seat.','local'],
+  ['A Ginjinha','Rossio','bar',38.7145,-9.1384,'09:00-22:00','A hole-in-the-wall bar pouring cherry liqueur since the 1840s.','local'],
+  ['Manteigaria','Chiado','sweets',38.7103,-9.144,'08:00-24:00','Pastéis de nata hot from the oven; a bell rings with each fresh batch.','local'],
+  ['Mercado de Campo de Ourique','Campo de Ourique','food',38.7175,-9.165,'10:00-23:00','A neighbourhood market with food counters, where locals actually eat.','local'],
+  ['As Bifanas do Afonso','Alfama','food',38.7112,-9.131,'','Garlicky pork bifana sandwiches at the counter, a local lunch.','local'],
+  ['Miradouro da Senhora do Monte','Graça','view',38.719,-9.1328,'24h','The highest viewpoint in old Lisbon, calmer than the famous ones.','local'],
+  ['Jardim da Estrela','Estrela','park',38.714,-9.159,'07:00-24:00','A leafy garden with a bandstand and café kiosks across from the basilica.','local'],
+  ['Feira da Ladra','Graça','shop',38.7148,-9.1255,'09:00-18:00','The old “thieves’ market” flea market, Tuesdays and Saturdays.','local'],
+  ['A Vida Portuguesa','Chiado','shop',38.7105,-9.1418,'10:00-20:00','Classic Portuguese brands in vintage packaging: soap, tins and ceramics.','local'],
+  ['Cervejaria Ramiro','Intendente','food',38.7206,-9.1356,'12:00-24:00','The famous seafood beer hall. Finish with a steak sandwich, the local way.','popular']],
+ istanbul:[
+  ['Çiya Sofrası','Kadıköy','food',40.9897,29.0262,'11:00-22:00','Regional Anatolian dishes rarely found elsewhere, in the Kadıköy market streets.','local'],
+  ['Kadıköy Market','Kadıköy','food',40.9902,29.0257,'08:00-20:00','The Asian-side market of fish, pickles, cheese and coffee shops. Take the ferry over.','local'],
+  ['Karaköy Güllüoğlu','Karaköy','sweets',41.023,28.9775,'','A baklava institution; order pistachio and eat it at the counter.','local'],
+  ['Nevizade Sokak','Beyoğlu','bar',41.0346,28.979,'18:00-02:00','A street of meyhanes for rakı and meze late into the night.','local'],
+  ['Balat and Fener','Fatih','view',41.0294,28.9487,'24h','Steep lanes of colourful old houses, churches and cafés on the Golden Horn.','local'],
+  ['Süleymaniye Mosque','Fatih','mosque',41.0162,28.9638,'','Sinan’s masterpiece above the Golden Horn, calmer than the Blue Mosque.','local'],
+  ['Pierre Loti Hill','Eyüp','view',41.0548,28.9339,'24h','Tea with a view down the whole Golden Horn; take the cable car up.','local'],
+  ['Kuzguncuk','Üsküdar','park',41.0371,29.031,'24h','Wooden houses, plane trees and a mosque and church side by side on the Asian shore.','local'],
+  ['Çukurcuma','Beyoğlu','shop',41.0315,28.9805,'','Antique and vintage shops in the backstreets below Cihangir.','local'],
+  ['Eminönü balık ekmek','Eminönü','food',41.0175,28.9705,'','Grilled fish sandwiches from the boats by the Galata Bridge. Touristy, but a classic.','popular']],
+ amsterdam:[
+  ['Café Papeneiland','Jordaan','bar',52.381,4.8882,'11:00-01:00','A Delft-tiled brown café in a 1642 house on the canal corner; order the apple pie.','local'],
+  ['Winkel 43','Jordaan','cafe',52.378,4.886,'','The big Dutch apple pie with whipped cream, by the Noordermarkt.','local'],
+  ['Foodhallen','Oud-West','food',52.3667,4.8697,'11:00-23:30','Food stalls in a former tram depot, popular with locals for dinner and bitterballen.','local'],
+  ['Wynand Fockink','Centrum','bar',52.3728,4.8975,'15:00-21:00','A tiny tasting room pouring jenever since 1679; sip the first one bent over the bar.','local'],
+  ['De Negen Straatjes','Grachtengordel','shop',52.37,4.884,'','The Nine Streets of small boutiques, vintage and cheese shops between the canals.','local'],
+  ['Noordermarkt','Jordaan','shop',52.379,4.8868,'09:00-16:00','Saturday farmers’ market and Monday flea market in front of the Noorderkerk.','local'],
+  ['Begijnhof','Centrum','abbey',52.3693,4.8901,'09:00-17:00','A hidden courtyard of old almshouses behind a plain door off the Spui.','local'],
+  ['Hortus Botanicus','Plantage','park',52.3667,4.9083,'10:00-17:00','One of the world’s oldest botanical gardens, with palm and butterfly houses.','local'],
+  ['NDSM wharf','Noord','view',52.401,4.892,'24h','Take the free ferry across the IJ to the old shipyard’s street art and cafés.','local'],
+  ['Albert Cuyp Market','De Pijp','food',52.3557,4.8946,'09:00-17:00','The big street market; get fresh stroopwafels. Monday to Saturday.','popular']],
+ berlin:[
+  ['Konnopke’s Imbiss','Prenzlauer Berg','food',52.5408,13.4122,'11:00-18:00','Currywurst under the U-Bahn tracks since 1930, Berlin’s oldest snack stand. Closed Sun and Mon.','local'],
+  ['Markthalle Neun','Kreuzberg','food',52.502,13.4316,'','A 19th-century market hall; Thursday is Street Food Thursday.','local'],
+  ['Turkish Market Maybachufer','Neukölln','food',52.4935,13.429,'11:00-18:30','A canal-side market of olives, gözleme and fabric. Tuesdays and Fridays.','local'],
+  ['Prater Garten','Prenzlauer Berg','bar',52.5398,13.41,'12:00-23:00','Berlin’s oldest beer garden, under chestnut trees. Open in the warmer months.','local'],
+  ['Clärchens Ballhaus','Mitte','bar',52.5267,13.3969,'','A 1913 dance hall with a garden; the mirror hall upstairs is a step back in time.','local'],
+  ['Tempelhofer Feld','Neukölln','park',52.473,13.403,'06:00-22:00','A closed airport turned park: cycle or skate down the old runways.','local'],
+  ['Teufelsberg','Grunewald','view',52.4977,13.241,'','A former US listening station on a forest hill, now covered in street art.','local'],
+  ['Mauerpark flea market','Prenzlauer Berg','shop',52.543,13.402,'10:00-18:00','Sunday flea market with open-air karaoke in the park next door.','local'],
+  ['Do You Read Me?!','Mitte','shop',52.527,13.4,'','A small shop of independent magazines from around the world.','local'],
+  ['Mustafa’s Gemüse Kebap','Kreuzberg','food',52.4888,13.388,'10:00-02:00','The famous vegetable kebab with the long queue. Touristy, but good.','popular']],
+ athens:[
+  ['Diporto','Central Market','food',37.9808,23.7258,'09:00-18:00','A basement taverna with no sign and no menu since 1887: a few dishes a day and house wine. Closed Sundays.','local'],
+  ['Varvakios Agora','Central Market','food',37.9805,23.727,'07:00-15:00','Athens’ meat and fish market, in a hall from 1886. Loud, busy and very local.','local'],
+  ['Kostas souvlaki','Agia Irini','food',37.9772,23.728,'','Old-style souvlaki pita with tomato sauce, a local lunch favourite.','local'],
+  ['Brettos','Plaka','bar',37.9729,23.731,'10:00-02:00','An old distillery bar with walls of glowing bottles.','local'],
+  ['Anafiotika','Plaka','view',37.9727,23.729,'24h','Whitewashed island-style houses tucked under the Acropolis rock.','local'],
+  ['Filopappou Hill','Koukaki','view',37.968,23.72,'24h','Pine paths and the best view of the Acropolis without the crowds.','local'],
+  ['Kerameikos','Thissio','view',37.9781,23.7184,'08:00-17:00','The ancient cemetery and city gate, peaceful and rarely busy.','local'],
+  ['National Garden','Syntagma','park',37.9729,23.7375,'','Shady paths, ponds and turtles behind the Parliament.','local'],
+  ['Monastiraki flea market','Monastiraki','shop',37.9765,23.724,'08:00-15:00','Antiques and bric-a-brac on Avissinias Square, best on Sunday mornings.','local'],
+  ['Lycabettus Hill','Kolonaki','view',37.9819,23.7431,'24h','The famous sunset view over the whole city. Walk up or take the funicular.','popular']],
+ singapore:[
+  ['Tiong Bahru Market','Tiong Bahru','food',1.285,103.8318,'06:00-14:00','A neighbourhood hawker centre, best for breakfast: chwee kueh and lor mee.','local'],
+  ['Old Airport Road Food Centre','Geylang','food',1.308,103.8858,'06:00-22:00','A big, very local hawker centre loved for char kway teow and satay.','local'],
+  ['Tekka Centre','Little India','food',1.3065,103.8505,'06:30-21:00','Biryani, prata and teh tarik in Little India’s market.','local'],
+  ['Atlas','Bugis','bar',1.302,103.859,'','A grand Art Deco gin bar in a Gotham-like tower.','local'],
+  ['Koon Seng Road shophouses','Joo Chiat','view',1.312,103.901,'24h','Pastel Peranakan houses in Joo Chiat; stay for laksa nearby.','local'],
+  ['MacRitchie TreeTop Walk','Central','park',1.35,103.81,'09:00-17:00','A suspension bridge through the rainforest canopy. Closed Mondays.','local'],
+  ['Pulau Ubin','Changi','park',1.404,103.96,'','Take a bumboat to an island of bikes, mangroves and old kampong houses.','local'],
+  ['Tiong Bahru estate','Tiong Bahru','shop',1.284,103.83,'','Art Deco flats with independent bookshops, bakeries and cafés.','local'],
+  ['Haji Lane','Kampong Glam','shop',1.301,103.859,'','A narrow lane of small boutiques and murals by the Sultan Mosque.','local'],
+  ['Lau Pa Sat satay street','Downtown','food',1.2805,103.8505,'19:00-03:00','At night the street outside closes for satay grills. Touristy, but fun.','popular']],
+ hanoi:[
+  ['Phở Thìn','Lò Đúc','food',21.018,105.856,'06:00-20:30','A classic beef phở with stir-fried beef and garlic, a Hanoi breakfast.','local'],
+  ['Café Giảng','Old Quarter','cafe',21.034,105.854,'07:00-22:00','The family café said to have invented egg coffee in 1946.','local'],
+  ['Bia hơi corner','Old Quarter','bar',21.035,105.852,'16:00-24:00','Fresh draught beer on tiny plastic stools at the Tạ Hiện crossroads.','local'],
+  ['Bánh mì 25','Old Quarter','food',21.0365,105.8487,'','A friendly bánh mì stand near the market.','local'],
+  ['Trấn Quốc Pagoda','West Lake','temple',21.048,105.837,'08:00-16:00','Hanoi’s oldest pagoda on a little island in West Lake.','local'],
+  ['Long Biên Bridge','Long Biên','bridge',21.043,105.859,'24h','Walk the 1902 iron bridge at sunrise as trains rattle past.','local'],
+  ['Đồng Xuân Market','Old Quarter','shop',21.038,105.85,'06:00-18:00','The Old Quarter’s big covered market, with street food at the back.','local'],
+  ['Hàng Gai','Old Quarter','shop',21.0315,105.85,'','The old silk street of tailors and embroidered goods.','local'],
+  ['Bún chả Hương Liên','Hai Bà Trưng','food',21.018,105.853,'08:00-20:30','The bún chả shop where Obama and Bourdain ate. Touristy, but tasty.','popular']],
+ bali:[
+  ['Warung Babi Guling Ibu Oka','Ubud','food',-8.5065,115.2625,'11:00-18:00','Ubud’s famous roast suckling pig with crackling, rice and sambal. Touristy, but a classic.','popular'],
+  ['Warung Nasi Ayam Kedewatan','Ubud','food',-8.4935,115.2465,'08:00-17:00','Balinese spicy chicken rice that locals drive across town for.','local'],
+  ['Warung Mak Beng','Sanur','food',-8.674,115.2633,'08:00-22:00','One dish since 1941: fried fish and fish-head soup by the beach.','local'],
+  ['Campuhan Ridge Walk','Ubud','park',-8.502,115.252,'24h','An easy ridge path through elephant grass; go at sunrise.','local'],
+  ['Tirta Empul','Tampaksiring','temple',-8.4153,115.3153,'08:00-18:00','A spring water temple where Balinese come to bathe and pray.','local'],
+  ['Pura Gunung Kawi Sebatu','Sebatu','temple',-8.4385,115.29,'08:00-17:00','A quiet water temple with koi ponds, far fewer visitors than the big ones.','local'],
+  ['Sidemen valley','Karangasem','view',-8.475,115.43,'24h','Rice terraces and weaving villages under Mount Agung, without the crowds.','local'],
+  ['Ubud Market','Ubud','shop',-8.507,115.2627,'06:00-18:00','Come early for the local morning market before the souvenir stalls take over.','local'],
+  ['Sindhu night market','Sanur','food',-8.68,115.262,'17:00-23:00','Satay, martabak and bakso at plastic tables every evening.','local'],
+  ['Single Fin','Uluwatu','bar',-8.8155,115.0885,'08:00-23:00','A clifftop surf bar for sunset over the Uluwatu break.','local']],
+ mexicocity:[
+  ['El Huequito','Centro','food',19.4313,-99.1419,'10:00-21:00','Tacos al pastor since 1959, from a tiny hole-in-the-wall stand.','local'],
+  ['Mercado de Medellín','Roma Sur','food',19.4085,-99.1617,'08:00-18:00','A neighbourhood market with Latin American stalls and seafood counters.','local'],
+  ['Churrería El Moro','Centro','sweets',19.4335,-99.1413,'24h','Churros and thick hot chocolate, open since 1935.','local'],
+  ['Pulquería Las Duelistas','Centro','bar',19.4287,-99.1415,'12:00-21:00','Try pulque, an old agave drink, under colourful murals.','local'],
+  ['Xochimilco','Xochimilco','canal',19.2572,-99.103,'09:00-18:00','Hire a painted trajinera boat on the canals; go on a weekday morning.','local'],
+  ['Biblioteca Vasconcelos','Buenavista','view',19.4473,-99.1525,'08:30-19:30','A huge library of hanging bookshelves around a whale skeleton.','local'],
+  ['Parque México','Condesa','park',19.4123,-99.1714,'24h','Art Deco park full of dog walkers and joggers under the jacarandas.','local'],
+  ['La Ciudadela market','Centro','shop',19.4295,-99.1484,'10:00-19:00','Crafts from every Mexican state in one market, better prices than the tourist shops.','local'],
+  ['Bazar del Sábado','San Ángel','shop',19.346,-99.19,'10:00-19:00','Saturday art and crafts market in a colonial house.','local'],
+  ['Zócalo','Centro','view',19.4326,-99.1332,'24h','The giant main square, the cathedral and Templo Mayor ruins.','popular']],
+ toronto:[
+  ['St. Lawrence Market','Old Town','food',43.6487,-79.3715,'08:00-18:00','Get a peameal bacon sandwich at the historic market hall. Closed Mondays.','popular'],
+  ['Kensington Market','Kensington','shop',43.6545,-79.4005,'','Vintage shops, cheap eats and murals; Pedestrian Sundays in summer.','local'],
+  ['Pho Hung','Chinatown','food',43.6537,-79.398,'','Long-running pho shop on Spadina, a local favourite.','local'],
+  ['Banh Mi Boys','Queen West','food',43.6487,-79.3963,'','Pork belly bao and kimchi fries.','local'],
+  ['Bar Raval','Little Italy','bar',43.6555,-79.4118,'','A curvy wooden pintxos bar; great vermouth.','local'],
+  ['Toronto Islands','Harbour','park',43.6205,-79.3785,'','Take the ferry for skyline views, beaches and bike paths.','local'],
+  ['Evergreen Brick Works','Don Valley','park',43.684,-79.3653,'','Old brick factory turned park and Saturday farmers’ market.','local'],
+  ['Graffiti Alley','Queen West','view',43.6476,-79.4005,'24h','A long lane of street art behind Queen Street West.','local'],
+  ['Distillery District','Old Town','shop',43.6503,-79.3596,'','Victorian brick lanes with small shops and cafés.','local']],
+ rio:[
+  ['Bar Urca','Urca','bar',-22.9445,-43.159,'09:00-23:00','Buy a beer and a pastel at the counter and sit on the sea wall facing Sugarloaf.','local'],
+  ['Bar do Mineiro','Santa Teresa','food',-22.9195,-43.186,'','Feijoada and bean pastéis in a hillside botequim.','local'],
+  ['Confeitaria Colombo','Centro','cafe',-22.9049,-43.1786,'','A belle époque tea room with giant mirrors, open since 1894.','popular'],
+  ['Feira de São Cristóvão','São Cristóvão','food',-22.8964,-43.2215,'','North-eastern Brazilian food, music and forró dancing.','local'],
+  ['Escadaria Selarón','Lapa','stairs',-22.9153,-43.179,'24h','The tiled staircase in Lapa; go early before the crowds.','local'],
+  ['Parque Lage','Jardim Botânico','park',-22.9606,-43.2117,'08:00-17:00','A mansion café in the rainforest under Christ the Redeemer.','local'],
+  ['Pedra do Arpoador','Ipanema','view',-22.9887,-43.1914,'24h','Locals clap the sunset from this rock between Ipanema and Copacabana.','local'],
+  ['Feira Hippie de Ipanema','Ipanema','shop',-22.9845,-43.198,'07:00-19:00','Sunday craft and art market on Praça General Osório.','local'],
+  ['Pedra do Sal','Saúde','bar',-22.8976,-43.1856,'','Street samba on Monday and Friday nights where samba was born.','local']],
+ cusco:[
+  ['Mercado de San Pedro','San Pedro','food',-13.5205,-71.9845,'06:00-18:00','Juice stands, soups and fresh bread at Cusco’s main market.','local'],
+  ['Chicha por Gastón Acurio','Centro','food',-13.5175,-71.98,'','Andean dishes by Peru’s best-known chef.','local'],
+  ['Picantería La Chomba','Tullumayu','food',-13.522,-71.976,'','A local picantería serving chicha and big plates of Andean food.','local'],
+  ['San Blas','San Blas','shop',-13.5155,-71.9765,'','Steep lanes of artisan workshops and small cafés.','local'],
+  ['Sacsayhuamán','Saqsaywaman','view',-13.5094,-71.9817,'07:00-17:30','Giant Inca stone walls above the city, with a great view.','local'],
+  ['Qorikancha','Centro','temple',-13.5197,-71.9752,'08:30-17:30','The Inca sun temple under a colonial church.','local'],
+  ['Cristo Blanco viewpoint','San Cristóbal','view',-13.5097,-71.9796,'24h','Walk up for sunset over the red rooftops.','local'],
+  ['Museo del Pisco','Centro','bar',-13.517,-71.9775,'','Pisco sours and tastings in a lively bar.','local'],
+  ['Plaza de Armas','Centro','view',-13.5167,-71.9787,'24h','The main square with the cathedral and arcades.','popular']],
+ marrakech:[
+  ['Chez Lamine Hadj Mustapha','Medina','food',31.626,-7.988,'','Slow-roasted lamb mechoui sold by weight in Souk Ablueh.','local'],
+  ['Tanjia stalls','Medina','food',31.625,-7.989,'','Tanjia pots slow-cooked in the hammam embers, a Marrakech speciality.','local'],
+  ['Café des Épices','Medina','cafe',31.6295,-7.9862,'09:00-22:00','Mint tea on a rooftop above the spice square.','local'],
+  ['Le Jardin Secret','Medina','park',31.6315,-7.9875,'09:30-18:00','A restored riad garden, calm in the middle of the medina.','local'],
+  ['Ben Youssef Madrasa','Medina','mosque',31.6318,-7.9862,'09:00-18:00','Carved cedar and tilework in a 16th-century school.','local'],
+  ['Le Jardin Majorelle','Gueliz','park',31.6417,-8.0035,'08:00-18:00','The cobalt-blue garden; book a timed ticket.','popular'],
+  ['Souk Cherifia','Medina','shop',31.6305,-7.9865,'','Young Moroccan designers on the floor above the souks, fixed prices.','local'],
+  ['Ensemble Artisanal','Medina','shop',31.6255,-7.9965,'','Government crafts centre: watch artisans and see fair prices.','local'],
+  ['Jemaa el-Fnaa','Medina','food',31.6258,-7.9891,'24h','The big square of food stalls and storytellers after dark.','popular']],
+ dubai:[
+  ['Al Ustad Special Kebab','Bur Dubai','food',25.258,55.296,'','Iranian kebabs since 1978, walls covered in photos.','local'],
+  ['Ravi Restaurant','Satwa','food',25.2292,55.2768,'05:00-03:00','Cheap Pakistani curries loved by locals for decades.','local'],
+  ['Al Mallah','Satwa','food',25.2295,55.276,'','Shawarma and fresh juice on 2nd December Street.','local'],
+  ['Al Fahidi Historical Neighbourhood','Bur Dubai','view',25.2638,55.2998,'24h','Old wind-tower houses, small galleries and cafés.','local'],
+  ['Abra across the Creek','Deira','canal',25.2655,55.297,'','Cross the Creek by wooden boat for one dirham.','local'],
+  ['Deira Spice Souk','Deira','shop',25.2687,55.2975,'','Saffron, frankincense and dried limes; bargain politely.','local'],
+  ['Alserkal Avenue','Al Quoz','shop',25.143,55.226,'','Warehouses of galleries, design shops and coffee roasters.','local'],
+  ['Jumeirah Mosque','Jumeirah','mosque',25.2338,55.2655,'','A guided visit is one of the few ways to see a mosque inside.','local'],
+  ['Burj Khalifa','Downtown','tower',25.1972,55.2744,'','The tallest building in the world. Go at sunset.','popular']],
+ sydney:[
+  ['Bourke Street Bakery','Surry Hills','croissant',-33.8905,151.2125,'07:00-16:00','Sausage rolls and ginger brûlée tarts from a corner bakery.','local'],
+  ['Spice Alley','Chippendale','food',-33.8865,151.1985,'','A lane of Asian hawker-style stalls.','local'],
+  ['Harry’s Café de Wheels','Woolloomooloo','food',-33.8696,151.2213,'','The famous pie cart; get a “tiger” pie.','popular'],
+  ['Bondi to Coogee walk','Bondi','beach',-33.8915,151.2767,'24h','The clifftop coastal walk past bays and ocean pools.','local'],
+  ['Wylie’s Baths','Coogee','beach',-33.91,151.2585,'07:00-19:00','A 1907 ocean pool cut into the rocks.','local'],
+  ['Manly ferry','Circular Quay','view',-33.8615,151.2108,'','The ferry to Manly is the best-value harbour cruise.','local'],
+  ['Paddington Markets','Paddington','shop',-33.8848,151.2265,'10:00-16:00','Saturday market of local designers and makers.','local'],
+  ['Glebe Markets','Glebe','shop',-33.879,151.187,'10:00-16:00','Saturday vintage and records in a school playground.','local'],
+  ['Frankie’s Pizza','CBD','bar',-33.8665,151.2085,'','Rock music, pizza and a hidden bar behind a door.','local']],
+ telaviv:[
+  ['HaKosem','Center','food',32.0785,34.7765,'','Falafel and sabich with a free falafel ball while you wait.','local'],
+  ['Abu Hassan','Jaffa','food',32.0525,34.755,'08:00-15:00','The classic Jaffa hummus; it closes when it sells out.','local'],
+  ['Levinsky Market','Florentin','food',32.059,34.774,'','Spice shops, borekas and dried fruit in Florentin.','local'],
+  ['Jaffa Flea Market','Jaffa','shop',32.0525,34.7565,'','Antiques by day, bars by night. Closed Saturdays.','local'],
+  ['Neve Tzedek','Neve Tzedek','shop',32.0605,34.7655,'','Tel Aviv’s first neighbourhood of small boutiques and cafés.','local'],
+  ['Tel Aviv Port','Old Port','view',32.0975,34.7735,'24h','Wooden boardwalk with a farmers’ market by the sea.','local'],
+  ['Yarkon Park','North','park',32.0985,34.807,'24h','Locals cycle, picnic and rent boats here.','local'],
+  ['Florentin street art','Florentin','view',32.0575,34.769,'24h','Walls of street art in a grungy, lively area.','local'],
+  ['Old Jaffa','Jaffa','view',32.0545,34.7522,'24h','The clock tower, stone alleys and the old port.','popular']],
+ delhi:[
+  ['Karim’s','Jama Masjid','food',28.6495,77.2335,'09:00-00:30','Mughlai mutton and nihari since 1913, near Jama Masjid.','popular'],
+  ['Paranthe Wali Gali','Chandni Chowk','food',28.656,77.2295,'','A lane of deep-fried stuffed parathas served since the 1870s.','local'],
+  ['Jalebi Wala','Chandni Chowk','sweets',28.6558,77.2315,'','Huge hot jalebis at the corner of Dariba Kalan.','local'],
+  ['Natraj Dahi Bhalle','Chandni Chowk','food',28.656,77.231,'','Tiny stall selling dahi bhalla and aloo tikki.','local'],
+  ['Mehrauli Archaeological Park','Mehrauli','park',28.5195,77.1855,'24h','Ruined tombs and stepwells in a quiet forest near Qutub Minar.','local'],
+  ['Agrasen ki Baoli','Connaught Place','stairs',28.6262,77.2248,'07:00-18:00','A 14th-century stepwell hidden among office blocks.','local'],
+  ['Hauz Khas Village','Hauz Khas','bar',28.554,77.194,'','Lakeside ruins with rooftop bars and cafés.','local'],
+  ['Dilli Haat','INA','shop',28.5733,77.2075,'10:30-22:00','Crafts and regional food from every state.','local'],
+  ['Khan Market','Lodhi','shop',28.6003,77.2268,'','Bookshops, cafés and designer stores, then Lodhi Garden next door.','local'],
+  ['Nizamuddin Dargah','Nizamuddin','mosque',28.5911,77.2421,'','Thursday evening qawwali music at a Sufi shrine. Dress modestly.','local']],
+ agra:[
+  ['Mehtab Bagh','Across the river','park',27.1795,78.0428,'06:00-18:30','A Mughal garden facing the Taj Mahal from across the river, at sunset.','local'],
+  ['Itimad-ud-Daulah','Moti Bagh','abbey',27.1925,78.0315,'06:00-18:00','The “Baby Taj”, with fine marble inlay and few crowds.','local'],
+  ['Deviram Sweets','Pratap Pura','sweets',27.161,78.0055,'','Bedai, kachori and jalebi, the classic Agra breakfast.','local'],
+  ['Panchhi Petha','Hari Parwat','sweets',27.1975,78.005,'','Agra’s famous petha sweets, in dozens of flavours.','local'],
+  ['Kinari Bazaar','Old City','shop',27.1835,78.0145,'','The old market lanes by Jama Masjid.','local'],
+  ['Agra Fort','Agra Fort','palace',27.1795,78.0211,'06:00-18:00','The red sandstone Mughal fort, with Taj views from the walls.','local'],
+  ['Taj Mahal','Taj Ganj','abbey',27.1751,78.0421,'06:00-18:30','Go at sunrise. Closed on Fridays.','popular']],
+ quito:[
+  ['Mercado Central','Centro Histórico','food',-0.219,-78.508,'07:00-16:00','Corvina fish and fresh juices with locals at lunchtime.','local'],
+  ['Heladería San Agustín','Centro Histórico','gelato',-0.2205,-78.511,'','Paila ice cream made in copper pans since 1858.','local'],
+  ['Calle La Ronda','Centro Histórico','bar',-0.2245,-78.5135,'','A colonial lane for canelazo, empanadas and live music.','local'],
+  ['Basílica del Voto Nacional','Centro Histórico','abbey',-0.2147,-78.5072,'09:00-17:00','Climb the towers; the gargoyles are Ecuadorian animals.','local'],
+  ['TelefériQo','Rumipamba','view',-0.1922,-78.5195,'','A cable car up the Pichincha volcano to 4,000 m.','local'],
+  ['Parque La Carolina','La Carolina','park',-0.1835,-78.484,'24h','Where Quito jogs and plays football on weekends.','local'],
+  ['Mercado Artesanal La Mariscal','La Mariscal','shop',-0.2055,-78.4935,'','Wool, Panama hats and crafts from across the country.','local'],
+  ['Mitad del Mundo','San Antonio','view',-0.0022,-78.4558,'09:00-18:00','The equator monument; stand in both hemispheres.','popular']]
+};
+const PICKS={};for(const k in NICHE)PICKS[k]=NICHE[k].map((r,i)=>({id:'n-'+k+'-'+i,name:r[0],area:r[1],cat:r[2],lat:r[3],lng:r[4],hours:parseH(r[5]),blurb:r[6],niche:true,popular:r[7]==='popular',city:CITIES[k].name,country:CITIES[k].country,sector:CAT2S[r[2]]||'sights'}));
 const RECS={};for(const k in RAW)RECS[k]=RAW[k].map((r,i)=>({id:'r-'+k+'-'+i,name:r[0],area:r[1],cat:r[2],lat:r[3],lng:r[4],hours:parseH(r[5]),blurb:r[6],sponsored:!!r[7],gold:GOLD.has(r[0]),city:CITIES[k].name,country:CITIES[k].country,sector:CAT2S[r[2]]||'sights'}));
 const TOKYO_LABELS=[['Shinjuku',35.6896,139.7006],['Shibuya',35.658,139.7016],['Harajuku',35.6702,139.7027],['Ikebukuro',35.7295,139.7109],['Ueno',35.7138,139.7773],['Tokyo Station',35.6812,139.7671],['Ginza',35.6717,139.765],['Roppongi',35.6628,139.7314],['Ebisu',35.6467,139.7101],['Shimokitazawa',35.6616,139.668],['Asakusa',35.7148,139.7967],['Akihabara',35.6984,139.7731],['Tsukiji',35.6655,139.7707]];
 
@@ -1298,7 +1614,7 @@ const lock=(fn,ms=500)=>{let t=-1e9;const w=function(...a){const n=performance.n
 const ctry=g=>g.country||'Japan';
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 function show(id){['login','intro','perms','home'].forEach(s=>$(s).classList.toggle('on',s===id))}
-const SHEETS=['sShare','sConfirm','sMulti','sDest','sRoute','sDir','sPlan','sTrip','sPress','sAdd','sFriend','sSend'];
+const SHEETS=['sShare','sConfirm','sMulti','sDir','sPlan','sTrip','sPress','sAdd','sFriend','sSend'];
 function sheet(id){if(id!=='sShare'&&aiAbort){aiAbort.abort();aiAbort=null}SHEETS.forEach(s=>$(s).classList.toggle('on',s===id));$('dim').classList.toggle('on',!!id)}
 $('dim').onclick=()=>{sheet(null);closeCol()};
 let CITY=null,C0={lat:35.6775,lng:139.73};
@@ -1550,7 +1866,7 @@ function glideTo(ux,uy,nw){cancelAnimationFrame(zAnim);const r=mapRect(),w1=nw||
     // keep the target point on its eased path while the width changes
     vb.x=(from.x+from.w/2)+((to.x+to.w/2)-(from.x+from.w/2))*e-w/2;vb.y=(from.y+from.h/2)+((to.y+to.h/2)-(from.y+from.h/2))*e-h/2;
     live();if(p<1)zAnim=requestAnimationFrame(step);else{ANIM=false;draw()}};zAnim=requestAnimationFrame(step)}
-const stripLift=()=>{const el=$('strip');return el.hidden?0:(el.offsetHeight+($('rbar').offsetHeight||0))/2};
+const stripLift=()=>{const el=$('strip'),rb=$('rbar');return ((el.hidden?0:el.offsetHeight)+(rb.hidden?0:rb.offsetHeight))/2};
 let stripKey='',stripIds=[],stripT=0,stripSync=false;
 function stripList(){if(!CITY)return[];const o=S.you&&inCity({lat:S.you[0],lng:S.you[1]})?S.you:[CITY.lat,CITY.lng];
   return S.ghosts.filter(g=>g.known&&!g.visited&&inCity(g)&&vis(g)&&(!S.openNow||(h=>h.open||h.unknown)(hrs(g)))).map(g=>({g,d:dist(o[0],o[1],g.lat,g.lng)})).sort((a,b)=>a.d-b.d).slice(0,15)}
@@ -1576,12 +1892,12 @@ function selectSave(id,fromPin){const g=S.ghosts.find(x=>x.id===id);if(!g)return
   const el=$('strip');el.querySelectorAll('.sc').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
   if(fromPin){const c=el.querySelector(`[data-id="${CSS.escape(id)}"]`);if(c){stripSync=true;c.scrollIntoView({behavior:RM.matches?'auto':'smooth',inline:'center',block:'nearest'})}}
   const [x,y]=P(g.lat,g.lng);glideTo(x,y,null)}
-function setStripBottom(){const b=(($('rbar').offsetHeight||56)+20)+'px',el=$('strip');if(el.style.bottom!==b)el.style.bottom=b}
+function setStripBottom(){const rb=$('rbar'),b=(rb.hidden?12:(rb.offsetHeight||56)+20)+'px',el=$('strip');if(el.style.bottom!==b)el.style.bottom=b}
 new ResizeObserver(setStripBottom).observe($('rbar'));
 function nearName(la,lo){let best=null,bd=1e12;for(const l of LABELS){const d=dist(la,lo,l.lat,l.lng);if(d<bd){bd=d;best=l.n}}return best?(bd<700?best:'near '+best):CITY.name}
 function openPress(la,lo){press={la,lo,name:nearName(la,lo)};$('prTitle').textContent='This spot';$('prSub').textContent=press.name.charAt(0).toUpperCase()+press.name.slice(1)+' · '+CITY.name;sheet('sPress');try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}
 $('prHere').onclick=()=>{if(!press)return;const pr=press;press=null;sheet(null);setYou(pr.la,pr.lo,'manual');toast('Got it. That’s your spot for now.')};
-$('prGo').onclick=()=>{if(!press)return;const pr=press;press=null;setRoute(pr.la,pr.lo,pr.name)};
+$('prGo').onclick=()=>{if(!press)return;const pr=press;press=null;openDir([{id:null,name:/^near /.test(pr.name)?'the spot '+pr.name:pr.name,lat:pr.la,lng:pr.lo}],'one')};
 $('prNo').onclick=()=>sheet(null);
 
 /* ---------- route: saves on your way ---------- */
@@ -1591,7 +1907,6 @@ function onWay(){
   if(!S.route||!CITY)return[];const O=routeOrigin(),A=m2(...O),B=m2(S.route.lat,S.route.lng),dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy||1,out=[];
   for(const g of S.ghosts){if(!g.known||g.visited||!inCity(g))continue;const p=m2(g.lat,g.lng);let t=((p[0]-A[0])*dx+(p[1]-A[1])*dy)/L2;if(t<-.03||t>1.05)continue;const tc=Math.max(0,Math.min(1,t)),off=Math.hypot(p[0]-(A[0]+tc*dx),p[1]-(A[1]+tc*dy));if(off<=450)out.push({g,t:tc,off})}
   return out.sort((a,b)=>a.t-b.t)}
-function setRoute(la,lo,name){if(DIR){DIR=null;dirReq++}S.route={lat:la,lng:lo,name};save();sheet(null);frame(routeOrigin(),[la,lo]);draw();routeBar();const n=onWay().length;toast(n?`${n} ${n===1?'save is':'saves are'} on your way to ${name}`:`No saves on your way to ${name} yet`)}
 function routeBar(){
   const b=$('rbar');if(!CITY)return;
   if(DIR&&DIR.shown&&S.route){const left=dirLeft(),R=DIR.res,next=left[0],M=MODE[DIR.mode];
@@ -1599,18 +1914,15 @@ function routeBar(){
     const sub=DIR.kind==='plan'?`Stop ${DIR.stops.length-left.length+1} of ${DIR.stops.length}`+(R?` · ${fmtT(R.time)} ${M.w} in all`:''):R?`${fmtD(R.distance)}`+(onWayN()?` · ${onWayN()} ${onWayN()===1?'save':'saves'} on the way`:''):DIR.from?'Straight-line guess':'Set your spot to see the time';
     b.innerHTML=`<div class="t"></div><button class="go" data-a="dir">Details</button><button class="x" data-a="clear" aria-label="End directions">✕</button>`;
     b.querySelector('.t').innerHTML=esc(main)+`<small>${esc(sub)}</small>`;return}
-  if(!S.route){b.innerHTML=`<div class="t">Where are you going?<small>${S.you?'We’ll find saves along the way':'Long-press the map to set your spot or a place'}</small></div><button class="go" data-a="pick">Set</button>`;return}
-  const w=onWay(),open=w.filter(o=>hrs(o.g).open).length,n=w.length,from=S.you&&inCity({lat:S.you[0],lng:S.you[1]})?'':' from the centre';
-  b.innerHTML=`<div class="t"></div>${n?'<button class="go" data-a="view">View</button>':''}<button class="x" data-a="clear" aria-label="Clear route">✕</button>`;
-  b.querySelector('.t').innerHTML=esc(n?`${n} ${n===1?'save is':'saves are'} on your way to ${S.route.name}`:`No saves on your way to ${S.route.name}`)+`<small>${esc(n?(open===n?'All open now':`${open} open now`)+' · within a 6 min detour'+from:'Save more reels, or try another place')}</small>`}
-$('rbar').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a==='pick'){renderDests();sheet('sDest')}else if(a==='view'){renderRoute();sheet('sRoute')}else if(a==='dir'){renderDir();sheet('sDir')}else if(a==='clear'){if(DIR){dirEnd();return}S.route=null;save();draw();routeBar()}};
-function renderDests(){$('destSub').textContent=S.you?'We’ll look for saves between you and there. You can also long-press anywhere on the map.':`We’ll start from the middle of ${CITY.name}. Long-press the map to set where you are.`;
-  $('dests').innerHTML=LABELS.map((l,i)=>`<button data-i="${i}">${esc(l.n)}</button>`).join('')}
-$('dests').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i==null)return;const l=LABELS[+i];setRoute(l.lat,l.lng,l.n)};
+  // Exploring is the point (nearby alerts do the work), so the bar offers Plan my day, and ✕ hides it for today.
+  if(S.route){S.route=null;save();draw()} // a route left over from the old "Where are you going?"
+  const hide=S.planHide===todayKey();b.hidden=hide;if(hide)return;
+  const n=S.ghosts.filter(g=>g.known&&!g.visited&&inCity(g)).length;
+  b.innerHTML=`<svg class="rpon" width="30" height="35" aria-hidden="true"><use href="#pon"/></svg><div class="t"></div><button class="go" data-a="plan">Plan</button><button class="x" data-a="hide" aria-label="Hide Plan my day for today">✕</button>`;
+  b.querySelector('.t').innerHTML='Plan my day'+`<small>${esc(n>1?`${n} saves · Pon picks the order`:n?'1 save to visit':'Save a few reels, then plan a walk')}</small>`}
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+$('rbar').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a==='plan')openPlan();else if(a==='hide'){S.planHide=todayKey();save();routeBar();toast('Hidden for today. Plan my day is also under the + button.')}else if(a==='dir'){renderDir();sheet('sDir')}else if(a==='clear'){if(DIR){dirEnd();return}S.route=null;save();draw();routeBar()}};
 function row(g,right,small,cls){const b=document.createElement('button');b.className='row';b.innerHTML=stamp(g,g.visited,0)+'<span><b></b><small></small></span><span class="d"></span>';b.querySelector('b').textContent=g.name;const s=b.querySelector('small');s.textContent=small;if(cls)s.className=cls;b.querySelector('.d').textContent=right;b.onclick=()=>openCard(g.id);return b}
-function renderRoute(){const w=onWay(),L=$('rList');L.innerHTML='';$('rTitle').textContent=`On your way to ${S.route.name}`;$('rSub').textContent='In the order you’ll pass them. Straight-line estimate.';
-  for(const o of w){const h=hrs(o.g),det=Math.max(1,Math.round(o.off*2/80));L.appendChild(row(o.g,`+${det} min`,`${o.g.area} · ${h.label}`,h.open&&!h.soon?'':'closed'))}
-  if(!w.length)L.innerHTML='<p class="empty">Nothing on this route yet.</p>'}
 
 /* ---------- directions: real routes (Vercel site), Google / Apple Maps hand-off, plan my day ---------- */
 // DIR = {kind:'one'|'plan', stops:[{id,name,lat,lng}], mode, res, from, busy, err, shown}
@@ -1714,8 +2026,26 @@ function openPlan(){
     lb.querySelector('b').textContent=p.g.name;lb.querySelector('small').textContent=[fmtD(p.d)+' away',p.h.label].join(' · ');
     lb.querySelector('input').onchange=e=>{p.on=e.target.checked;plSync()};L.appendChild(lb)});
   $('plSub').textContent=S.you?'Pick the saves you want to visit. We’ll put them in a walking order from where you are.':`Pick the saves you want to visit. We’ll start from the middle of ${CITY.name}.`;
+  // Pon's picks: the nearest hand-picked gems you haven't saved, plus one clearly labelled sponsored slot.
+  const savedNames=new Set(S.ghosts.map(g=>g.name.toLowerCase()));
+  const near=(PICKS[S.city]||[]).filter(r=>!savedNames.has(r.name.toLowerCase())).map(r=>({g:r,d:dist(o[0],o[1],r.lat,r.lng),h:hrs(r)}));
+  near.sort((a,b)=>(a.d>7000)-(b.d>7000)||(!(a.h.open||a.h.unknown))-(!(b.h.open||b.h.unknown))||a.d-b.d);
+  // a mix: take the nearest of each kind in turn (food, sights, shopping, cafés and bars), with at most one famous spot
+  const kind=g=>({food:'food',cafes:'drink',nightlife:'drink',shopping:'shop'})[g.sector]||'see',buckets={};
+  for(const p of near)(buckets[kind(p.g)]=buckets[kind(p.g)]||[]).push(p);
+  PR=[];let famous=0;for(let round=0;PR.length<5&&round<6;round++)for(const k of ['food','see','shop','drink']){const b=buckets[k];
+    while(b&&b.length){const p=b.shift();if(p.g.popular){if(famous)continue;famous++}PR.push(p);break}if(PR.length>=5)break}
+  PR.sort((a,b)=>a.d-b.d);const ad=(RECS[S.city]||[]).find(r=>r.sponsored&&!savedNames.has(r.name.toLowerCase()));
+  if(ad)PR.splice(Math.min(2,PR.length),0,{g:ad,d:dist(o[0],o[1],ad.lat,ad.lng),h:hrs(ad),ad:true});
+  PR.forEach(p=>p.on=false);const R=$('plRecs');R.innerHTML='';$('plRecWrap').hidden=!PR.length;
+  PR.forEach(p=>{const lb=document.createElement('label');lb.className='pick rec'+(p.ad?' ad':'');lb.innerHTML='<input type="checkbox">'+stamp(p.g,false,0)+'<span><b></b><small></small></span>';
+    const b=lb.querySelector('b');b.textContent=p.g.name;b.insertAdjacentHTML('beforebegin',p.ad?'<span class="adtag">Sponsored · example</span>':p.g.popular?'<span class="adtag pop">Famous spot</span>':'<span class="adtag loc">Local favourite</span>');
+    const sm=lb.querySelector('small');sm.textContent=[fmtD(p.d)+' away',p.g.area,p.h.label].filter(Boolean).join(' · ');
+    const why=document.createElement('i');why.textContent=p.g.blurb;sm.appendChild(why);
+    lb.querySelector('input').onchange=e=>{p.on=e.target.checked;plSync()};R.appendChild(lb)});
   plSync();sheet('sPlan')}
-function plSync(){const n=PL.filter(p=>p.on).length;$('plGo').disabled=!n||n>9;$('plGo').textContent=n>9?'Pick 9 or fewer':n?`Make my route · ${n} ${n===1?'stop':'stops'}`:'Make my route';
+let PR=[];
+function plSync(){const n=PL.filter(p=>p.on).length+PR.filter(p=>p.on).length;$('plGo').disabled=!n||n>9;$('plGo').textContent=n>9?'Pick 9 or fewer':n?`Make my route · ${n} ${n===1?'stop':'stops'}`:'Make my route';
   $('plAll').hidden=!PL.length;$('plAll').textContent=n?'Clear all':'Select all';}
 $('plAll').onclick=()=>{const any=PL.some(p=>p.on);PL.forEach((p,i)=>p.on=!any&&i<9);$('plList').querySelectorAll('input').forEach((x,i)=>x.checked=PL[i].on);plSync()};
 // Nearest stop first, then untangle crossings (2-opt). Fine for a handful of stops.
@@ -1726,9 +2056,11 @@ function planOrder(o,pts){
     for(let i=0;i<out.length-1;i++)for(let k=i+1;k<out.length;k++){const a=P2(i-1),b=P2(i),c2=P2(k),d=k+1<out.length?P2(k+1):null;
       const now=D2(a,b)+(d?D2(c2,d):0),alt=D2(a,c2)+(d?D2(b,d):0);if(alt+1<now){out.splice(i,k-i+1,...out.slice(i,k+1).reverse());better=true}}}
   return out}
-$('plGo').onclick=()=>{const pick=PL.filter(p=>p.on).map(p=>stopOf(p.g));if(!pick.length)return;
+$('plGo').onclick=()=>{
+  // picks you ticked become planned stamps in your book, so you can collect them on the way
+  for(const p of PR.filter(p=>p.on)){const g=commit({...p.g,recId:p.g.id,conf:'suggested',known:true},true);PL.push({g:g||S.ghosts.find(x=>x.name===p.g.name),on:true})}
+  const pick=PL.filter(p=>p.on&&p.g).map(p=>stopOf(p.g));if(!pick.length)return;
   const o=S.you&&inCity({lat:S.you[0],lng:S.you[1]})?S.you:[CITY.lat,CITY.lng];openDir(planOrder(o,pick),'plan')};
-$('planB').onclick=openPlan;
 
 /* ---------- nearby alerts (skip closed places, warn when closing soon) ---------- */
 const alerted=new Set(),noted=new Set();let aG=null;
@@ -2014,7 +2346,8 @@ let pending=null,sample=null,aiAbort=null,aiWarned=false;
 function cityPlaces(){return [...LABELS,...(RECS[S.city]||[]).map(r=>({n:r.name,lat:r.lat,lng:r.lng,area:r.area}))]}
 const findArea=n=>{const q=n.toLowerCase();return cityPlaces().find(p=>q.includes(p.n.toLowerCase())||p.n.toLowerCase().includes(q))||null};
 $('cSector').innerHTML=Object.entries(SECT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-function openShare(){renderReels();mode('r');$('bk').classList.remove('on');curBk=null;sheet('sShare')}
+function openShare(){renderReels();mode('r');$('bk').classList.remove('on');curBk=null;$('shPlan').hidden=!CITY||!S.ghosts.some(g=>g.known&&!g.visited&&inCity(g));sheet('sShare')}
+$('shPlan').onclick=()=>openPlan();
 $('share').onclick=lock(openShare,400)
 /* web build: Android share menu. Sharing a reel to the installed app opens /?url=…&text=…&title=…
    We wait until the map is showing, then open "Save a reel" with the link and caption filled in. */
