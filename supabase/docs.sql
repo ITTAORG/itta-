@@ -92,3 +92,68 @@ begin
 end $$;
 revoke all on function public.set_login(text, text) from public, anon;
 grant execute on function public.set_login(text, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Applied 2026-12-15 as migration "itta_joint_trips".
+-- Joint trips. trips/t<10 letters or digits> is made by its creator and lists the invited members.
+-- tripme/<trip id>.<your id> holds what you add to that trip: places shared, 👍 votes, trip stamps
+-- and photo paths. Only the trip's creator and members can read either; you can only write your own.
+alter table public.docs drop constraint docs_col_check;
+alter table public.docs add constraint docs_col_check check (col in ('profiles','pub','links','sends','reactions','usernames','vault','trips','tripme'));
+
+create or replace function public.is_trip_member(p_trip text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.docs d where d.col = 'trips' and d.id = p_trip
+    and (d.owner = (select auth.uid()) or d.data->'members' ? (select auth.uid())::text));
+$$;
+revoke all on function public.is_trip_member(text) from public, anon;
+grant execute on function public.is_trip_member(text) to authenticated;
+
+drop policy "read shared docs" on public.docs;
+create policy "read shared docs" on public.docs for select to authenticated
+  using (
+    owner = (select auth.uid())
+    or (col not in ('sends','vault','trips','tripme'))
+    or (col = 'sends' and data->'to' ? (select auth.uid())::text)
+    or (col = 'trips' and data->'members' ? (select auth.uid())::text)
+    or (col = 'tripme' and public.is_trip_member(split_part(id, '.', 1)))
+  );
+
+drop policy "insert own docs" on public.docs;
+create policy "insert own docs" on public.docs for insert to authenticated
+  with check (
+    owner = (select auth.uid())
+    and (case
+      when col = 'usernames' then data->>'uid' = (select auth.uid())::text
+      when col = 'trips' then id ~ '^t[a-z0-9]{10}$'
+      when col = 'tripme' then id = split_part(id, '.', 1) || '.' || (select auth.uid())::text and public.is_trip_member(split_part(id, '.', 1))
+      else id = (select auth.uid())::text end)
+  );
+drop policy "update own docs" on public.docs;
+create policy "update own docs" on public.docs for update to authenticated
+  using (owner = (select auth.uid()))
+  with check (
+    owner = (select auth.uid())
+    and (case
+      when col = 'usernames' then data->>'uid' = (select auth.uid())::text
+      when col = 'trips' then id ~ '^t[a-z0-9]{10}$'
+      when col = 'tripme' then id = split_part(id, '.', 1) || '.' || (select auth.uid())::text and public.is_trip_member(split_part(id, '.', 1))
+      else id = (select auth.uid())::text end)
+  );
+
+-- Trip photos ("Itta!" moments): private bucket. Path <trip id>/<your id>/<file>.jpg, JPEG up to 1.5 MB.
+-- Trip members can see them; you can only add, replace or delete your own.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('trip-photos', 'trip-photos', false, 1500000, array['image/jpeg'])
+on conflict (id) do update set public = false, file_size_limit = 1500000, allowed_mime_types = array['image/jpeg'];
+create policy "trip photos read" on storage.objects for select to authenticated
+  using (bucket_id = 'trip-photos' and public.is_trip_member((storage.foldername(name))[1]));
+create policy "trip photos add own" on storage.objects for insert to authenticated
+  with check (bucket_id = 'trip-photos' and (storage.foldername(name))[2] = (select auth.uid())::text
+    and public.is_trip_member((storage.foldername(name))[1]));
+create policy "trip photos replace own" on storage.objects for update to authenticated
+  using (bucket_id = 'trip-photos' and owner_id = (select auth.uid())::text)
+  with check (bucket_id = 'trip-photos' and (storage.foldername(name))[2] = (select auth.uid())::text
+    and public.is_trip_member((storage.foldername(name))[1]));
+create policy "trip photos delete own" on storage.objects for delete to authenticated
+  using (bucket_id = 'trip-photos' and owner_id = (select auth.uid())::text);

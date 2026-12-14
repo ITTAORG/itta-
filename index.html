@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.26</title>
+<title>Itta! App v1.27</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -561,6 +561,15 @@ textarea.f{min-height:64px;resize:vertical}
     <section class="sheet" id="sFriend" aria-label="Friend"><div class="grab"></div><div id="frBody"></div></section>
     <!-- SEND A PLACE -->
     <section class="sheet" id="sSend" aria-label="Send to a friend"><div class="grab"></div><h2 class="h1">Send to a friend</h2><div class="sub" id="sendSub"></div><div id="sendList" class="dl"></div></section>
+    <!-- JOINT TRIPS -->
+    <section class="sheet" id="sNewTrip" aria-label="New trip"><div class="grab"></div><h2 class="h1">New trip with friends</h2>
+      <div class="sub">Share reels, collect stamps as a team and get a group story at the end. Only the friends you invite can see it.</div>
+      <form id="ntForm"><label class="f" for="ntName">Trip name</label><input class="f" id="ntName" maxlength="40" autocomplete="off">
+        <div class="ntrow"><div><label class="f" for="ntCity">Where</label><select class="f" id="ntCity"></select></div><div><label class="f" for="ntDays">How long</label><select class="f" id="ntDays"></select></div></div>
+        <label class="f" id="ntFrL">Invite friends</label><div id="ntFriends" class="ntfr" role="group" aria-labelledby="ntFrL"></div>
+        <div class="msg" id="ntMsg"></div><button class="btn" id="ntGo">Start the trip</button></form></section>
+    <section class="sheet" id="sTripV" aria-label="Trip"><div class="grab"></div><div id="tvBody"></div></section>
+    <section class="sheet" id="sTripAdd" aria-label="Share places with the trip"><div class="grab"></div><h2 class="h1">Share places</h2><div class="sub" id="taSub"></div><div id="taList" class="dl"></div></section>
     <!-- NEW COLLECTION -->
     <section class="sheet" id="sCol" aria-label="New collection">
       <div class="grab"></div>
@@ -781,11 +790,73 @@ button.prow{width:100%;border:0;background:none;text-align:left;color:var(--ink)
       </div>
     </section>
 
+    <!-- ITTA! MOMENT CAMERA (trip photos, Vercel site) -->
+    <div id="cam" role="dialog" aria-modal="true" aria-labelledby="camT">
+      <video id="camV" playsinline muted autoplay></video><img id="camImg" alt="" hidden>
+      <div class="camtop"><b id="camT">Itta! moment</b><button id="camX" type="button" aria-label="Close">✕</button></div>
+      <div class="cammsg" id="camMsg" aria-live="polite"></div>
+      <div class="cambar"><button id="camShot" type="button" aria-label="Take photo"></button>
+        <div id="camDone" hidden><button class="btn lite" id="camRe" type="button">Retake</button><button class="btn" id="camPost" type="button">Share with trip</button></div></div>
+      <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+    </div>
     <!-- CONFIRM MODAL -->
     <div class="modal" id="mAsk" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="mbox"><h2 class="h1" id="askT"></h2><p id="askP"></p><div id="askNoteW" hidden style="text-align:left;margin-top:12px"><label class="f" for="askNote">Add a note <span style="font-weight:600;color:#6B6158">(optional)</span></label><input class="f" id="askNote" maxlength="60" placeholder="e.g. rained, still worth it" autocomplete="off"></div><div class="acts"><button class="btn" id="askYes"></button><button class="btn lite" id="askNo">Not yet</button></div></div></div>
 
     <!-- STAMP COLLECTED -->
-    <div class="modal" id="mGot" role="dialog" aria-modal="true" aria-labelledby="gotT"><div class="mbox"><div class="got"><svg class="rays" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#D85A4B" stroke-width="2.4" stroke-linecap="round"><path d="M50 2v9M50 89v9M2 50h9M89 50h9M16 16l6 6M78 78l6 6M84 16l-6 6M22 78l-6 6"/></g></svg><div id="gotStamp"></div></div><div class="rbadge" id="gotR"></div><h2 class="h1" id="gotT">Stamp collected!</h2><p id="gotP"></p><p class="knote" id="gotN" hidden></p><div class="acts"><button class="btn" id="gotBook">View book</button><button class="btn lite" id="gotShare">Share</button><button class="link" id="gotDone">Done</button></div></div></div>
+    <div class="modal" id="mGot" role="dialog" aria-modal="true" aria-labelledby="gotT"><div class="mbox"><div class="got"><svg class="rays" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#D85A4B" stroke-width="2.4" stroke-linecap="round"><path d="M50 2v9M50 89v9M2 50h9M89 50h9M16 16l6 6M78 78l6 6M84 16l-6 6M22 78l-6 6"/></g></svg><div id="gotStamp"></div></div><div class="rbadge" id="gotR"></div><h2 class="h1" id="gotT">Stamp collected!</h2><p id="gotP"></p><p class="knote" id="gotN" hidden></p><div class="gottrip" id="gotTrip" hidden><span></span><button class="btn" id="gotPhoto" type="button">📸 Add an Itta! moment</button></div><div class="acts"><button class="btn" id="gotBook">View book</button><button class="btn lite" id="gotShare">Share</button><button class="link" id="gotDone">Done</button></div></div></div>
+<style>
+/* joint trips */
+.thead{display:flex;align-items:center;gap:10px}.thead .fhead{flex:1}
+.tcard{display:grid;gap:8px;width:100%;text-align:left;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px}
+.tcard b{font:700 18px "Playfair Display",Georgia,serif}.tcard small{color:var(--soft);font-weight:700;font-size:13px}
+.tcard.ended{background:var(--paper)}
+.tavs{display:flex;align-items:center}.tavs .av{width:30px;height:30px;border:2px solid #fff;margin-left:-8px}.tavs .av:first-child{margin-left:0}.tavs .av.wait{opacity:.45}
+.tprog{height:8px;border-radius:4px;background:#EFE6DA;overflow:hidden}.tprog i{display:block;height:100%;background:var(--green);border-radius:4px}
+.tinv{display:grid;gap:8px}.tinv .act{display:flex;gap:8px}.tinv .act button{min-height:44px;flex:1}
+.ntrow{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.ntfr{display:grid;gap:6px}.ntf{display:flex;align-items:center;gap:10px;min-height:52px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:4px 12px;cursor:pointer}
+.ntf input{width:22px;height:22px;accent-color:var(--red)}.ntf span{font-weight:800}
+#ntForm .btn{margin-top:12px}
+.tvh{display:flex;align-items:flex-start;gap:10px}.tvh>div{flex:1;min-width:0}.tvh .h1{font-size:25px}
+.tchip{display:inline-block;padding:2px 9px;border-radius:999px;background:#E3EBE0;color:var(--green);font-size:12px;font-weight:800}.tchip.end{background:#ECE6DC;color:#5C5248}
+.tgoal{display:grid;gap:8px;margin:12px 0}.tgoal p{margin:0;font-weight:700}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap}.tbtns .mini{min-height:44px}
+.tsec{margin-top:16px;display:grid;gap:8px}
+.tpl{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:8px 10px}
+.tpl>button.open{display:contents;color:inherit;font:inherit;text-align:left;background:none;border:0}
+.tpl svg{width:52px;height:52px}.tpl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpl small{display:block;color:var(--soft);font-weight:700;font-size:12.5px}
+.tpl .act{display:flex;gap:6px}.tpl .act button{min-height:44px;min-width:44px;border:0;border-radius:12px;background:var(--chip);color:var(--ink);font-weight:800;padding:0 10px}
+.tpl .act button[aria-pressed="true"]{background:#E3EBE0;color:var(--green)}
+.tpl.got{opacity:.8}
+.tbook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tst{position:relative;border:0;background:none;padding:0;min-height:44px}.tst svg{width:100%;aspect-ratio:1}
+.tst .av{position:absolute;right:2px;bottom:2px;width:28px;height:28px;border:2px solid #fff}
+.tst .tog{position:absolute;left:0;top:0;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px}
+.tst .cam{position:absolute;left:2px;bottom:2px;background:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.tphotos{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:2px 20px 6px;scroll-snap-type:x mandatory}
+.tphotos button{flex:none;width:120px;height:160px;border:0;border-radius:14px;overflow:hidden;background:#EADFD0;padding:0;scroll-snap-align:start}
+.tphotos img{width:100%;height:100%;object-fit:cover;display:block}
+.tawards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.taw{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}.taw i{font-style:normal;font-size:22px}.taw b{display:block;font-weight:800}.taw small{display:block;color:var(--soft);font-weight:700;font-size:12.5px}
+.taw .who{color:var(--red);font-weight:800;font-size:13.5px}
+.tstk img{width:100%;max-width:340px;display:block;margin:6px auto}
+.tfoot{margin-top:14px;display:grid;gap:2px}
+.adtag.trip{background:#E3EBE0;color:var(--green)}
+.gottrip{margin:10px 0 2px;display:grid;gap:8px}.gottrip span{font-size:14px;font-weight:700;color:var(--soft)}
+#cam{position:absolute;inset:0;z-index:16;display:none;background:#1d1a17;color:#fff;overflow:hidden}
+#cam.on{display:block}
+#camV,#camImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#camImg{object-fit:contain;background:#1d1a17}
+#camV.mirror{transform:scaleX(-1)}
+.camtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px 14px;background:linear-gradient(rgba(0,0,0,.45),transparent)}
+.camtop b{flex:1;font:700 18px "Playfair Display",Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.camtop button{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px;font-weight:800}
+.cammsg{position:absolute;left:16px;right:16px;bottom:calc(128px + env(safe-area-inset-bottom));text-align:center;font-weight:800}
+.cammsg:not(:empty){background:rgba(0,0,0,.45);border-radius:14px;padding:8px 12px}
+.cambar{position:absolute;left:0;right:0;bottom:0;display:grid;place-items:center;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+#camShot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--red);box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+#camDone{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;width:100%;max-width:420px}#camDone[hidden]{display:none}
+#cam.viewing .cambar{display:none}
+</style>
 <style>
 #recap{position:absolute;inset:0;z-index:15;display:none;flex-direction:column;overflow:hidden;transition:background .35s}
 #recap.on{display:flex}
@@ -1614,7 +1685,7 @@ const lock=(fn,ms=500)=>{let t=-1e9;const w=function(...a){const n=performance.n
 const ctry=g=>g.country||'Japan';
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 function show(id){['login','intro','perms','home'].forEach(s=>$(s).classList.toggle('on',s===id))}
-const SHEETS=['sShare','sConfirm','sMulti','sDir','sPlan','sTrip','sPress','sAdd','sFriend','sSend'];
+const SHEETS=['sShare','sConfirm','sMulti','sDir','sPlan','sTrip','sPress','sAdd','sFriend','sSend','sNewTrip','sTripV','sTripAdd'];
 function sheet(id){if(id!=='sShare'&&aiAbort){aiAbort.abort();aiAbort=null}SHEETS.forEach(s=>$(s).classList.toggle('on',s===id));$('dim').classList.toggle('on',!!id)}
 $('dim').onclick=()=>{sheet(null);closeCol()};
 let CITY=null,C0={lat:35.6775,lng:139.73};
@@ -2037,9 +2108,9 @@ function openPlan(){
     while(b&&b.length){const p=b.shift();if(p.g.popular){if(famous)continue;famous++}PR.push(p);break}if(PR.length>=5)break}
   PR.sort((a,b)=>a.d-b.d);const ad=(RECS[S.city]||[]).find(r=>r.sponsored&&!savedNames.has(r.name.toLowerCase()));
   if(ad)PR.splice(Math.min(2,PR.length),0,{g:ad,d:dist(o[0],o[1],ad.lat,ad.lng),h:hrs(ad),ad:true});
-  PR.forEach(p=>p.on=false);const R=$('plRecs');R.innerHTML='';$('plRecWrap').hidden=!PR.length;
-  PR.forEach(p=>{const lb=document.createElement('label');lb.className='pick rec'+(p.ad?' ad':'');lb.innerHTML='<input type="checkbox">'+stamp(p.g,false,0)+'<span><b></b><small></small></span>';
-    const b=lb.querySelector('b');b.textContent=p.g.name;b.insertAdjacentHTML('beforebegin',p.ad?'<span class="adtag">Sponsored · example</span>':p.g.popular?'<span class="adtag pop">Famous spot</span>':'<span class="adtag loc">Local favourite</span>');
+  PR.forEach(p=>p.on=false);PR.unshift(...tPlanPicks(savedNames,o));const R=$('plRecs');R.innerHTML='';$('plRecWrap').hidden=!PR.length;
+  PR.forEach(p=>{const lb=document.createElement('label');lb.className='pick rec'+(p.ad?' ad':'');lb.innerHTML='<input type="checkbox"'+(p.on?' checked':'')+'>'+stamp(p.g,false,0)+'<span><b></b><small></small></span>';
+    const b=lb.querySelector('b');b.textContent=p.g.name;b.insertAdjacentHTML('beforebegin',p.trip?`<span class="adtag trip">Trip pick${p.v?' · 👍 '+p.v:''}</span>`:p.ad?'<span class="adtag">Sponsored · example</span>':p.g.popular?'<span class="adtag pop">Famous spot</span>':'<span class="adtag loc">Local favourite</span>');
     const sm=lb.querySelector('small');sm.textContent=[fmtD(p.d)+' away',p.g.area,p.h.label].filter(Boolean).join(' · ');
     const why=document.createElement('i');why.textContent=p.g.blurb;sm.appendChild(why);
     lb.querySelector('input').onchange=e=>{p.on=e.target.checked;plSync()};R.appendChild(lb)});
@@ -2118,6 +2189,7 @@ function renderKCols(){const g=cur,K=$('kCols');K.innerHTML='';
     b.onclick=()=>{g.cols=g.cols||[];g.cols=on?g.cols.filter(x=>x!==c.id):[...g.cols,c.id];save();renderKCols();renderFilt();markBook();draw()};K.appendChild(b)}
   const a=document.createElement('button');a.className='add';a.textContent='+ Collection';a.onclick=()=>openCol(g.id);K.appendChild(a);
   if(S.acct&&friendsMutual().length){const sb=document.createElement('button');sb.className='add';sb.textContent='↗ Send';sb.onclick=()=>openSend(g);K.appendChild(sb)}
+  if(S.acct&&g.known&&!g.visited&&g.lat!=null){const tt=tOpenFor(S.city)[0];if(tt){const on=((tMe(tt)||{}).places||[]).some(p=>pKey(p)===pKey(g));const tb=document.createElement('button');tb.className='add';tb.setAttribute('aria-pressed',String(on));tb.textContent=on?'✓ On the trip':'＋ Trip';tb.setAttribute('aria-label',on?`Shared with ${TRIPS[tt].name}`:`Share with ${TRIPS[tt].name}`);tb.onclick=lock(async()=>{await tShare(tt,g,!on);renderKCols()},500);K.appendChild(tb)}}
   if(g.visited){const n=document.createElement('button');n.className='add';n.textContent=g.note?'✎ Edit note':'✎ Add a note';n.onclick=()=>ask(g.note?'Edit your note':'Add a note',`A few words about ${g.name}, kept on this stamp.`,'Save note',v=>{g.note=v;save();openCard(g.id);if(curBk)renderBk()},{note:true,value:g.note,no:'Cancel',focusNote:true});K.appendChild(n)}}
 $('kPinBtn').onclick=()=>{if(!cur)return;const n=$('kPlace').value.trim(),k=n&&findArea(n);if(!n){$('kMsg').textContent='Type a place name or area first.';return}if(!k){$('kMsg').textContent=`Not found. Try an area in ${CITY.name}, like ${LABELS[0]?.n||'the centre'}.`;return}Object.assign(cur,{lat:k.lat,lng:k.lng,known:true,area:k.n});save();const [x,y]=P(k.lat,k.lng);vb.x=x-vb.w/2;vb.y=y-vb.h/2;openCard(cur.id);markBook();toast('Pinned to your map')};
 $('kClose').onclick=()=>{$('card').classList.remove('on');draw();routeBar()};
@@ -2154,7 +2226,7 @@ function doStamp(note){
   setTimeout(()=>{const pl=slot.firstElementChild;if(pl&&pl!==ink)pl.remove()},RM.matches?50:950);
   const T=RM.matches?250:1450;
   setTimeout(()=>{hero.querySelectorAll('.tool,.splat,.ittapop').forEach(e=>e.remove());stamping=false;showGot(g)},T);
-  dirStamped(g);requestAnimationFrame(()=>renderAll());
+  dirStamped(g);tStamped(g);requestAnimationFrame(()=>renderAll());
 }
 function showGot(g){
   const cn=ctry(g),bl=S.ghosts.filter(x=>ctry(x)===cn),bv=bl.filter(x=>x.visited).length,al=bl.filter(x=>x.known&&x.area===g.area),av=al.filter(x=>x.visited).length;
@@ -2165,8 +2237,9 @@ function showGot(g){
   $('gotBook').onclick=()=>{if(!$('mGot').classList.contains('on'))return;$('mGot').classList.remove('on');$('card').classList.remove('on');openBk(cn,g.id)};
   $('gotShare').onclick=async()=>{const t=`I just collected ${g.name} in ${g.city||cn} on Itta! (${cn} book ${bv}/${bl.length})`;try{await navigator.clipboard.writeText(t);toast('Copied, ready to paste')}catch(_){toast('Couldn’t copy here')}};
   $('gotDone').onclick=()=>{if(!$('mGot').classList.contains('on'))return;$('mGot').classList.remove('on');$('card').classList.remove('on');draw()};
-  $('mGot').classList.add('on');setTimeout(()=>$('gotBook').focus({preventScroll:true}),60);
+  tGot(g);$('mGot').classList.add('on');setTimeout(()=>$('gotBook').focus({preventScroll:true}),60);
 }
+$('gotPhoto').onclick=lock(()=>openCam(),800);
 
 /* ---------- new collection ---------- */
 let colFor=null;
@@ -2588,6 +2661,7 @@ function startSocial(){
   subs.push(DB.collection('pub').onSnapshot(sn=>{ok(sn);const o={};sn.docs.forEach(d=>o[d.id]=d.data());if(same('u',o))return;PUB=o;socialChanged('pub')},err));
   subs.push(DB.collection('sends').where('to','array-contains',ME).onSnapshot(sn=>{ok(sn);const a=[];sn.docs.forEach(d=>{for(const it of (d.data().items||[]))if(it&&it.to===ME&&it.place)a.push({...it,from:d.id})});if(same('s',a))return;SENDS=a;socialChanged('sends')},err));
   subs.push(DB.collection('reactions').onSnapshot(sn=>{ok(sn);const o={};sn.docs.forEach(d=>o[d.id]=d.data().r||{});if(same('r',o))return;REACT=o;socialChanged('react')},err));
+  tSubscribe();
   DB.doc('sends/'+ME).get().then(d=>{MYSENDS=d.exists?(d.data().items||[]):[]}).catch(()=>{MYSENDS=[]});
 }
 const snapSeen={};function same(k,v){const j=JSON.stringify(v);if(snapSeen[k]===j)return true;snapSeen[k]=j;return false}
@@ -2597,7 +2671,7 @@ function socialChanged(kind){scKinds.add(kind||'all');if(scRaf)return;scRaf=requ
   const onlyReact=!all&&K.size===1&&K.has('react');
   if(onlyReact){if(curView==='friends')updateReactions();else frDirty=true;return}
   frDirty=true;if(all||K.has('people')||K.has('pub'))meDirty=true;
-  const n=friendsIncoming().length+pendingSends().length;const dot=$('frDot');dot.hidden=!n;dot.textContent=n;
+  const n=friendsIncoming().length+pendingSends().length+tInvites().length;const dot=$('frDot');dot.hidden=!n;dot.textContent=n;
   if(curView==='friends')renderFriends();else if(curView==='me')renderMe();
   if(all||K.has('people')||K.has('pub')){const fk=friendsMutual().join(',')+'|'+(S.showFriends!==false)+'|'+(K.has('pub')?Date.now():mapFrKey.split('|')[2]);if(fk!==mapFrKey){mapFrKey=fk;if(curView==='map')draw()}}
   if(all||K.has('people')){renderFilt();checkAch()}idlePre()})}
@@ -2654,6 +2728,7 @@ function renderFriends(force){
       const sm=r.querySelectorAll('small');sm[0].textContent=`${nameOf(it.from)} sent you a place`;r.querySelector('b').textContent=p.name;sm[1].textContent=`${p.area?p.area+' · ':''}${p.city} · ${p.country}`;
       const [ya,no]=r.querySelectorAll('button');ya.onclick=lock(()=>{S.gotSends=S.gotSends||{};S.gotSends[it.id]=1;commit({...p,known:p.lat!=null,conf:'friend',sector:CAT2S[p.cat]||'sights'},true);socialChanged('all')},800);no.onclick=()=>{S.gotSends=S.gotSends||{};S.gotSends[it.id]=1;save();socialChanged('all')};sec.appendChild(r)}
     F.appendChild(sec)}
+  tSection(F);
   const fr=friendsMutual();
   // leaderboard
   const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const lbd=[ME,...fr].map(u=>{const st=stampsOf(u).filter(x=>x.visitedAt>=m0.getTime());return{u,n:st.length,r:st.filter(x=>x.gold||x.moment).length}}).sort((a,b)=>b.n-a.n||b.r-a.r);
@@ -2683,6 +2758,238 @@ function openFriend(u){const B=$('frBody');B.innerHTML='';const h=document.creat
 function openFriendStamp(u,sid){const st=stampsOf(u).find(x=>x.id===sid);if(!st)return;const rec=st.recId?Object.values(RECS).flat().find(r=>r.id===st.recId):null;
   openRecObj({...(rec||{}),...st,id:'f-'+sid,recId:st.recId||null,hours:rec?rec.hours:(st.hours||null),blurb:`${nameOf(u)} collected this ${rel(st.visitedAt)}${rarity({...st,visited:true})!=='common'?' · '+rarityText({...st,visited:true}):''}.`,fromName:nameOf(u),sponsored:false,shape:null});
   $('kSlot').innerHTML=stamp({...st,visited:true},true,rotOf(st))}
+
+/* --- joint trips (friends only) --- */
+// trips/<id> is made by its creator: {by,name,city,members:[ids],start,end,endedAt}.
+// tripme/<id>.<your id> holds what you add to that trip: {joined,left,places:[],votes:{},stamps:[],steps}.
+// Only the trip's members can read either (supabase/docs.sql). Places shared to a trip are seen by that trip
+// only, never by other friends. Notes and live location are never shared. Photos live in a private bucket.
+let TRIPS={},TME={},tvOpen=null,tLast=null,tStk=null;const PHOTOS={};
+const DAY=864e5,tWait=ms=>new Promise(r=>setTimeout(r,ms));
+const tidNew=()=>'t'+Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
+const tMe=t=>(TME[t]||{})[ME]||null;
+const tEnded=T=>!!T.endedAt||Date.now()>T.end;
+const tJoined=t=>{const T=TRIPS[t],m=tMe(t);return !!T&&!(m&&m.left)&&(T.by===ME||!!(m&&m.joined))};
+const pKey=p=>(p.recId&&!/^tp-/.test(p.recId)?p.recId:(p.name||'').toLowerCase().replace(/\s+/g,' ').trim()).slice(0,60);
+const tCity=T=>CITIES[T.city]||{name:T.city,country:''};
+function tPeople(t){const T=TRIPS[t];if(!T)return[];return T.members.filter(u=>{const m=TME[t]&&TME[t][u];return !(m&&m.left)&&(u===T.by||!!(m&&m.joined))})}
+function tInvites(){if(!ME)return[];return Object.keys(TRIPS).filter(t=>{const T=TRIPS[t];return T.by!==ME&&T.members.includes(ME)&&!tMe(t)&&!(S.tripNo||{})[t]&&friendsMutual().includes(T.by)&&!tEnded(T)})}
+function tMine(){return Object.keys(TRIPS).filter(tJoined).sort((a,b)=>tEnded(TRIPS[a])-tEnded(TRIPS[b])||TRIPS[b].start-TRIPS[a].start)}
+function tOpenFor(city){return tMine().filter(t=>TRIPS[t].city===city&&!tEnded(TRIPS[t]))}
+function tActive(city){return tOpenFor(city).filter(t=>Date.now()>=TRIPS[t].start)}
+const tFmt=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short'});
+function tDates(T){const a=new Date(T.start),b=new Date(T.end-1);if(a.toDateString()===b.toDateString())return tFmt.format(a);return a.getMonth()===b.getMonth()?`${a.getDate()}–${tFmt.format(b)}`:`${tFmt.format(a)} – ${tFmt.format(b)}`}
+function tStamps(t){const a=[];for(const u of tPeople(t))for(const s of ((TME[t]||{})[u]?.stamps||[]))if(s&&s.name)a.push({...s,u});a.sort((x,y)=>x.visitedAt-y.visitedAt);
+  for(const s of a)s.together=a.some(o=>o.u!==s.u&&o.name===s.name&&Math.abs(o.visitedAt-s.visitedAt)<36e5);return a}
+function tPlaces(t){const m=new Map(),P=tPeople(t);for(const u of P)for(const p of ((TME[t]||{})[u]?.places||[])){if(!p||!p.name)continue;const k=pKey(p);if(!m.has(k))m.set(k,{...p,k,by:u,votes:new Set()})}
+  for(const u of P)for(const k of Object.keys((TME[t]||{})[u]?.votes||{}))if(m.has(k))m.get(k).votes.add(u);
+  const st=tStamps(t);for(const p of m.values())p.got=st.filter(s=>pKey(s)===p.k||s.name.toLowerCase()===p.name.toLowerCase());
+  return [...m.values()].sort((a,b)=>(!!a.got.length)-(!!b.got.length)||b.votes.size-a.votes.size||(b.at||0)-(a.at||0))}
+async function tWrite(t,patch){if(!DB||!ME)return false;const d={...(tMe(t)||{}),...patch,trip:t};TME={...TME,[t]:{...(TME[t]||{}),[ME]:d}};tChanged();
+  try{await DB.doc('tripme/'+t+'.'+ME).set(d);return true}catch(_){toast('Couldn’t update the trip. Check your connection.');return false}}
+function tSubscribe(){
+  subs.push(DB.collection('trips').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.members)&&v.start&&v.end&&(v.by===ME||v.members.includes(ME)))o[d.id]=v});if(same('t',o))return;TRIPS=o;tChanged()},()=>{}));
+  subs.push(DB.collection('tripme').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const i=d.id.indexOf('.');if(i<1)return;const t=d.id.slice(0,i),u=d.id.slice(i+1);(o[t]=o[t]||{})[u]=d.data()||{}});if(same('tm',o))return;
+    if(ME)for(const t in TME)if(TME[t][ME]&&!(o[t]&&o[t][ME]))(o[t]=o[t]||{})[ME]=TME[t][ME]; // keep my own write until it shows up
+    TME=o;tChanged()},()=>{}))}
+let tRaf=0;
+function tChanged(){if(tRaf)return;tRaf=requestAnimationFrame(()=>{tRaf=0;frDirty=true;
+  const n=friendsIncoming().length+pendingSends().length+tInvites().length;const dot=$('frDot');dot.hidden=!n;dot.textContent=n;
+  S.tripSeen=S.tripSeen||{};for(const t of tMine())if(tEnded(TRIPS[t])&&!S.tripSeen[t]){S.tripSeen[t]=1;save();if(Date.now()-TRIPS[t].end<14*DAY)toast(`${TRIPS[t].name} is over. See your group awards in Friends.`)}
+  if(curView==='friends')renderFriends();if(tvOpen&&$('sTripV').classList.contains('on'))renderTripV();if($('sTripAdd').classList.contains('on'))renderTripAdd()})}
+
+/* Friends tab: invites and your trips */
+function tSection(F){if(!S.acct)return;const inv=tInvites(),mine=tMine();const sec=document.createElement('section');sec.className='tsec';sec.style.marginTop='0';
+  const h=document.createElement('div');h.className='thead';h.innerHTML='<h3 class="fhead">Trips with friends</h3>';const nb=document.createElement('button');nb.className='mini yes';nb.style.minHeight='44px';nb.textContent='+ New trip';nb.onclick=openNewTrip;h.appendChild(nb);sec.appendChild(h);
+  for(const t of inv){const T=TRIPS[t],c=tCity(T),r=document.createElement('div');r.className='card2 tinv';r.innerHTML='<div class="prow"><div><b></b><small></small></div></div><div class="act"><button class="mini yes" type="button">Join the trip</button><button class="mini" type="button">No thanks</button></div>';
+    const row=r.querySelector('.prow');row.prepend(avImg(T.by));r.querySelector('b').textContent=`${nameOf(T.by)} invited you to ${T.name}`;r.querySelector('small').textContent=`${c.name} · ${tDates(T)} · ${T.members.length} people`;
+    const [y,n]=r.querySelectorAll('button');y.onclick=lock(async()=>{if(await tWrite(t,{joined:true,places:[],votes:{},stamps:[]})){toast(`You’re on ${T.name}`);openTripV(t)}},800);
+    n.onclick=()=>{S.tripNo=S.tripNo||{};S.tripNo[t]=1;save();tChanged()};sec.appendChild(r)}
+  for(const t of mine){const T=TRIPS[t],c=tCity(T),end=tEnded(T),pl=tPlaces(t),got=pl.filter(p=>p.got.length).length,st=tStamps(t);const b=document.createElement('button');b.type='button';b.className='tcard'+(end?' ended':'');
+    b.innerHTML='<div class="prow" style="min-height:0"><div><b></b><small></small></div><span class="tchip"></span></div><div class="tavs"></div>'+(pl.length?`<div class="tprog" aria-hidden="true"><i style="width:${Math.round(got/pl.length*100)}%"></i></div>`:'')+'<small class="ln"></small>';
+    b.querySelector('b').textContent=T.name;b.querySelector('small').textContent=`${c.name} · ${tDates(T)}`;const ch=b.querySelector('.tchip');ch.textContent=end?'Ended':Date.now()<T.start?'Coming up':'On now';if(end)ch.classList.add('end');
+    const A=b.querySelector('.tavs');for(const u of T.members.slice(0,8)){const im=avImg(u);if(!tPeople(t).includes(u))im.classList.add('wait');A.appendChild(im)}
+    b.querySelector('.ln').textContent=end?`${st.length} stamps together · tap to see your awards`:pl.length?`Team goal: ${got} of ${pl.length} places · ${st.length} stamps so far`:'Share some reels to set your team goal';
+    b.setAttribute('aria-label',`${T.name}, ${c.name}, ${tDates(T)}`);b.onclick=()=>openTripV(t);sec.appendChild(b)}
+  if(!inv.length&&!mine.length){const p=document.createElement('p');p.className='note2';p.style.margin='0';p.textContent='Going somewhere together? Start a trip to share reels, collect stamps as a team and get a group story at the end.';sec.appendChild(p)}
+  F.appendChild(sec)}
+
+/* New trip */
+function openNewTrip(){if(!S.acct){view('me');return}const fr=friendsMutual(),N=$('ntName');N.dataset.edited='';
+  $('ntCity').innerHTML=ORDER.map(k=>`<option value="${k}"${k===S.city?' selected':''}>${esc(CITIES[k].name)} · ${esc(CITIES[k].country)}</option>`).join('');
+  N.value=`${CITIES[$('ntCity').value].name} with friends`;
+  $('ntDays').innerHTML=[1,2,3,4,5,6,7,10,14].map(n=>`<option value="${n}"${n===3?' selected':''}>${n===1?'Just today':n+' days'}</option>`).join('');
+  const L=$('ntFriends');L.innerHTML='';if(!fr.length){L.innerHTML='<p class="note2" style="margin:0">Add a friend first. Trips are for friends only.</p>'}
+  for(const u of fr){const lb=document.createElement('label');lb.className='ntf';const cb=document.createElement('input');cb.type='checkbox';cb.value=u;const sp=document.createElement('span');sp.textContent=nameOf(u);lb.append(cb,avImg(u),sp);if(handleOf(u)!==nameOf(u)){const sm=document.createElement('small');sm.className='note2';sm.textContent=handleOf(u);lb.appendChild(sm)};L.appendChild(lb)}
+  $('ntMsg').textContent='';$('ntGo').disabled=!fr.length;sheet('sNewTrip')}
+$('ntCity').onchange=()=>{const n=$('ntName');if(!n.dataset.edited)n.value=`${CITIES[$('ntCity').value].name} with friends`};
+$('ntName').oninput=()=>{$('ntName').dataset.edited='1';$('ntMsg').textContent=''};
+$('ntForm').addEventListener('submit',lock(async e=>{e.preventDefault();const M=$('ntMsg'),B=$('ntGo');M.className='msg';
+  const who=[...$('ntFriends').querySelectorAll('input:checked')].map(i=>i.value),name=$('ntName').value.trim().slice(0,40);
+  if(!name){M.textContent='Give your trip a name.';return}if(!who.length){M.textContent='Pick at least one friend to invite.';return}if(who.length>11){M.textContent='Up to 11 friends per trip.';return}
+  const d0=new Date();d0.setHours(0,0,0,0);const t=tidNew(),T={by:ME,name,city:$('ntCity').value,members:[ME,...who],start:d0.getTime(),end:d0.getTime()+(+$('ntDays').value)*DAY,created:Date.now()};
+  B.disabled=true;B.textContent='Starting…';
+  try{await DB.doc('trips/'+t).set(T);TRIPS={...TRIPS,[t]:T};await DB.doc('tripme/'+t+'.'+ME).set({trip:t,joined:true,places:[],votes:{},stamps:[]});TME={...TME,[t]:{[ME]:{trip:t,joined:true,places:[],votes:{},stamps:[]}}};
+    tChanged();toast(`${name} started. Your friends will see the invite.`);openTripV(t)}
+  catch(_){M.textContent='Couldn’t start the trip. Check your connection and try again.'}finally{B.disabled=false;B.textContent='Start the trip'}},800));
+
+/* Trip view */
+function openTripV(t){tvOpen=t;tStk=null;renderTripV();sheet('sTripV');$('sTripV').scrollTop=0}
+function renderTripV(){const t=tvOpen,T=TRIPS[t],B=$('tvBody');if(!T){B.innerHTML='<p class="empty2">This trip isn’t available any more.</p>';return}
+  const keep=$('sTripV').scrollTop,c=tCity(T),end=tEnded(T),P=tPeople(t),pl=tPlaces(t),st=tStamps(t),got=pl.filter(p=>p.got.length).length,mine=tMe(t)||{};B.innerHTML='';
+  const h=document.createElement('div');h.className='tvh';h.innerHTML='<div><h2 class="h1"></h2><div class="sub"></div></div><span class="tchip"></span>';h.querySelector('h2').textContent=T.name;h.querySelector('.sub').textContent=`${c.name}${c.country?' · '+c.country:''} · ${tDates(T)}`;
+  const ch=h.querySelector('.tchip');ch.textContent=end?'Ended':Date.now()<T.start?'Coming up':'On now';if(end)ch.classList.add('end');B.appendChild(h);
+  const A=document.createElement('div');A.className='tavs';A.style.marginTop='8px';for(const u of T.members){const im=avImg(u);im.title=nameOf(u);if(!P.includes(u))im.classList.add('wait');A.appendChild(im)}
+  const ws=T.members.filter(u=>!P.includes(u)).length;const al=document.createElement('small');al.className='note2';al.style.marginLeft='10px';al.textContent=`${P.length} on the trip${ws?` · ${ws} invited`:''}`;A.appendChild(al);B.appendChild(A);
+  // team goal
+  const G=document.createElement('div');G.className='card2 tgoal';const tog=st.filter(s=>s.together).length;
+  G.innerHTML=pl.length?`<p></p><div class="tprog" role="progressbar" aria-valuemin="0" aria-valuemax="${pl.length}" aria-valuenow="${got}" aria-label="Team goal"><i style="width:${Math.round(got/pl.length*100)}%"></i></div><small class="note2"></small>`:'<p></p><small class="note2"></small>';
+  G.querySelector('p').textContent=pl.length?(got===pl.length?`Team goal done: all ${pl.length} places collected!`:`Team goal: ${got} of ${pl.length} places collected`):'No team goal yet';
+  G.querySelector('small').textContent=pl.length?`${st.length} ${st.length===1?'stamp':'stamps'} together so far${tog?` · ${tog} collected side by side`:''}`:'Share reels or saved places with the trip. Every place shared becomes part of your team goal.';B.appendChild(G);
+  if(!end){const bt=document.createElement('div');bt.className='tbtns';const a=document.createElement('button');a.className='mini yes';a.type='button';a.textContent='+ Share places';a.onclick=()=>openTripAdd(t);bt.appendChild(a);
+    if(S.city!==T.city){const g2=document.createElement('button');g2.className='mini';g2.type='button';g2.textContent=`Go to ${c.name}`;g2.onclick=()=>{sheet(null);pickCity(T.city,false)};bt.appendChild(g2)}
+    B.appendChild(bt)}
+  // places
+  if(pl.length){const sec=document.createElement('section');sec.className='tsec';sec.innerHTML=`<h3 class="fhead">Places to go<small>${pl.length}</small></h3>`;
+    for(const p of pl){const r=document.createElement('div');r.className='tpl'+(p.got.length?' got':'');const g0={...p,id:'tp-'+p.k,visited:!!p.got.length,visitedAt:p.got[0]?.visitedAt,moment:p.got[0]?.moment||null,ink:p.got[0]?.ink||p.ink};
+      r.innerHTML='<button class="open" type="button">'+stamp(g0,!!p.got.length,0)+'<span><b></b><small></small></span></button><div class="act"></div>';
+      r.querySelector('b').textContent=p.name;r.querySelector('small').textContent=p.got.length?`Collected by ${[...new Set(p.got.map(s=>nameOf(s.u)))].join(', ')}`:`${p.by===ME?'You':nameOf(p.by)} shared${p.area?' · '+p.area:''}`;
+      r.querySelector('.open').onclick=()=>{openRecObj({...p,id:'tp-'+p.k,recId:p.recId||null,city:c.name,country:c.country,cat:p.cat,area:p.area||'',hours:p.hours||null,blurb:p.blurb||`${p.by===ME?'You':nameOf(p.by)} shared this with ${T.name}.`,fromName:nameOf(p.by),sponsored:false,shape:null})};
+      const act=r.querySelector('.act'),on=!!(mine.votes||{})[p.k];
+      if(!end&&!p.got.length){const v=document.createElement('button');v.type='button';v.setAttribute('aria-pressed',String(on));v.setAttribute('aria-label',`Want to go to ${p.name}`);v.textContent='👍'+(p.votes.size?' '+p.votes.size:'');
+        v.onclick=lock(()=>{const vs={...(mine.votes||{})};if(vs[p.k])delete vs[p.k];else vs[p.k]=1;tWrite(t,{votes:vs})},400);act.appendChild(v)}
+      else if(p.votes.size){const s=document.createElement('small');s.className='note2';s.textContent='👍 '+p.votes.size;act.appendChild(s)}
+      if(!p.got.length&&!S.ghosts.some(g=>g.name.toLowerCase()===p.name.toLowerCase())&&p.lat!=null){const sv=document.createElement('button');sv.type='button';sv.textContent='+ Book';sv.setAttribute('aria-label',`Add ${p.name} to my book`);
+        sv.onclick=lock(()=>{commit({...p,recId:'tp-'+p.k,known:true,conf:'friend',city:c.name,country:c.country,sector:CAT2S[p.cat]||'sights',blurb:p.blurb||''},true);toast(`${p.name} is now a planned stamp in your book`);renderTripV()},600);act.appendChild(sv)}
+      sec.appendChild(r)}
+    B.appendChild(sec)}
+  // photos
+  const ph=st.filter(s=>s.photo);if(ph.length){const sec=document.createElement('section');sec.className='tsec';sec.innerHTML=`<h3 class="fhead">Itta! moments<small>${ph.length}</small></h3><div class="tphotos"></div>`;const R=sec.querySelector('.tphotos');
+    for(const s of ph.slice().reverse()){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`${nameOf(s.u)} at ${s.name}`);const im=document.createElement('img');im.alt='';b.appendChild(im);b.onclick=()=>tViewPhoto(s);R.appendChild(b);phUrl(s.photo).then(u=>{im.src=u}).catch(()=>{b.remove()})}
+    B.appendChild(sec)}
+  // team book
+  {const sec=document.createElement('section');sec.className='tsec';sec.innerHTML=`<h3 class="fhead">Team book<small>${st.length}</small></h3>`;
+    if(!st.length){const p=document.createElement('p');p.className='empty2';p.textContent=end?'No stamps were collected on this trip.':`Stamps anyone collects in ${c.name} during the trip land here.`;sec.appendChild(p)}
+    else{const g=document.createElement('div');g.className='tbook';for(const s of st.slice().reverse()){const b=document.createElement('button');b.type='button';b.className='tst';b.innerHTML=stamp({...s,id:s.u+s.id,visited:true},true,rotOf({id:s.u+s.id}));
+      b.appendChild(avImg(s.u));if(s.together){const tg=document.createElement('span');tg.className='tog';tg.textContent='Together';b.appendChild(tg)}if(s.photo){const cm=document.createElement('span');cm.className='cam';cm.textContent='📸';b.appendChild(cm)}
+      b.setAttribute('aria-label',`${s.name}, collected by ${nameOf(s.u)} ${rel(s.visitedAt)}${s.photo?', has a photo':''}`);b.onclick=()=>{if(s.photo)tViewPhoto(s);else toast(`${nameOf(s.u)} collected ${s.name} ${rel(s.visitedAt)}`)};g.appendChild(b)}sec.appendChild(g)}
+    B.appendChild(sec)}
+  // awards and the group sticker, once the trip is over
+  if(end){const aw=tAwards(t);const sec=document.createElement('section');sec.className='tsec';sec.innerHTML='<h3 class="fhead">Group awards</h3>';
+    if(aw.length){const g=document.createElement('div');g.className='tawards';for(const a of aw){const d=document.createElement('div');d.className='taw';d.innerHTML='<i aria-hidden="true"></i><b></b><span class="who"></span><small></small>';d.querySelector('i').textContent=a.ic;d.querySelector('b').textContent=a.title;d.querySelector('.who').textContent=a.who.map(nameOf).join(' & ');d.querySelector('small').textContent=a.txt;g.appendChild(d)}sec.appendChild(g)}
+    else{const p=document.createElement('p');p.className='empty2';p.textContent='Collect a few stamps together to earn awards.';sec.appendChild(p)}
+    if(st.length){const k=document.createElement('div');k.className='tstk';const mk=document.createElement('button');mk.className='btn';mk.type='button';mk.textContent=tStk&&tStk.t===t?'Share our sticker':'Make our group sticker';
+      if(tStk&&tStk.t===t){const im=document.createElement('img');im.alt=`${T.name} group sticker`;im.src=tStk.url;k.appendChild(im)}
+      mk.onclick=lock(async()=>{if(!(tStk&&tStk.t===t)){mk.disabled=true;mk.textContent='Making your sticker…';try{tStk=await tSticker(t);renderTripV()}catch(_){toast('Couldn’t make the sticker here.');mk.disabled=false;mk.textContent='Make our group sticker'}return}
+        try{if(navigator.canShare&&navigator.canShare({files:[tStk.file]})){await navigator.share({files:[tStk.file],text:tStk.text});return}}catch(e){if(e&&e.name==='AbortError')return}
+        const a=document.createElement('a');a.href=tStk.url;a.download=tStk.file.name;document.body.appendChild(a);a.click();a.remove();toast('Sticker saved')},800);
+      k.appendChild(mk);sec.appendChild(k)}
+    B.appendChild(sec)}
+  // footer
+  const f=document.createElement('div');f.className='tfoot';const pv=document.createElement('p');pv.className='note2';pv.textContent='Only people on this trip see its places, stamps and photos. Your other saves, notes and live location stay private.';f.appendChild(pv);
+  if(T.by===ME&&!end){const e2=document.createElement('button');e2.className='link';e2.textContent='End the trip now';e2.onclick=()=>ask('End the trip?','Everyone will see the group awards and can make the sticker.','End trip',async()=>{const T2={...T,endedAt:Date.now()};try{await DB.doc('trips/'+t).set(T2);TRIPS={...TRIPS,[t]:T2};tChanged()}catch(_){toast('Couldn’t end the trip. Try again.')}},{no:'Not yet'});f.appendChild(e2)}
+  if(T.by!==ME){const l=document.createElement('button');l.className='link';l.textContent='Leave this trip';l.onclick=()=>ask('Leave the trip?','Your shared places and trip stamps will be hidden from the group. Your own book keeps everything.','Leave',async()=>{await tWrite(t,{left:true});sheet(null)},{no:'Stay'});f.appendChild(l)}
+  else{const d=document.createElement('button');d.className='link';d.textContent='Delete this trip';d.onclick=()=>ask('Delete the trip?','It disappears for everyone. Your own stamp book keeps everything.','Delete',async()=>{try{await DB.doc('trips/'+t).delete();await DB.doc('tripme/'+t+'.'+ME).delete().catch(()=>{});const o={...TRIPS};delete o[t];TRIPS=o;sheet(null);tChanged();toast('Trip deleted')}catch(_){toast('Couldn’t delete the trip. Try again.')}},{no:'Keep it'});f.appendChild(d)}
+  B.appendChild(f);requestAnimationFrame(()=>$('sTripV').scrollTop=keep)}
+function tAwards(t){const P=tPeople(t),st=tStamps(t),pl=tPlaces(t),per=u=>st.filter(s=>s.u===u),RK={ultra:3,epic:2,rare:1,common:0};
+  const best=(title,ic,f,fmt)=>{let top=0,who=[];for(const u of P){const v=f(u);if(v>top){top=v;who=[u]}else if(v===top&&v>0)who.push(u)}return top>0?{title,ic,who,txt:fmt(top)}:null};
+  return [best('Most stamps','🏆',u=>per(u).length,n=>`${n} ${n===1?'stamp':'stamps'}`),
+    best('Rarest find','✦',u=>Math.max(0,...per(u).map(s=>RK[rarity({...s,visited:true})]||0)),n=>['','A Rare stamp','An Epic stamp','An Ultra rare stamp'][n]),
+    best('Night owl','🌙',u=>per(u).filter(s=>s.moment==='night').length,n=>`${n} after dark`),
+    best('Early bird','🌅',u=>per(u).filter(s=>s.moment==='sunrise').length,n=>`${n} at sunrise`),
+    best('Top scout','🔎',u=>pl.filter(p=>p.by===u&&p.got.length).length,n=>`${n} of their places collected`),
+    best('Crowd favourite','👍',u=>pl.filter(p=>p.by===u).reduce((a,p)=>a+[...p.votes].filter(v=>v!==u).length,0),n=>`${n} 👍 from the group`),
+    best('Best walker','👟',u=>Math.round((TME[t]||{})[u]?.steps||0),n=>`about ${n.toLocaleString('en-GB')} steps`)].filter(Boolean)}
+
+/* Share places with a trip */
+let taTrip=null;
+function openTripAdd(t){taTrip=t;renderTripAdd();sheet('sTripAdd')}
+function renderTripAdd(){const t=taTrip,T=TRIPS[t];if(!T)return;const c=tCity(T),mine=(tMe(t)||{}).places||[],L=$('taList');L.innerHTML='';
+  const cc=CITIES[T.city],list=S.ghosts.filter(g=>g.known&&g.lat!=null&&!g.visited&&cc&&dist(g.lat,g.lng,cc.lat,cc.lng)<120000);
+  $('taSub').textContent=list.length?`Your planned stamps in ${c.name}. Shared places are seen by the trip only.`:`You have no planned stamps in ${c.name} yet. Save a reel first, then share it here.`;
+  for(const g of list){const on=mine.some(p=>pKey(p)===pKey(g));const b=document.createElement('button');b.type='button';b.className='pick';b.style.gridTemplateColumns='52px minmax(0,1fr) auto';b.setAttribute('aria-pressed',String(on));
+    b.innerHTML=stamp(g,false,0)+'<span><b></b><small></small></span><span class="mini'+(on?'':' yes')+'"></span>';b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=g.area||'';const tag=b.querySelector('.mini');tag.style.display='grid';tag.style.placeItems='center';tag.textContent=on?'Shared ✓':'Share';
+    b.onclick=lock(()=>tShare(t,g,!on),400);L.appendChild(b)}}
+function tPlaceOf(g){return{name:g.name,cat:g.cat,area:g.area||'',lat:g.lat,lng:g.lng,hours:g.hours||null,blurb:(g.blurb||'').slice(0,200),gold:!!g.gold,recId:g.recId||null,ink:g.ink||null,at:Date.now()}}
+async function tShare(t,g,on){const m=tMe(t)||{},k=pKey(g),cur=(m.places||[]).filter(p=>pKey(p)!==k);const places=on?[...cur,tPlaceOf(g)].slice(-120):cur;
+  if(await tWrite(t,{places}))toast(on?`Shared ${g.name} with ${TRIPS[t].name}`:`Took ${g.name} off the trip`)}
+
+/* After a stamp: add it to any trip on now in this city */
+function tStamped(g){tLast=null;if(!S.acct||!DB||!ME)return;const ts=tActive(S.city);if(!ts.length)return;
+  const e={id:g.id,recId:g.recId||null,name:g.name,cat:g.cat,area:g.area||'',lat:g.lat,lng:g.lng,visitedAt:g.visitedAt,moment:g.moment||null,gold:!!g.gold,ink:g.ink};
+  for(const t of ts){const m=tMe(t)||{};tWrite(t,{stamps:[...(m.stamps||[]).filter(s=>s.id!==g.id),e].slice(-300),steps:Math.round(S.steps||0)})}tLast={g,trips:ts}}
+function tGot(g){const W=$('gotTrip');if(!(tLast&&tLast.g===g)){W.hidden=true;return}const names=tLast.trips.map(t=>TRIPS[t].name).join(' and ');
+  W.querySelector('span').textContent=ON_WEB?`Added to ${names}. Snap a quick photo for the group?`:`Added to the team book for ${names}.`;$('gotPhoto').hidden=!ON_WEB;W.hidden=false}
+
+/* Trip photos (Vercel site): private bucket, only trip members can see them */
+async function phUpload(path,blob){const tk=await sbToken();const r=await fetch(`${SB_URL}/storage/v1/object/trip-photos/${path}`,{method:'POST',headers:{apikey:SB_KEY,authorization:'Bearer '+tk,'content-type':'image/jpeg','x-upsert':'true'},body:blob});if(!r.ok)throw new Error('upload '+r.status)}
+function phUrl(path){if(!ON_WEB)return Promise.reject(0);if(PHOTOS[path])return PHOTOS[path];
+  const p=(async()=>{const tk=await sbToken();const r=await fetch(`${SB_URL}/storage/v1/object/authenticated/trip-photos/${path}`,{headers:{apikey:SB_KEY,authorization:'Bearer '+tk}});if(!r.ok)throw 0;return URL.createObjectURL(await r.blob())})();
+  PHOTOS[path]=p;p.catch(()=>{delete PHOTOS[path]});return p}
+const tLoad=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
+function rr(x,X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)}
+
+/* The Itta! moment camera: back camera, then a quick selfie, BeReal style, with your stamp on top */
+let CAM={stream:null};
+const camMsg=t=>{$('camMsg').textContent=t};
+function camStop(){if(CAM.stream){CAM.stream.getTracks().forEach(x=>x.stop());CAM.stream=null}$('camV').srcObject=null}
+async function camStart(facing){camStop();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1440},height:{ideal:1920}},audio:false});CAM.stream=s;const v=$('camV');v.srcObject=s;v.classList.toggle('mirror',facing==='user');v.hidden=false;
+  try{await v.play()}catch(_){}if(v.readyState<2)await new Promise(r=>{v.onloadeddata=r;setTimeout(r,2500)})}
+function camGrab(){const v=$('camV'),c=document.createElement('canvas');c.width=v.videoWidth||1080;c.height=v.videoHeight||1440;c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c}
+function camReset(){CAM.back=null;CAM.front=null;CAM.blob=null;$('camImg').hidden=true;$('camShot').hidden=false;$('camDone').hidden=true;$('cam').classList.remove('viewing')}
+function openCam(){if(!tLast||!ON_WEB)return;CAM.g=tLast.g;CAM.trips=tLast.trips;camReset();$('mGot').classList.remove('on');$('card').classList.remove('on');$('cam').classList.add('on');$('camT').textContent=`${CAM.g.name} · Itta! moment`;camLive()}
+function camLive(){if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camMsg('Pick a photo from your camera.');$('camV').hidden=true;$('camFile').click();return}
+  camMsg('Point at the place and tap the button. We’ll grab a selfie right after.');camStart('environment').catch(()=>{$('camV').hidden=true;camMsg('The camera is blocked. Tap the button to pick a photo instead.')})}
+function closeCam(){camStop();$('cam').classList.remove('on','viewing');$('camImg').hidden=true;camMsg('');draw()}
+$('camX').onclick=closeCam;
+$('camShot').onclick=lock(async()=>{if(!CAM.stream){$('camFile').click();return}CAM.back=camGrab();$('camShot').hidden=true;
+  try{await camStart('user');for(const n of ['3','2','1']){camMsg('Now you! '+n);await tWait(RM.matches?150:650)}CAM.front=camGrab()}catch(_){CAM.front=null}
+  camStop();await camCompose()},1200);
+$('camFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const u=URL.createObjectURL(f),im=await tLoad(u);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);CAM.back=c;CAM.front=null;$('camShot').hidden=true;await camCompose()}catch(_){camMsg('Couldn’t open that photo. Try another.')}};
+async function camCompose(){camMsg('');const W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#2E2E2E';x.fillRect(0,0,W,H);
+  const put=(src,X,Y,w,h,r,mir)=>{const k=Math.max(w/src.width,h/src.height),sw=w/k,sh=h/k;x.save();rr(x,X,Y,w,h,r);x.clip();if(mir){x.translate(2*X+w,0);x.scale(-1,1)}x.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,X,Y,w,h);x.restore()};
+  if(CAM.back)put(CAM.back,0,0,W,H,0,false);
+  if(CAM.front){x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=24;x.fillStyle='#FAF7F1';rr(x,36,36,312,412,30);x.fill();x.restore();put(CAM.front,46,46,292,392,22,true)}
+  try{const im=await svgImg(stamp(CAM.g,true,0),420),pc=postage(im,440);x.save();x.translate(W-215,H-300);x.rotate(-8*Math.PI/180);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=26;x.shadowOffsetY=8;x.drawImage(pc,-170,-170,340,340);x.restore()}catch(_){}
+  const d=new Date(CAM.g.visitedAt||Date.now());x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=16;x.fillStyle='#D85A4B';rr(x,40,H-150,560,104,52);x.fill();x.restore();
+  x.fillStyle='#FAF7F1';x.textBaseline='middle';x.font='700 46px "Playfair Display", Georgia, serif';x.fillText('Itta!',72,H-98);
+  fitText(x,`${CAM.g.name} · ${tFmt.format(d)} ${hhmm(d)}`,'800 #px "Plus Jakarta Sans", system-ui, sans-serif',400,26);x.fillText(`${CAM.g.name} · ${tFmt.format(d)} ${hhmm(d)}`,190,H-98);
+  CAM.blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(!CAM.blob){camMsg('Couldn’t make the photo here.');return}
+  const I=$('camImg');if(I.dataset.u)URL.revokeObjectURL(I.dataset.u);I.dataset.u=URL.createObjectURL(CAM.blob);I.src=I.dataset.u;I.alt=`Your photo at ${CAM.g.name}`;I.hidden=false;$('camV').hidden=true;$('camDone').hidden=false;setTimeout(()=>$('camPost').focus({preventScroll:true}),60)}
+$('camRe').onclick=()=>{camReset();camLive()};
+$('camPost').onclick=lock(async()=>{if(!CAM.blob||!CAM.g)return;const b=$('camPost');b.disabled=true;b.textContent='Sharing…';
+  try{for(const t of CAM.trips){const path=`${t}/${ME}/${CAM.g.id}-${Date.now().toString(36)}.jpg`;await phUpload(path,CAM.blob);PHOTOS[path]=Promise.resolve(URL.createObjectURL(CAM.blob));
+      const m=tMe(t)||{};await tWrite(t,{stamps:(m.stamps||[]).map(s=>s.id===CAM.g.id?{...s,photo:path}:s)})}
+    closeCam();toast('Shared with your trip')}
+  catch(_){camMsg('Couldn’t upload. Check your connection and try again.')}finally{b.disabled=false;b.textContent='Share with trip'}},1500);
+async function tViewPhoto(s){const C=$('cam'),I=$('camImg');C.classList.add('on','viewing');$('camV').hidden=true;I.hidden=true;$('camT').textContent=`${nameOf(s.u)} at ${s.name}`;camMsg('Loading…');
+  try{const u=await phUrl(s.photo);if(!C.classList.contains('on'))return;I.src=u;I.alt=`${nameOf(s.u)}’s photo at ${s.name}`;I.hidden=false;camMsg('')}catch(_){camMsg('Couldn’t load this photo.')}}
+
+/* Group sticker for a finished trip: the best stamps, a couple of photos and who was there */
+async function tSticker(t){const T=TRIPS[t],c=tCity(T),st=tStamps(t),P=tPeople(t);try{await document.fonts.ready}catch(_){}
+  const W=1000,H=1180,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const sh=on=>{x.shadowColor=on?'rgba(40,25,15,.28)':'transparent';x.shadowBlur=on?28:0;x.shadowOffsetY=on?10:0};
+  const RK={ultra:3,epic:2,rare:1,common:0},uniq=[];for(const s of st.slice().sort((a,b)=>(RK[rarity({...b,visited:true})]-RK[rarity({...a,visited:true})])||b.visitedAt-a.visitedAt))if(!uniq.some(q=>q.name===s.name))uniq.push(s);
+  const ph=st.filter(s=>s.photo).slice(-2);let pi=0;
+  for(const s of ph){try{const im=await tLoad(await phUrl(s.photo));const [cx,cy,d]=pi?[770,300,7]:[235,300,-7];x.save();x.translate(cx,cy);x.rotate(d*Math.PI/180);sh(true);x.fillStyle='#FAF7F1';x.fillRect(-150,-195,300,390);sh(false);
+    const w=268,h=330,k=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/k,sh2=h/k;x.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh2)/2,sw,sh2,-134,-179,w,h);x.restore();pi++}catch(_){}}
+  const slots=pi===2?[[500,330,330,-3],[330,640,250,8],[680,640,250,-8]]:pi===1?[[690,300,320,6],[500,560,290,-4],[250,640,230,9],[760,640,230,-8]]:[[500,330,360,-4],[235,250,270,-11],[770,245,260,10],[230,600,250,8],[780,600,250,-9]];
+  for(let i=0;i<Math.min(slots.length,uniq.length);i++){const s=uniq[i],[cx,cy,sz,d]=slots[i];const im=await svgImg(stamp({...s,id:s.u+s.id,visited:true,city:c.name,area:c.country||c.name},true,0),420);const pc=postage(im,440);x.save();x.translate(cx,cy);x.rotate(d*Math.PI/180);sh(true);x.drawImage(pc,-sz/2,-sz/2,sz,sz);x.restore()}
+  const names=P.map(u=>handleOf(u)).join('  ·  '),l1=`${c.name}, stamped together.`,l2=`${st.length} ${st.length===1?'STAMP':'STAMPS'} · ${P.length} FRIENDS`,l3=tDates(T);
+  x.save();x.translate(500,950);x.rotate(-2.5*Math.PI/180);sh(true);x.fillStyle='#D85A4B';rr(x,-420,-140,840,280,40);x.fill();sh(false);x.strokeStyle='rgba(250,247,241,.45)';x.lineWidth=3;x.setLineDash([12,9]);rr(x,-402,-122,804,244,30);x.stroke();x.setLineDash([]);
+  x.fillStyle='#FAF7F1';x.textAlign='center';x.textBaseline='alphabetic';fitText(x,l1,'700 #px "Playfair Display", Georgia, serif',730,84);x.fillText(l1,0,-34);
+  fitText(x,l2,'800 #px "Plus Jakarta Sans", system-ui, sans-serif',700,34);x.fillText(l2,0,20);x.globalAlpha=.88;fitText(x,`${l3}  ·  ${names}`,'700 #px "Plus Jakarta Sans", system-ui, sans-serif',740,26);x.fillText(`${l3}  ·  ${names}`,0,66);x.globalAlpha=1;
+  const aw=tAwards(t)[0];if(aw){fitText(x,`${aw.title}: ${aw.who.map(handleOf).join(' & ')}`,'700 #px "Plus Jakarta Sans", system-ui, sans-serif',700,24);x.globalAlpha=.8;x.fillText(`${aw.title}: ${aw.who.map(handleOf).join(' & ')}`,0,104);x.globalAlpha=1}x.restore();
+  x.save();x.translate(500,780);x.rotate(3*Math.PI/180);sh(true);x.fillStyle='#FAF7F1';rr(x,-130,-38,260,76,38);x.fill();sh(false);x.fillStyle='#D85A4B';x.font='700 44px "Playfair Display", Georgia, serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Itta!',0,2);x.restore();
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('render');if(tStk&&tStk.url)URL.revokeObjectURL(tStk.url);
+  const fn=`itta-${c.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-group-sticker.png`;
+  return{t,blob,url:URL.createObjectURL(blob),file:new File([blob],fn,{type:'image/png'}),text:`${T.name}: ${st.length} stamps collected together on Itta! ${tDates(T)}.`}}
+
+/* Plan my day: places the group shared (most 👍 first) */
+function tPlanPicks(saved,o){const out=[];for(const t of tActive(S.city)){const T=TRIPS[t],c=tCity(T);for(const p of tPlaces(t))if(!p.got.length&&p.lat!=null&&!saved.has(p.name.toLowerCase())&&!out.some(q=>q.g.name===p.name))
+  out.push({g:{...p,id:'tp-'+p.k,city:c.name,country:c.country,area:p.area||'',sector:CAT2S[p.cat]||'sights',blurb:`${p.by===ME?'You':nameOf(p.by)} shared this with ${T.name}`},d:dist(o[0],o[1],p.lat,p.lng),h:hrs(p),trip:true,v:p.votes.size})}
+  out.sort((a,b)=>b.v-a.v||a.d-b.d);const r=out.slice(0,3);r.forEach(p=>p.on=p.v>=2);return r}
 
 /* --- achievements --- */
 const ACH=[
@@ -2785,6 +3092,7 @@ addEventListener('resize',()=>{if(tourOn)tourPlace()});
 
 /* ---------- keyboard ---------- */
 function closeTop(){
+  if($('cam').classList.contains('on')){closeCam();return true}
   if($('guide').classList.contains('on')){closeGuide();return true}
   if(tourOn){endTour();return true}
   if($('mAsk').classList.contains('on')){$('askNo').click();return true}
