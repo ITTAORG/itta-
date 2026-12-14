@@ -321,7 +321,7 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
       <div class="filt" id="filt" role="group" aria-label="Collections"></div>
       <div class="view">
         <svg id="map" role="img" aria-label="City map with your stamps"></svg>
-        <div class="mctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="me" aria-label="My location">◎</button><button id="planMini" aria-label="Plan my day" hidden><svg width="22" height="26" aria-hidden="true"><use href="#pon"/></svg></button></div>
+        <div class="mctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="me" aria-label="My location">◎</button></div>
         <div class="strip" id="strip" role="list" aria-label="Your nearest saves" hidden></div>
         <div class="rbar" id="rbar"></div>
         <div class="coach" id="coach" hidden></div>
@@ -431,8 +431,13 @@ textarea.f{min-height:64px;resize:vertical}
     <!-- SAVE A REEL -->
     <section class="sheet" id="sShare" aria-label="Save a reel">
       <div class="grab"></div>
-      <h2 class="h1">Save a reel</h2>
+      <div class="shead"><h2 class="h1">Save a reel</h2><button class="planlink" id="shPlan" type="button"><svg width="18" height="21" aria-hidden="true"><use href="#pon"/></svg>Plan my day<span aria-hidden="true">›</span></button></div>
 <style>
+#sShare .shead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sShare .shead .h1{margin:0}
+.planlink{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid var(--red);border-radius:999px;background:#FFF6F2;color:var(--ink);font-weight:800;font-size:13px}
+.planlink span{color:var(--red);font-size:16px}
+.planlink[hidden]{display:none}
 #sShare .sub{margin-top:2px}
 #sShare .more{margin-top:4px}
 #sShare .more summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:14px;color:var(--red)}
@@ -1584,13 +1589,12 @@ function routeBar(){
     b.querySelector('.t').innerHTML=esc(main)+`<small>${esc(sub)}</small>`;return}
   // Exploring is the point (nearby alerts do the work), so the bar offers Plan my day, and ✕ hides it for today.
   if(S.route){S.route=null;save();draw()} // a route left over from the old "Where are you going?"
-  const hide=S.planHide===todayKey();b.hidden=hide;$('planMini').hidden=!hide;if(hide)return;
+  const hide=S.planHide===todayKey();b.hidden=hide;if(hide)return;
   const n=S.ghosts.filter(g=>g.known&&!g.visited&&inCity(g)).length;
   b.innerHTML=`<svg class="rpon" width="30" height="35" aria-hidden="true"><use href="#pon"/></svg><div class="t"></div><button class="go" data-a="plan">Plan</button><button class="x" data-a="hide" aria-label="Hide Plan my day for today">✕</button>`;
   b.querySelector('.t').innerHTML='Plan my day'+`<small>${esc(n>1?`${n} saves · Pon picks the order`:n?'1 save to visit':'Save a few reels, then plan a walk')}</small>`}
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-$('rbar').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a==='plan')openPlan();else if(a==='hide'){S.planHide=todayKey();save();routeBar();toast('Hidden for today. Plan my day is still on the map buttons.')}else if(a==='dir'){renderDir();sheet('sDir')}else if(a==='clear'){if(DIR){dirEnd();return}S.route=null;save();draw();routeBar()}};
-$('planMini').onclick=()=>{S.planHide=null;save();routeBar();openPlan()};
+$('rbar').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a==='plan')openPlan();else if(a==='hide'){S.planHide=todayKey();save();routeBar();toast('Hidden for today. Plan my day is also under the + button.')}else if(a==='dir'){renderDir();sheet('sDir')}else if(a==='clear'){if(DIR){dirEnd();return}S.route=null;save();draw();routeBar()}};
 function row(g,right,small,cls){const b=document.createElement('button');b.className='row';b.innerHTML=stamp(g,g.visited,0)+'<span><b></b><small></small></span><span class="d"></span>';b.querySelector('b').textContent=g.name;const s=b.querySelector('small');s.textContent=small;if(cls)s.className=cls;b.querySelector('.d').textContent=right;b.onclick=()=>openCard(g.id);return b}
 
 /* ---------- directions: real routes (Vercel site), Google / Apple Maps hand-off, plan my day ---------- */
@@ -1994,7 +1998,8 @@ let pending=null,sample=null,aiAbort=null,aiWarned=false;
 function cityPlaces(){return [...LABELS,...(RECS[S.city]||[]).map(r=>({n:r.name,lat:r.lat,lng:r.lng,area:r.area}))]}
 const findArea=n=>{const q=n.toLowerCase();return cityPlaces().find(p=>q.includes(p.n.toLowerCase())||p.n.toLowerCase().includes(q))||null};
 $('cSector').innerHTML=Object.entries(SECT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-function openShare(){renderReels();mode('r');$('bk').classList.remove('on');curBk=null;sheet('sShare')}
+function openShare(){renderReels();mode('r');$('bk').classList.remove('on');curBk=null;$('shPlan').hidden=!CITY||!S.ghosts.some(g=>g.known&&!g.visited&&inCity(g));sheet('sShare')}
+$('shPlan').onclick=()=>openPlan();
 $('share').onclick=lock(openShare,400)
 /* web build: Android share menu. Sharing a reel to the installed app opens /?url=…&text=…&title=…
    We wait until the map is showing, then open "Save a reel" with the link and caption filled in. */
