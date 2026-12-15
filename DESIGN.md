@@ -178,9 +178,24 @@ All restyled in Harbour.
   - The stamp art itself appears on the place card and in the book, not on the map.
 - **Friends' stamps** appear on the map **only during a joint trip**, with the friend's avatar.
 
+### 
+A **postcard**: the reason you saved the place comes first.
+
+- **Top:** the cover photo from the reel, full width (about 45% of the card). The place's stamp sits on the photo's bottom-right corner, tilted about 5°: a pencil outline if planned, full colour with its postmark if collected.
+  - With no photo (Pon's picks, ideas, places added by hand), the top shows the big stamp centred on Mist paper instead.
+- **Top-right:** ✕ (close) and **•••**, which opens send to a friend, add to a trip, open the original reel, and remove from my book.
+- **Body:**
+  - the name in Playfair
+  - "Kind · Area · Open until 17:00" (open in Sage, closing soon or closed in Vermilion)
+  - **your note** in Caveat, Harbour, if you wrote one
+  - your **collections** as small chips
+- **Actions:**
+  - **I'm here · 18 min away** (Harbour, full width), the main action
+  - Directions and Share, side by side underneath
+- When collected, the main button becomes the date and time collected, and the stamp shows its postmark.
+
 ### Still to design
 
-5. Place card
 6. Stamping moment
 7. Book tab
 8. Country stamp book
