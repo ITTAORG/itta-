@@ -2,7 +2,12 @@
 
 The source of truth for how Itta! looks and feels. Every screen, colour, font and motif here was chosen on purpose. Build from this file, and update it when the team agrees on a change.
 
-Status: **draft, in progress.** Foundations are agreed in principle; screens are being designed one by one. Nothing here is built yet: the live app still uses the v1 look (coral, cream) until each screen is redone.
+Status: **design complete, not built yet.** Foundations and all 13 screens are agreed by the team member leading design. Changes to colours, fonts and layouts still need the whole team's OK (see CLAUDE.md). The live app still uses the v1 look (coral, cream) until each screen is rebuilt.
+
+**Open decisions for the team:**
+- who draws the final painted art (a team member or a commissioned illustrator)
+- the privacy rules for joint-trip step comparisons
+- the print partner and price for the A5 book
 
 ## The idea in one line
 
@@ -313,12 +318,24 @@ Clean and social, like Instagram or Snapchat. **No coloured box.**
 - **Settings** (behind the gear): alerts near saved places, who sees my photos (ask each time / friends / private), password and login, and **About Itta!**. The prototype disclaimer lives in About.
 - A friend's profile uses the same layout, without Edit and settings.
 
-### Still to design
+### 13. Trip recap (Wrapped): the flight home
 
-13. Trip recap (Wrapped) and sticker. Agreed so far:
-    - story slides with stats
-    - **steps walked this trip**, with an opt-in comparison like "more than your friends" (needs a team decision: today friends never see your steps)
-    - the opening spread and trip map page from the book
-    - your Itta! moment photos
-    - ends with **share to story** (the trip sticker)
-    - **Order the printed book** is offered separately, when you end the trip, after Wrapped
+Tap **End trip** and the recap plays as **one story: your flight home**, with the stamp plane as the thread. Fun and a little nostalgic: soft film grain and slow gentle movement. **Sounds only, no music:** plane whoosh, stamp thunk, page turn (no sound when the phone is on silent). Story bars at the top; tap to move on.
+
+1. **Boarding pass:** a white ticket with "BOARDING PASS", `TYO ✈ HOME` in Playfair, and `PASSENGER @RASHA · SEAT 12A` in DM Mono. Below it, **the plane made of your own collected stamps** takes off. (Mist)
+2. **Flying over your trip map:** the plane crosses the painted city map along your dashed vermilion route, and each collected stamp **pops** as it passes. "12 stamps". (Sky)
+3. **Steps:** "48,210 steps walked" with a fun local comparison in Caveat ("that's 3 climbs up Mt. Fuji!"), the plane small over a mountain silhouette. (Mustard)
+4. **Out of your window:** a plane-window frame showing your **rarest stamp** against a night sky. "OUT OF YOUR WINDOW · Your rarest: Gold Seal". (Sea)
+5. **Postcards from your trip:** your Itta! moment photos as white-bordered prints, tilted. (Mist)
+6. **Trip personality:** "YOUR PASSPORT SAYS" with a vermilion postmark stamped in Caveat: **The Night Owl, The Early Bird, The Foodie, The Culture Hunter, The Local** (mostly Pon's picks and hidden gems), or **The Marathoner**, with the reason underneath ("5 stamps after dark"). (Paper)
+7. **Seatmates (joint trips only):** friends as seat cards (`SEAT 12A`), group awards, and **steps compared with friends** ("you walked more than Ben!"). Step comparisons appear only on joint trips. (Harbour)
+8. **Landing:** the plane bursts back into stamps that fly into the closed country book, which shows your trip note from the opening page. Then the **share sticker** with **Share to story**. (Mist)
+
+**The share sticker** (transparent background, for stories):
+- five painted stamps scattered and overlapping at angles, with real perforations and their rarity frames (Gold Seal, First Class)
+- an Itta! postmark and wavy cancel lines rolling across them
+- the little stamp plane flying off a corner with a white dashed trail
+- a Harbour label tag with a dashed inner border: **"Tokyo, stamped."** (Playfair), `12 STAMPS · 48,210 STEPS`, `15–19 DEC 2026 · @RASHA` (DM Mono)
+- a cream **Itta!** pill in vermilion Caveat
+
+**After Wrapped:** the separate **Print your Japan book** offer (A5 hardcover).
