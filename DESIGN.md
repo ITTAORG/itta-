@@ -244,9 +244,27 @@ The same pages in the app and in print (A5 proportion, 148 × 210).
   - **Footer:** `JAPAN · 3` page number.
 - The page is cream (`#FBF8F1`) with a soft shadow under each stamp.
 
+### 
+Opened from **+**, or straight from the TikTok or Instagram share menu. A white bottom sheet with three steps:
+
+1. **Paste:**
+   - "Save a reel" (Playfair) with a one-line helper
+   - the link field showing the pasted link in DM Mono
+   - Paste and Screenshot buttons side by side
+   - **Find the place** (Harbour)
+   - a quiet "Plan my day" link underneath
+2. **Pon reads:** the stamp's pencil outline **sketches itself** line by line while Pon leans in to read. "Pon is reading the reel…" with what's happening underneath ("Checking the caption and location tag").
+3. **Found:**
+   - a postcard card with the reel cover photo, the creator's @name and the pencil stamp on the corner
+   - the place name (Playfair), with kind and area
+   - an "Add a note…" field (types in Caveat)
+   - **Add to my Japan book**
+   - "Not this place?" to search instead
+   - **Several places in one reel:** a checklist of pencil stamps. Tick the ones you want, then add them all at once.
+4. **After adding:** the pencil stamp shrinks and **flies into the book counter** (which bumps), the sheet closes, and the new **pin drops on the map** with a small bounce.
+
 ### Still to design
 
-9. Saving a reel
 10. Plan my day
 11. Friends and trips
 12. Profile
