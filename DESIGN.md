@@ -80,7 +80,13 @@ Shown **the first time only**. Returning people open straight to the map.
 4. Sign-up (below).
 5. The plane flies into "Where are you headed?" (screen 2).
 
-- The plane's material is still to be decided: the team is sending a reference picture.
+- **What the plane is made of:** like the ticket-plane reference, but only **postage stamps**. No tickets, postcards or stickers. It is a plane silhouette (top view, pointing up, swept wings, tail) packed edge to edge with overlapping illustrated stamps:
+  - each stamp has a perforated edge, a mini scene and a value in a different currency (¥80, €2, 5 DH)
+  - sizes and angles are random (±22°)
+  - the stamps are trimmed cleanly to the silhouette, with a thin white outline around the plane
+- **Personal:** for new people the plane uses generic world stamps. Once someone has collected stamps, the plane is built from **their own stamps**, which also works for the recap.
+- The plane is **only for the welcome flight**. It is not the logo or app icon.
+- Plane colour: to be confirmed (many-colour pastels like the reference, or Harbour colours).
 - With reduced motion turned on, show the finished plane with no flight, and use simple fades between steps.
 
 **Sign-up: passport page (simple).** A passport page on Sea navy with:
@@ -93,9 +99,26 @@ Button: "Issue my passport". No extra fields and no decorative code lines.
 
 **Log in.** "I have an account" opens the same passport page titled "Welcome back", with just username and password. One look for both.
 
+- **Plane colour:** many-colour pastels like the reference (pink, yellow, sky, mint, coral, lilac), each stamp with a white perforated edge.
+
+### 2. Where are you headed?
+
+The stamp plane flies in along its dashed path, and you pick a city on a **world map of city stamps**.
+
+- **Map style:** an illustrated paper map with Mist/cream land and thin Sea ink outlines on a Sky sea, plus faint dashed latitude lines. Every city is its own illustrated stamp pinned on the map, tilted a few degrees, in its country's tint. The map is the same everywhere: no marks for where you've been.
+- **Top (floating, Mist):**
+  - "Where are you headed?" in Playfair
+  - a search field with a **Map / List** switch on its right
+  - region chips: All, Asia, Europe, Americas, Africa and Middle East. A chip glides the map to that region; the selected chip is Sea-filled
+- **Picking a city:**
+  - the stamp **lifts and grows** while the others fade slightly
+  - it gets a **vermilion outline**, and a dashed vermilion flight path draws from the plane to it
+  - a card rises from the bottom: the city stamp, city name (Playfair), "Country · N Pon's picks", and a full-width **Fly to Tokyo** button (Harbour)
+- **List view** (also used for search results and screen readers): cities grouped by region under small-caps headers (ASIA, EUROPE, AMERICAS…). Each row shows the city stamp, the name and the country.
+- **Fly to…:** the plane follows the path to the city, then bursts into stamps for screen 3.
+
 ### Still to design
 
-2. Picking a city ("Where are you headed?"). The stamp plane flies in and lands on the chosen city
 3. Book opening. The plane bursts back into stamps that fly into the new country book as it opens
 4. Map
 5. Place card
