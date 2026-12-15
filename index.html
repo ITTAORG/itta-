@@ -1745,7 +1745,7 @@ function renderSearch(q,el,onPick){
   q=q.trim().toLowerCase();let hits=ORDER.filter(k=>!q||CITIES[k].name.toLowerCase().includes(q)||CITIES[k].country.toLowerCase().includes(q));
   const more=!q&&!allDest&&hits.length>8?hits.length-8:0;if(more)hits=hits.slice(0,8);
   el.innerHTML='';
-  for(const k of hits){const c=CITIES[k],b=document.createElement('button');b.innerHTML='<i></i><span><b></b><small></small></span>'+(c.full?'<em>Full map</em>':'');b.querySelector('i').textContent=c.name[0];b.querySelector('b').textContent=c.name;b.querySelector('small').textContent=c.country;b.onclick=()=>onPick(k);el.appendChild(b)}
+  for(const k of hits){const c=CITIES[k],b=document.createElement('button');b.innerHTML='<i></i><span><b></b><small></small></span>';b.querySelector('i').textContent=c.name[0];b.querySelector('b').textContent=c.name;b.querySelector('small').textContent=c.country;b.onclick=()=>onPick(k);el.appendChild(b)}
   if(!hits.length){const s=document.createElement('span');s.className='none';s.textContent=`We don’t cover “${q}” yet. Try Tokyo, Lisbon, Sydney, Marrakech…`;el.appendChild(s)}
   if(more){const b=document.createElement('button');b.className='moreb';b.textContent=`Show all ${ORDER.length} destinations`;b.onclick=()=>{allDest=true;renderSearch('',el,onPick)};el.appendChild(b)}
 }
