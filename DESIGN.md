@@ -62,6 +62,14 @@ A **special moment bumps a stamp up one tier** (Collector's Edition is the top).
 - **Together**: collected with a friend within the hour, shows their @name
 - **First of trip**: numbered No.1
 
+### Art style: hand-painted
+
+All illustration (stamps, covers, endpapers, map pages, the plane) is **painterly: gouache or oil**. Visible brush edges, warm rich colour, a little paper texture. References: the Brazil travel album and the Saudi Dates cover.
+
+- **No clean vector geometry and no generated-looking art.** Shapes are imperfect and drawn by hand.
+- **The final art must be drawn by a person**, either someone on the team or a commissioned illustrator (not decided yet). This file is their brief. A person drawing it also makes clear the team owns the art, which matters because the book will be sold in print.
+- The mockups made while designing only show layout and colour, not the final art.
+
 ### Supporting motifs
 
 Used sparingly, decided screen by screen: postmark waves and date circles, ticket notches and barcodes, diamond dividers, star rows, paper grain. To be confirmed in context.
@@ -119,7 +127,12 @@ The stamp plane flies in along its dashed path, and you pick a city on a **world
 
 ### 3. Book opening
 
-- **Cover:** travel-poster style. A big illustrated scene of the country in its tint (for Japan, Mt. Fuji and the sun), a white title band at the bottom with the country in Playfair, and a small DM Mono line (`日本 · 0 / 24 STAMPS`). Final look to be refined from the team's reference pictures.
+- **Cover system** (every country, in the app and in print). References: Assouline *Saudi Dates* (George Greaves), a vintage Agra brochure, an orange cloth travel album, a Brazil travel album, Bali and Italy/Spain map pages.
+  - **Cloth** in the country colour (a fine woven texture), with a darker spine strip.
+  - A **window in a shape from the country's architecture**: a round *marumado* window for Japan, a horseshoe arch for Morocco, an onion arch for India, and so on. Inside is a painted scene of the country.
+  - A **gold-foil** title: the country in Playfair, with `STAMP BOOK · 日本` in small spaced capitals underneath (the name in the local script).
+  - A **pattern band** along the bottom from the country's craft: *seigaiha* waves for Japan, *zellige* tiles for Morocco, and so on.
+  - The small **stamp-plane emblem** in gold in the top corner.
 - **Opening:**
   1. After "Fly to…", the stamp plane flies onto the closed cover and shrinks into a **small stamp-plane emblem** on it. Every country book carries this mark.
   2. The cover swings open.
@@ -128,6 +141,20 @@ The stamp plane flies in along its dashed path, and you pick a city on a **world
   - planned stamps as faint pencil outlines, three per row
   - an **"Arrived Tokyo"** vermilion date postmark stamped at a tilt in the corner
 - **Permissions:** right after the book opens, **Pon asks** in one short card for location (to collect stamps when you're there) and alerts (to nudge you when you're near a saved place). Two clear choices, never blocking. You can say no and still use "I'm here".
+
+### The country book in print
+
+The stamp book is also a **physical product people can buy**: an **A5 hardcover** (148 × 210 mm) with the cloth cover above. Every page is designed as a print page first, then shown in the app.
+
+1. **Cover** as above, with the spine showing the country and the plane emblem.
+2. **Opening spread:** on the left, a patterned endpaper in the country's pattern with a cream card holding **your trip note** in Caveat and the dates in DM Mono; on the right, a full-page painting of the country.
+3. **Trip map page:** a painted map of the city with your collected stamps placed where they were collected, a dashed vermilion route between them, the city name at the top, and dates plus stamp count at the bottom.
+4. **Stamp pages:** every collected stamp, city by city, with name, date and postmark.
+5. **Itta! moment photos (optional):** each photo next to its stamp, only if the person chooses to include them.
+
+The opening spread and the trip map page are also the **first pages of the book in the app**, and they appear in the Wrapped recap.
+
+Print notes: CMYK-safe colours, 3 mm bleed, art at 300 dpi or larger, no text inside the 10 mm safe margin.
 
 ### Still to design
 
@@ -140,4 +167,10 @@ The stamp plane flies in along its dashed path, and you pick a city on a **world
 10. Plan my day
 11. Friends and trips
 12. Profile
-13. Trip recap and sticker
+13. Trip recap (Wrapped) and sticker. Agreed so far:
+    - story slides with stats
+    - **steps walked this trip**, with an opt-in comparison like "more than your friends" (needs a team decision: today friends never see your steps)
+    - the opening spread and trip map page from the book
+    - your Itta! moment photos
+    - ends with **share to story** (the trip sticker)
+    - **Order the printed book** is offered separately, when you end the trip, after Wrapped
