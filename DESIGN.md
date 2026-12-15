@@ -1,0 +1,109 @@
+# Itta! design
+
+The source of truth for how Itta! looks and feels. Every screen, colour, font and motif here was chosen on purpose. Build from this file, and update it when the team agrees on a change.
+
+Status: **draft, in progress.** Foundations are agreed in principle; screens are being designed one by one. Nothing here is built yet: the live app still uses the v1 look (coral, cream) until each screen is redone.
+
+## The idea in one line
+
+A collectible travel stamp book. **Stamps are always the hero.** Tickets, postmarks, postcards and stickers are the supporting cast that make it feel like real travel paper, never the main show.
+
+Mood board: train-ticket rolls, illustrated postage stamps on a map, postcards with scalloped edges, landmark line drawings, coffee labels with stamp frames, sticker collages. Bold flat colour, perforated edges, postmarks, barcodes.
+
+## Foundations
+
+### Colour: Harbour
+
+| Token | Hex | Use |
+|---|---|---|
+| Mist (paper) | `#EEF2F1` | App background, the "paper" everything sits on |
+| Card | `#FFFFFF` | Cards, sheets, stamp edges |
+| Sea | `#12324A` | Text, icons, ink lines in stamp art |
+| Harbour | `#2D6FA3` | Primary actions, links, selected states |
+| Sky | `#A8CBE3` | Soft fills, map water, progress tracks |
+| Mustard | `#F2A93B` | Ticket stubs, highlights, Gold Seal accents |
+| Vermilion | `#E8452C` | **Big moments only:** welcome, the stamping moment, trip recap. Never for everyday buttons |
+| Sage | `#557A5C` | Collected and progress (kept from v1) |
+
+- Everyday screens are Mist and Card with Sea text and Harbour actions.
+- Vermilion fills the whole screen only for big moments.
+- Each **country** gets its own two-colour tint for its stamp art (for example Japan: harbour blue and vermilion; Morocco: blue and terracotta; Mexico: pink and green). The app chrome stays Harbour.
+
+### Type
+
+| Role | Font | Notes |
+|---|---|---|
+| Headings, stamp names | Playfair Display 700 | Kept from v1 |
+| Body, buttons, labels | Plus Jakarta Sans 500 / 700 / 800 | Kept from v1. Small caps labels: 11 to 12px, 800, letter-spacing .12em |
+| Handwritten accent | Caveat 600 | Tiny moments only: "Itta!", photo captions, notes. Never for buttons or anything you must read |
+| Codes on stamps and tickets | DM Mono 500 | Dates, prices, ticket numbers (`TYO · 15 DEC`, `¥80`) |
+
+### Stamps
+
+**Every stamp is fully illustrated, at every tier.** Art is a flat-colour scene (sky, landmark, ground, small details) in the country's tint, inside a white perforated edge, with the place name in Playfair and a value in DM Mono.
+
+- Art comes from about 25 illustrated scenes by kind of place (temple, shrine, tower, ramen, café, market, park, beach, street, bar and so on), tinted per country. Famous landmarks can get their own hand-made art.
+- **Planned (not yet collected):** an empty dashed slot with the place name. The art is revealed when you collect it.
+
+### Rarity: the place sets the tier, the moment can bump it
+
+Rarity is shown by the **frame and finish**, never by less art.
+
+| Tier | Earned by | Frame |
+|---|---|---|
+| Standard | Famous spots | White perforated edge |
+| First Class | Local favourites | Harbour blue inner frame |
+| Gold Seal | Hidden gems | Gold foil double frame on a warm edge |
+| Collector's Edition | Seasonal, once-a-year places | Vermilion and mustard frame, seasonal details (for example sakura) |
+
+A **special moment bumps a stamp up one tier** (Collector's Edition is the top). The moment is shown as a **postmark** cancel (circle date stamp and wavy lines) on the stamp:
+
+- **Sunrise** and **After dark**: the stamp's sky changes colour too (dawn peach, night blue)
+- **Together**: collected with a friend within the hour, shows their @name
+- **First of trip**: numbered No.1
+
+### Supporting motifs
+
+Used sparingly, decided screen by screen: postmark waves and date circles, ticket notches and barcodes, diamond dividers, star rows, paper grain. To be confirmed in context.
+
+## Screens
+
+### 1. Welcome and login
+
+Shown **the first time only**. Returning people open straight to the map.
+
+**The stamp plane.** The opening is one continuous flight that carries you into the app:
+
+1. On Mist paper, illustrated stamps from around the world drop in one by one.
+2. They fly together and assemble into a **plane made of stamps** (each tile is a tiny real stamp). "Itta!" in Playfair appears below, with "I went!" in Caveat, vermilion and slightly tilted. No other copy.
+3. **Start collecting** (Harbour button). The plane takes off, leaving a dashed Harbour flight path, and the screen moves on.
+4. Sign-up (below).
+5. The plane flies into "Where are you headed?" (screen 2).
+
+- The plane's material is still to be decided: the team is sending a reference picture.
+- With reduced motion turned on, show the finished plane with no flight, and use simple fades between steps.
+
+**Sign-up: passport page (simple).** A passport page on Sea navy with:
+
+- an optional round photo spot
+- @username and password
+- an "Issued" date postmark that stamps itself when you finish
+
+Button: "Issue my passport". No extra fields and no decorative code lines.
+
+**Log in.** "I have an account" opens the same passport page titled "Welcome back", with just username and password. One look for both.
+
+### Still to design
+
+2. Picking a city ("Where are you headed?"). The stamp plane flies in and lands on the chosen city
+3. Book opening. The plane bursts back into stamps that fly into the new country book as it opens
+4. Map
+5. Place card
+6. Stamping moment
+7. Book tab
+8. Country stamp book
+9. Saving a reel
+10. Plan my day
+11. Friends and trips
+12. Profile
+13. Trip recap and sticker
