@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.29</title>
+<title>Itta! App v1.30</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,7 +66,6 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 .skel{height:64px;border-radius:16px;margin-top:12px;background:linear-gradient(90deg,#E3EAEC 25%,#F2F6F5 37%,#E3EAEC 63%);background-size:400% 100%;animation:skel 1.1s ease infinite}
 /* scroll areas inside flex columns must be allowed to shrink, or they can't scroll */
 .scr>.pad{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#perms .pad{overflow-y:auto}
 .kbody,.bkbody,.shbody{min-height:0;-webkit-overflow-scrolling:touch}
 .sheet{-webkit-overflow-scrolling:touch}
 @keyframes skel{from{background-position:100% 50%}to{background-position:0 50%}}
@@ -117,11 +116,6 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 </style>
 <style>
 #login .pad{flex:1;display:flex;flex-direction:column;gap:12px;overflow:auto}
-.lghero{display:flex;justify-content:center;align-items:center;margin:16px 0 10px;padding:4px 0}
-.lghero div{position:relative;flex:0 0 31%;aspect-ratio:1;margin:0 -1.5%;background:radial-gradient(circle at 5px 5px,var(--paper) 3.2px,transparent 3.8px) -5px -5px/10px 10px,#fff;padding:10px;box-shadow:0 8px 20px rgba(18,50,74,.16);animation:lgIn .6s cubic-bezier(.2,1.3,.4,1) both}
-.lghero div::before{content:"";position:absolute;inset:5px;background:#fff;border:1px solid #E3EAEC}
-.lghero div svg{position:relative;width:100%;height:100%;display:block}
-@keyframes lgIn{from{opacity:0;transform:translateY(24px) rotate(0) scale(.85)}}
 .acct{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:#F3EADF;border-radius:18px;padding:12px 14px}
 .acct img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#E3EAEC}
 .acct b{display:block}.acct small{display:block;color:var(--soft);font-weight:600;font-size:13px}
@@ -131,56 +125,172 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 .uin input{border:0;outline:0;padding:11px 12px 11px 4px;font-size:16px;width:100%;background:none;color:var(--ink)}
 .msg.ok{color:var(--green)}
 </style>
-    <!-- 0 WELCOME / LOGIN -->
+<style>
+/* welcome flight (DESIGN.md › 1) */
+.wel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px 34px;text-align:center;position:relative;overflow:hidden}
+.welsky{position:relative;width:250px;height:250px;display:grid;place-items:center}
+.welplane{width:236px;height:236px;filter:drop-shadow(0 14px 18px rgba(18,50,74,.22));transition:transform .9s cubic-bezier(.55,0,.8,.2),opacity .9s ease}
+.welplane.go{transform:translate(70px,-560px) rotate(14deg) scale(.55);opacity:.2}
+.welplane svg,.wmplane svg,.obplane svg{width:100%;height:100%;display:block;overflow:visible}
+.wel[hidden],#lgPP[hidden],.ponask[hidden]{display:none!important}
+.wel.play .pb{animation:embIn .4s ease 1s both;opacity:0}
+.wel.play .pt{animation:ptIn .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--d) + 1.05s);transform-box:fill-box;transform-origin:center}
+@keyframes ptIn{from{opacity:0;transform:translateY(-16px) scale(1.8) rotate(20deg)}}
+.welloose{position:absolute;left:50%;top:50%;width:0;height:0;z-index:2}
+.loose1{position:absolute;margin:-22px -19px;filter:drop-shadow(0 6px 8px rgba(18,50,74,.2));opacity:0}
+.wel.play .loose1{animation:lsIn .45s cubic-bezier(.2,1.3,.4,1) var(--d) forwards,lsGo .45s ease-in calc(.95s + var(--d)*.25) forwards}
+@keyframes lsIn{from{opacity:0;transform:translate(var(--x),calc(var(--y) - 70px)) rotate(var(--r))}to{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@keyframes lsGo{from{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}to{opacity:0;transform:translate(0,0) rotate(0) scale(.4)}}
+.weltrail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.weltrail path{fill:none;stroke:var(--red);stroke-width:2.2;stroke-dasharray:5 7;stroke-linecap:round;opacity:0}
+.wel.off .weltrail path{animation:trailIn .9s ease forwards}
+@keyframes trailIn{from{opacity:0;stroke-dashoffset:120}to{opacity:1;stroke-dashoffset:0}}
+.weltitle{font:700 56px/1 "Playfair Display",Georgia,serif;color:var(--ink);margin:18px 0 0}
+.welsub{font:600 32px/1 Caveat,cursive;color:var(--ver);transform:rotate(-6deg);margin:4px 0 34px}
+#welGo{max-width:340px}
+.wel.play .weltitle{animation:fadeUp .5s ease 2s both}.wel.play .welsub{animation:fadeUp .5s ease 2.25s both}.wel.play #welGo{animation:fadeUp .5s ease 2.45s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}}
+.wel.off .weltitle,.wel.off .welsub,.wel.off #welGo{animation:fadeOut .35s ease forwards}
+@keyframes fadeOut{to{opacity:0}}
+/* passport page */
+#lgPP{flex:1;display:flex;flex-direction:column;gap:10px}
+.passport{position:relative;background:var(--ink) radial-gradient(circle at 100% 0,rgba(168,203,227,.16),transparent 55%);color:#EEF2F1;border-radius:20px;padding:18px 18px 20px;display:grid;gap:10px;box-shadow:0 18px 36px rgba(18,50,74,.3);overflow:hidden;animation:ppIn .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes ppIn{from{opacity:0;transform:translateY(30px) rotate(-1.5deg)}}
+.pphead{display:flex;justify-content:space-between;align-items:center;font:500 11px "DM Mono",monospace;letter-spacing:.22em;color:#F2D37A}
+.pptitle{font:700 28px/1.15 "Playfair Display",Georgia,serif;margin:0;color:#fff;padding-right:80px}
+.passport .acct{grid-template-columns:56px minmax(0,1fr);background:rgba(255,255,255,.07);color:#EEF2F1}
+.passport .acct img{width:56px;height:56px;border:2px dashed rgba(242,211,122,.75);background:rgba(255,255,255,.08)}
+.passport .acct small,.passport label.f{color:#C7D6DE}
+.passport .msg{color:#FFC9BD}.passport .msg.ok{color:#BFE6CF}
+.passport .link{color:#C7D6DE}
+.passport .btn{background:var(--mustard);color:var(--ink)}.passport .btn.lite{background:rgba(255,255,255,.14);color:#fff}
+.ppissued{position:absolute;right:12px;top:40px;width:86px;height:86px;opacity:0;pointer-events:none}
+.ppissued.on{animation:issue .45s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes issue{from{opacity:0;transform:rotate(-14deg) scale(2.2)}to{opacity:.95;transform:rotate(-14deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.ppissued.on{opacity:.95;transform:rotate(-14deg)}}
+/* world map of city stamps (DESIGN.md › 2) */
+#intro{background:#B7D4E8;overflow:hidden}
+.wm{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#B7D4E8;cursor:grab}
+.wm::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .2 0 0 0 0 .29 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wmin{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.wmin svg{display:block}
+.wmpins{position:absolute;inset:0;pointer-events:none;z-index:1}
+.wpin{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;pointer-events:auto;display:grid;place-items:center;transition:opacity .25s;cursor:pointer;color:var(--ink)}
+.wpin .wst{display:block;transform:rotate(var(--t));filter:drop-shadow(0 3px 4px rgba(18,50,74,.28));transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
+.wpin .wst svg{display:block}
+.wpin em{position:absolute;top:39px;left:50%;transform:translateX(-50%);font:500 9.5px/1.3 "DM Mono",monospace;background:rgba(247,243,234,.9);padding:0 4px;border-radius:3px;font-style:normal;white-space:nowrap;pointer-events:none}
+.wpin i{position:absolute;left:50%;top:50%;height:1.2px;background:rgba(18,50,74,.5);transform-origin:0 50%;pointer-events:none;z-index:-1}
+.wpin i::after{content:"";position:absolute;right:-3px;top:-2.4px;width:6px;height:6px;border-radius:50%;background:var(--ver);box-shadow:0 0 0 1.5px #F7F3EA}
+.wpin.off{visibility:hidden}
+.compact .wpin .wst{transform:rotate(var(--t)) scale(.62)}.compact .wpin em{display:none}.compact .wpin.sel em{display:block}
+.wpin.dim{opacity:.45}
+.wpin.sel{z-index:3;opacity:1}.wpin.sel .wst{transform:rotate(var(--t)) translateY(-6px) scale(1.45)}
+.wpin.sel .wst svg{outline:2px solid var(--ver);outline-offset:1px}
+.wpin:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:8px}
+.wmfly{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.wmfly .path{fill:none;stroke:var(--ver);stroke-width:2.2;stroke-dasharray:5 6;stroke-linecap:round}
+.wmfly .trail{fill:none;stroke:var(--red);stroke-width:2.2;stroke-dasharray:5 6;stroke-linecap:round;opacity:0}
+.wmplane{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(18,50,74,.45)) drop-shadow(0 10px 14px rgba(18,50,74,.2));z-index:3}
+.wmtop{position:absolute;left:0;right:0;top:0;padding:50px 16px 16px;background:linear-gradient(var(--paper) 82%,rgba(238,242,241,0));z-index:4}
+.wmtop .h1{font-size:28px;margin:0}
+.wmsr{display:flex;gap:8px;align-items:flex-end}.wmsr .search{flex:1;min-width:0}
+.seg{flex:none;display:flex;background:var(--chip);border-radius:14px;padding:3px;margin-top:14px}
+.seg button{min-height:44px;border:0;background:none;border-radius:11px;padding:0 12px;font-weight:800;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(18,50,74,.15)}
+.wmreg{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}.wmreg::-webkit-scrollbar{display:none}
+.rchip{flex:none;min-height:44px;border:0;border-radius:22px;padding:0 14px;background:#fff;color:var(--ink);font-weight:800;font-size:14px;box-shadow:0 1px 3px rgba(18,50,74,.12)}
+.rchip[aria-pressed=true]{background:var(--ink);color:#fff}
+.wmlist{position:absolute;inset:0;padding:190px 16px 30px;overflow-y:auto;background:var(--paper);z-index:3;-webkit-overflow-scrolling:touch}
+.rgh{font-weight:800;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin:16px 4px 2px}
+.dl i.cst{background:none;border-radius:0;width:36px;height:40px}.dl i.cst svg{width:30px;height:auto;transform:rotate(-3deg)}
+.wmcard{position:absolute;left:12px;right:12px;bottom:14px;background:#fff;border-radius:22px;padding:14px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;box-shadow:0 14px 34px rgba(18,50,74,.25);transform:translateY(140%);transition:transform .35s cubic-bezier(.2,1,.3,1);z-index:5}
+.wmcard.on{transform:none}
+.wcst svg{width:60px;height:auto;display:block;transform:rotate(-4deg);filter:drop-shadow(0 3px 5px rgba(18,50,74,.2))}
+.wctx b{display:block;font:700 24px/1.1 "Playfair Display",Georgia,serif}.wctx small{display:block;margin-top:3px;color:var(--soft);font-weight:700}
+.wmcard .btn{grid-column:1/-1;margin-top:4px}
+#intro.listing .wmcard{display:none}
+.burst{position:absolute;width:0;height:0;z-index:5;pointer-events:none}
+.burst i{position:absolute;width:13px;height:15px;margin:-8px -7px;border:2px solid #fff;box-shadow:0 2px 4px rgba(18,50,74,.2);animation:bst .5s ease-out forwards}
+@keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+/* book opening: the plane lands on the cover as its emblem, then Pon asks */
+.obplane{position:absolute;left:112px;top:-40px;width:126px;height:126px;z-index:3;opacity:0;pointer-events:none}
+#opening.go .obplane{animation:obPl 1.1s cubic-bezier(.35,.6,.3,1) forwards}
+@keyframes obPl{0%{opacity:1;transform:translate(-150px,-260px) rotate(-25deg) scale(1)}80%{opacity:1;transform:scale(.16)}100%{opacity:0;transform:scale(.16)}}
+#opening .obcover .emb{opacity:0}
+#opening.go .obcover .emb{animation:embIn .35s ease .9s forwards}
+@keyframes embIn{to{opacity:1}}
+#opening.fast .obplane{animation:none!important;opacity:0}#opening.fast .obcover .emb{animation:none!important;opacity:1}#opening.fast .obarr{animation-delay:0s!important}
+@media(prefers-reduced-motion:reduce){#opening .obcover .emb{opacity:1}#opening.go .obarr{opacity:.92}}
+.obct{display:block;font:500 12px "DM Mono",monospace;color:var(--soft);margin:2px 0 2px}
+.obslots{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
+.obslots i{aspect-ratio:5/6!important;border-radius:2px!important;border:1.3px dashed rgba(18,50,74,.45)!important;background:#fff}
+.obarr{position:absolute;right:-8px;bottom:14px;width:78px;height:78px;opacity:0;transform:rotate(-16deg)}
+#opening.go .obarr{animation:arrIn .4s cubic-bezier(.3,1.5,.5,1) 2.35s forwards}
+@keyframes arrIn{from{opacity:0;transform:rotate(-16deg) scale(2)}to{opacity:.92;transform:rotate(-16deg)}}
+.ponask{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:#fff;border-radius:18px;padding:12px 14px;margin:4px 0 14px;box-shadow:0 6px 16px rgba(18,50,74,.1)}
+.ponask b{display:block}.ponask small{display:block;color:var(--soft);font-weight:600;font-size:13px;margin-top:2px}
+</style>
+    <!-- 0 WELCOME (stamp plane) + PASSPORT sign-up / log in -->
     <section class="scr" id="login" aria-label="Welcome">
-      <div class="pad">
-        <div class="brand"><svg width="26" height="30" aria-hidden="true"><use href="#pon"/></svg>Itta!</div>
-        <div class="lghero" id="lgHero" aria-hidden="true"></div>
-        <h2 class="h1" style="font-size:32px">Collect the world, one stamp at a time.</h2>
-        <div class="sub">Save places from reels, collect them as stamps, and see where your friends have been.</div>
-        <div class="acct"><img id="lgAv" alt=""><div><b id="lgName">Checking your account…</b><small id="lgSub">One moment</small></div></div>
-        <form id="lgForm" hidden>
-          <label class="f" for="lgUser">Choose a username</label>
-          <div class="uin"><span>@</span><input id="lgUser" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"></div>
-          <label class="f" for="lgPass" data-web hidden>Choose a password</label>
-          <div class="uin" data-web hidden><input id="lgPass" type="password" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></div>
-          <div class="msg" id="lgMsg" role="status"></div>
-          <button class="btn" type="submit" id="lgGo">Create my profile</button>
-        </form>
-        <button class="btn" id="lgBack" hidden></button>
-        <button class="btn lite" id="lgRetry" hidden>Try again</button>
-        <form id="lgIn" hidden>
-          <label class="f" for="inUser">Username</label>
-          <div class="uin"><span>@</span><input id="inUser" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="yourname"></div>
-          <label class="f" for="inPass">Password</label>
-          <div class="uin"><input id="inPass" type="password" maxlength="72" autocomplete="current-password"></div>
-          <div class="msg" id="inMsg" role="status"></div>
-          <button class="btn" type="submit" id="inGo">Log in</button>
-          <button class="link" type="button" id="inBack">Back</button>
-        </form>
+      <div class="wel" id="lgWel" hidden>
+        <div class="welsky"><div class="welloose" id="welLoose" aria-hidden="true"></div><svg class="weltrail" viewBox="0 0 240 250" aria-hidden="true"><path d="M120 150C118 90 150 30 190 -60"/></svg><div class="welplane" id="welPlane"></div></div>
+        <h1 class="weltitle">Itta!</h1><div class="welsub">I went!</div>
+        <button class="btn" id="welGo">Start collecting</button>
+      </div>
+      <div class="pad" id="lgPP" hidden>
+        <div class="passport">
+          <div class="pphead"><span>PASSPORT · ITTA!</span><svg viewBox="0 0 200 200" width="18" height="18" aria-hidden="true"><path d="M100 6C108 6 112 20 112 36V72L192 118V132L112 112L110 160L136 178V188L100 182L64 188V178L90 160L88 112L8 132V118L88 72V36C88 20 92 6 100 6Z" fill="#F2D37A"/></svg></div>
+          <h2 class="pptitle" id="ppTitle">Issue your passport</h2>
+          <div class="acct"><img id="lgAv" alt=""><div><b id="lgName">Checking your account…</b><small id="lgSub">One moment</small></div></div>
+          <form id="lgForm" hidden>
+            <label class="f" for="lgUser">Choose a username</label>
+            <div class="uin"><span>@</span><input id="lgUser" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"></div>
+            <label class="f" for="lgPass" data-web hidden>Choose a password</label>
+            <div class="uin" data-web hidden><input id="lgPass" type="password" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></div>
+            <div class="msg" id="lgMsg" role="status"></div>
+            <button class="btn" type="submit" id="lgGo">Issue my passport</button>
+          </form>
+          <button class="btn" id="lgBack" hidden></button>
+          <button class="btn lite" id="lgRetry" hidden>Try again</button>
+          <form id="lgIn" hidden>
+            <label class="f" for="inUser">Username</label>
+            <div class="uin"><span>@</span><input id="inUser" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="yourname"></div>
+            <label class="f" for="inPass">Password</label>
+            <div class="uin"><input id="inPass" type="password" maxlength="72" autocomplete="current-password"></div>
+            <div class="msg" id="inMsg" role="status"></div>
+            <button class="btn" type="submit" id="inGo">Log in</button>
+            <button class="link" type="button" id="inBack">Back</button>
+          </form>
+          <div class="ppissued" id="ppIssued" aria-hidden="true"><svg viewBox="0 0 100 100"><g fill="none" stroke="#E8452C" stroke-width="2.4"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="36" stroke-width="1"/></g><g fill="#E8452C" text-anchor="middle"><text x="50" y="38" font-family="DM Mono,monospace" font-size="9" letter-spacing="2">ISSUED</text><text class="dt" x="50" y="55" font-family="DM Mono,monospace" font-size="8.5"></text><text x="50" y="73" font-family="Caveat,cursive" font-size="15" font-weight="600">Itta!</text></g></svg></div>
+        </div>
         <button class="link" id="lgHave" hidden>I already have an account</button>
         <div style="flex:1"></div>
         <button class="link" id="lgLocal">Continue without an account</button>
       </div>
     </section>
-    <!-- 1 INTRO: where are you headed? -->
+    <!-- 1 INTRO: where are you headed? (world map of city stamps) -->
     <section class="scr" id="intro" aria-label="Where are you headed">
-      <div class="pad" style="flex:1">
-        <div class="brand"><svg width="26" height="30" aria-hidden="true"><use href="#pon"/></svg>Itta!</div>
-        <h2 class="h1" style="margin-top:26px;font-size:34px">Where are you headed?</h2>
-        <div class="sub">Pick a city and we’ll open its country stamp book.</div>
-        <label class="search"><span aria-hidden="true">⌕</span><input id="qIntro" placeholder="Search a city or country" autocomplete="off" aria-label="Search a city or country"></label>
-        <div class="dl" id="dlIntro"></div>
-        <div class="lbl">Or open a stamp book</div>
-        <div class="shelfrow" id="introShelf"></div>
+      <div class="wm" id="wm">
+        <div class="wmin" id="wmIn"></div>
+        <div class="wmpins" id="wmPins"></div>
+        <svg class="wmfly" id="wmFly" aria-hidden="true"><path id="wmTrail" class="trail"/><path id="wmPath" class="path"/></svg>
+        <div class="wmplane" id="wmPlane" aria-hidden="true"></div>
       </div>
+      <div class="wmtop" id="wmTop">
+        <h2 class="h1">Where are you headed?</h2>
+        <div class="wmsr"><label class="search"><span aria-hidden="true">⌕</span><input id="qIntro" placeholder="Search cities" autocomplete="off" aria-label="Search a city or country"></label>
+          <div class="seg" role="group" aria-label="Show cities as"><button type="button" id="wmMapB" aria-pressed="true">Map</button><button type="button" id="wmListB" aria-pressed="false">List</button></div></div>
+        <div class="wmreg" id="wmReg" role="group" aria-label="Regions"></div>
+      </div>
+      <div class="wmlist" id="wmList" hidden><div class="dl" id="dlIntro"></div></div>
+      <div class="wmcard" id="wmCard" aria-live="polite"><div class="wcst" id="wcSt"></div><div class="wctx"><b id="wcName"></b><small id="wcSub"></small></div><button class="btn" id="wcGo"></button></div>
     </section>
 <style>
 #opening{position:absolute;inset:0;z-index:20;background:var(--paper);display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;text-align:center}
 #opening.on{display:flex}
 .ob{perspective:1400px;width:200px;height:293px;position:relative;margin-bottom:28px;animation:obIn .6s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes obIn{from{transform:translateY(40px) scale(.8);opacity:0}}
-.obcover{position:absolute;inset:0;transform-origin:left center;transition:transform 1s cubic-bezier(.6,.05,.25,1) .35s;z-index:2;transform-style:preserve-3d}
+.obcover{position:absolute;inset:0;transform-origin:left center;transition:transform 1s cubic-bezier(.6,.05,.25,1) 1.25s;z-index:2;transform-style:preserve-3d}
 .obcover svg{width:100%;height:100%;display:block;border-radius:8px;box-shadow:0 18px 30px rgba(18,50,74,.3);backface-visibility:hidden}
 #opening.go .obcover{transform:rotateY(-165deg)}
 .obpage{position:absolute;inset:0;background:repeating-linear-gradient(#FDFBF6 0 19px,#F4ECE1 19px 20px);border:1px solid #E8DCCB;border-radius:4px 10px 10px 4px;box-shadow:inset 12px 0 14px -12px rgba(18,50,74,.3),0 18px 30px rgba(18,50,74,.2);padding:16px 14px;text-align:left}
@@ -189,38 +299,19 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 .obslots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .obslots i{aspect-ratio:1;border-radius:50%;border:2px dashed #C9AA88;opacity:0;animation:slotIn .4s ease forwards}
 @keyframes slotIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-.obtext{opacity:0;transform:translateY(12px);transition:opacity .4s ease 1.15s,transform .4s ease 1.15s;width:100%}
+.obtext{opacity:0;transform:translateY(12px);transition:opacity .4s ease 2.05s,transform .4s ease 2.05s;width:100%}
 #opening.go .obtext{opacity:1;transform:none}
 .obtext .h1{font-size:28px}
 .obtext p{color:var(--soft);font-weight:600;margin:8px 0 22px}
-#perms .pad{flex:1;display:flex;flex-direction:column;gap:14px}
-.perm{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:#F3EADF;border-radius:18px;padding:14px}
-.perm i{width:44px;height:44px;border-radius:50%;border:2px dashed #C9AA88;display:grid;place-items:center;font-style:normal;font-size:19px;font-weight:800}
-.perm.ok i{background:var(--green);border:2px solid var(--green);color:#fff;rotate:-10deg;animation:okPop .4s cubic-bezier(.3,1.6,.5,1)}
-@keyframes okPop{from{transform:scale(.4)}}
-.perm b{display:block}.perm small{color:var(--soft);font-weight:600;font-size:13px;display:block}
-.perm button{min-height:40px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;padding:0 12px}
-.perm.ok button{background:#E3ECE3;color:var(--green)}
 </style>
     <!-- BOOK OPENING -->
     <section id="opening" aria-label="Your stamp book" aria-live="polite">
-      <div class="ob"><div class="obpage"><b id="obCity"></b><small id="obCountry"></small><div class="obslots"><i style="animation-delay:1s"></i><i style="animation-delay:1.08s"></i><i style="animation-delay:1.16s"></i><i style="animation-delay:1.24s"></i></div></div><div class="obcover" id="obCover"></div></div>
-      <div class="obtext"><h2 class="h1" id="obTitle"></h2><p id="obText"></p><button class="btn" id="obGo">Continue</button></div>
+      <div class="ob"><div class="obpage"><b id="obCity"></b><span class="obct" id="obCount"></span><small id="obCountry"></small><div class="obslots" id="obSlots"></div><div class="obarr" id="obArr"></div></div><div class="obcover" id="obCover"></div><div class="obplane" id="obPlane" aria-hidden="true"></div></div>
+      <div class="obtext"><h2 class="h1" id="obTitle"></h2><p id="obText"></p>
+        <div class="ponask" id="obPon" hidden><svg width="40" height="47" aria-hidden="true"><use href="#pon"/></svg><div><b>Can I help you collect?</b><small>I’ll stamp places when you’re there and nudge you when you’re near a saved one. Location is used live, never stored.</small></div></div>
+        <button class="btn" id="obGo">Continue</button><button class="link" id="obNo" hidden>Not now, I’ll tap “I’m here”</button></div>
     </section>
 
-    <!-- 2 PERMISSIONS -->
-    <section class="scr" id="perms" aria-label="Location and notifications">
-      <div class="pad">
-        <svg width="70" height="82" style="margin-top:10px" aria-hidden="true"><use href="#pon"/></svg>
-        <h2 class="h1">Let your saves find you</h2>
-        <div class="sub">Itta! taps you on the shoulder when a planned stamp is close and open, so you never walk past it.</div>
-        <div class="perm" id="pLoc"><i>⌖</i><div><b>Location</b><small id="pLocTxt">Used live to spot saves near you. Never stored.</small></div><button id="pLocB">Turn on</button></div>
-        <div class="perm" id="pNot"><i>!</i><div><b>Notifications</b><small id="pNotTxt">Nearby alerts and closing-soon warnings.</small></div><button id="pNotB">Allow</button></div>
-        <div style="flex:1"></div>
-        <button class="btn" id="permGo">Continue</button>
-        <button class="link" id="permSkip">Not now</button>
-      </div>
-    </section>
 <style>
 .top{display:flex;align-items:center;gap:10px;padding:50px 18px 8px}
 .cityb{border:0;background:none;padding:0;text-align:left;color:var(--ink);display:grid;line-height:1.1;min-height:44px}
@@ -1325,11 +1416,73 @@ const ART={
  globe:`<g fill="none" stroke="#EEF2F1" stroke-width="1.6" opacity=".85"><circle cx="75" cy="148" r="34"/><ellipse cx="75" cy="148" rx="14" ry="34"/><path d="M41 148h68M47 131h56M47 165h56"/></g>`
 };
 const CTRY={'Israel':{color:'#3F6F8F',local:'Yisra’el',art:'m:bauhaus'},'India':{color:'#D08A2E',local:'Bhārat',art:'m:taj'},'Ecuador':{color:'#3E7A8C',local:'Ecuador',art:'m:equator'},'Thailand':{color:'#B88A2E',local:'Prathet Thai',art:'m:prang'},'Vietnam':{color:'#6B7A3E',local:'Việt Nam',art:'m:turtle'},'Singapore':{color:'#9C4A2E',local:'Singapura',art:'m:supertree'},'Indonesia':{color:'#2F6B5E',local:'Indonesia · Bali',art:'m:seatemple'},'Portugal':{color:'#2F4E6E',local:'Portugal',art:'m:tram'},'Greece':{color:'#3B6EA5',local:'Ελλάδα · Hellas',art:'m:parthenon'},'Netherlands':{color:'#C86B2E',local:'Nederland',art:'m:canalhouse'},'Germany':{color:'#4E4A45',local:'Deutschland',art:'m:gate'},'Mexico':{color:'#B0365A',local:'México',art:'m:steppyramid'},'Canada':{color:'#8E2F2F',local:'Canada',art:'m:tvtower'},'Brazil':{color:'#2E7A55',local:'Brasil',art:'m:statue'},'Peru':{color:'#8C5A2E',local:'Perú',art:'m:machu'},'Turkey':{color:'#2C5E8A',local:'Türkiye',art:'m:mosque'},'Morocco':{color:'#B5472E',local:'Al-Maghrib',art:'m:minaret'},'United Arab Emirates':{color:'#A88A4E',local:'Al-Imarat',art:'m:burj'},'Australia':{color:'#C2703D',local:'Australia',art:'m:opera'},'Japan':{color:'#2D6FA3',local:'日本 · Nihon',art:'japan'},'France':{color:'#4A6C86',local:'République française',art:'france'},'Italy':{color:'#B8643A',local:'Repubblica Italiana',art:'italy'},'United States':{color:'#3A3634',local:'United States of America',art:'usa'},'United Kingdom':{color:'#557A5C',local:'Great Britain',art:'uk'},'Spain':{color:'#A84A5A',local:'España',art:'spain'},'South Korea':{color:'#3E6E6A',local:'대한민국 · Hanguk',art:'korea'}};
-function cover(cn){const k=CTRY[cn]||{color:'#557A5C',local:'',art:'globe'},T=String(cn).toUpperCase(),fz=Math.min(19,96/(T.length*.66));
-  return `<svg viewBox="0 0 150 220" role="img" aria-label="${esc(cn)} stamp book cover"><rect width="150" height="220" rx="7" fill="${k.color}"/><rect width="12" height="220" fill="#000" opacity=".16"/><rect x="12" width="1.5" height="220" fill="#fff" opacity=".14"/><rect x="128" width="6" height="220" fill="#000" opacity=".22"/>
-  <rect x="21" y="13" width="100" height="194" rx="4" fill="none" stroke="#EEF2F1" stroke-opacity=".42" stroke-width="1.2"/>
-  <g fill="#EEF2F1" text-anchor="middle"><text x="71" y="50" font-family="Playfair Display,Georgia,serif" font-weight="700" font-size="${fz.toFixed(1)}">${esc(T)}</text><text x="71" y="64" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="6.2" letter-spacing="2.4" opacity=".9">STAMP BOOK</text><text x="71" y="79" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="${k.local.length>16?6:8.5}" opacity=".78">${esc(k.local)}</text></g>
-  <g transform="translate(-4 0)">${k.art.startsWith('m:')?ln('translate(31 102)',2.15,ICON[k.art.slice(2)]||ICON.view)+'<circle cx="104" cy="104" r="11" fill="#EEF2F1" opacity=".2"/><path d="M30 196q18-8 36 0t36 0 22-3" fill="none" stroke="#EEF2F1" stroke-width="1.4" opacity=".45"/>':ART[k.art]}</g></svg>`}
+/* ---------- the stamp plane (DESIGN.md › The stamp plane: one design everywhere) ----------
+   One master layout, made once from a fixed seed, so the plane looks the same on every screen.
+   Tiles are little postage stamps in pastels; a personal plane swaps in the scenes of your own stamps. */
+const PLANE_P='M100 6C108 6 112 20 112 36V72L192 118V132L112 112L110 160L136 178V188L100 182L64 188V178L90 160L88 112L8 132V118L88 72V36C88 20 92 6 100 6Z';
+const PASTEL=['#F6C6CF','#F7E08F','#BFDDF2','#BFE6CF','#F6B49E','#D6C8EE'],PDEEP=['#C9707F','#C9A23A','#5C93BD','#5E9E78','#C96F55','#8C77B8'];
+const VALS=['¥80','€2','5 DH','$1','£1','₩500','฿20','R$3','₹25','40¢','₺10','2 AED'],WORLD_IC=['eiffel','colosseum','shrine','liberty','clocktower','prang','burj','mosque','opera','parthenon','windtower','temple','canalhouse','tram','machu','taj'];
+let PLANE_T=null;
+function planeTiles(){if(PLANE_T)return PLANE_T;let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,T=[];
+  let inside=()=>true;try{const p=new Path2D(PLANE_P),cx=document.createElement('canvas').getContext('2d');inside=(x,y)=>cx.isPointInPath(p,x,y)}catch(_){}
+  for(let y=2;y<196;y+=15)for(let x=2;x<200;x+=15){const w=21+rnd()*11,tx=x+rnd()*7-3.5,ty=y+rnd()*7-3.5,r=rnd()*44-22,c=Math.floor(rnd()*6),v=Math.floor(rnd()*VALS.length),k=Math.floor(rnd()*WORLD_IC.length);
+    if([[0,0],[-8,-9],[8,-9],[-8,9],[8,9]].some(([a,b])=>inside(tx+a,ty+b)))T.push({x:tx,y:ty,w,r,c,v,k})}
+  return PLANE_T=T}
+// one small perforated stamp centred on 0,0 (used by plane tiles and the city stamps on the world map)
+function miniStamp(w,bg,deep,ic,val,mask){const h=w*1.2,p=w*.1,x0=-w/2,y0=-h/2,iw=w-2*p,ih=h-2*p,s=w*.5;
+  return `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff" mask="url(#${mask})"/><rect x="${x0+p}" y="${y0+p}" width="${iw}" height="${ih}" fill="${bg}"/>`
+   +`<circle cx="${(x0+p+iw*.76).toFixed(1)}" cy="${(y0+p+ih*.2).toFixed(1)}" r="${(w*.09).toFixed(1)}" fill="#fff" opacity=".8"/>`
+   +`<path d="M${x0+p} ${(y0+p+ih*.8).toFixed(1)}Q${(x0+p+iw*.3).toFixed(1)} ${(y0+p+ih*.66).toFixed(1)} ${(x0+p+iw*.55).toFixed(1)} ${(y0+p+ih*.76).toFixed(1)}T${(x0+p+iw).toFixed(1)} ${(y0+p+ih*.72).toFixed(1)}V${(y0+p+ih).toFixed(1)}H${x0+p}Z" fill="${deep}" opacity=".55"/>`
+   +`<g transform="translate(${(-s/2).toFixed(1)} ${(y0+p+ih*.16).toFixed(1)}) scale(${(s/40).toFixed(3)})" fill="none" stroke="#12324A" stroke-width="${(1.4*40/s).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity=".75">${ICON[ic]||ICON.view}</g>`
+   +(val?`<text x="${(x0+p+1.2).toFixed(1)}" y="${(y0+p+w*.15).toFixed(1)}" font-family="DM Mono,monospace" font-size="${(w*.13).toFixed(1)}" fill="#12324A" opacity=".8">${val}</text>`:'')}
+const perfMask=id=>{let c='';for(let i=0;i<=8;i++){const t=(i/8).toFixed(3);c+=`<circle cx="${t}" cy="0" r=".05"/><circle cx="${t}" cy="1" r=".042"/>`}for(let i=1;i<10;i++){const t=(i/10).toFixed(3);c+=`<circle cx="0" cy="${t}" r=".05"/><circle cx="1" cy="${t}" r=".05"/>`}
+  return `<mask id="${id}" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="#fff"/><g fill="#000">${c}</g></mask>`};
+function stampPlane(o={}){const id='sp'+(uid++),T=planeTiles(),mine=o.mine?(S.ghosts||[]).filter(g=>g.visited).map(g=>ICON[g.cat]?g.cat:'view'):[];
+  const tiles=T.map((t,i)=>`<g transform="translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.r.toFixed(0)})"><g class="pt" style="--d:${(i*.012).toFixed(3)}s">${miniStamp(t.w,PASTEL[t.c],PDEEP[t.c],mine.length?mine[i%mine.length]:WORLD_IC[t.k],VALS[t.v],id+'m')}</g></g>`).join('');
+  return `<svg class="splane" viewBox="-8 -8 216 216" ${o.label?`role="img" aria-label="${esc(o.label)}"`:'aria-hidden="true"'}><defs><clipPath id="${id}c"><path d="${PLANE_P}"/></clipPath>${perfMask(id+'m')}</defs><path class="pb" d="${PLANE_P}" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><g clip-path="url(#${id}c)">${tiles}</g><path class="pb" d="${PLANE_P}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`}
+const planeEmblem=(x,y,sz,fill)=>`<path transform="translate(${x} ${y}) scale(${(sz/200).toFixed(4)})" d="${PLANE_P}" fill="${fill}"/>`;
+
+/* ---------- book covers (DESIGN.md › 3. Book opening › Cover system) ----------
+   Cloth in the country colour, a window shaped like the country's architecture with a scene inside,
+   a gold-foil title, a craft pattern band along the bottom and the stamp-plane emblem. */
+const COVER={Japan:['circle','seigaiha','shrine'],'South Korea':['circle','diamond','palace'],Vietnam:['circle','wave','turtle'],Thailand:['roof','diamond','prang'],Indonesia:['roof','diamond','seatemple'],Singapore:['rect','wave','supertree'],India:['onion','diamond','taj'],Morocco:['horseshoe','zellige','minaret'],Spain:['horseshoe','zellige','spires'],Turkey:['pointed','zellige','mosque'],'United Arab Emirates':['pointed','zellige','burj'],Israel:['pointed','chevron','bauhaus'],Italy:['round','dots','colosseum'],France:['round','dots','eiffel'],Portugal:['round','azulejo','tram'],Greece:['round','meander','parthenon'],Netherlands:['gable','azulejo','canalhouse'],Germany:['gable','chevron','gate'],'United Kingdom':['rect','tartan','clocktower'],'United States':['rect','dots','liberty'],Canada:['rect','chevron','tvtower'],Australia:['rect','wave','opera'],Mexico:['round','tri','steppyramid'],Peru:['round','tri','machu'],Ecuador:['pointed','tri','equator'],Brazil:['round','wave','statue']};
+function winPath(k,x,y,w,h){const X=f=>(x+w*f).toFixed(1),Y=f=>(y+h*f).toFixed(1);
+  switch(k){
+    case 'circle':{const r=Math.min(w,h)/2;return `M${x+w/2-r} ${y+h/2}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`}
+    case 'horseshoe':return `M${X(.16)} ${y+h}V${Y(.56)}A${(w*.46).toFixed(1)} ${(w*.46).toFixed(1)} 0 1 1 ${X(.84)} ${Y(.56)}V${y+h}Z`;
+    case 'onion':return `M${X(.1)} ${y+h}V${Y(.56)}C${X(.04)} ${Y(.36)} ${X(.44)} ${Y(.22)} ${X(.5)} ${y}C${X(.56)} ${Y(.22)} ${X(.96)} ${Y(.36)} ${X(.9)} ${Y(.56)}V${y+h}Z`;
+    case 'pointed':return `M${X(.06)} ${y+h}V${Y(.42)}Q${X(.06)} ${Y(.08)} ${X(.5)} ${y}Q${X(.94)} ${Y(.08)} ${X(.94)} ${Y(.42)}V${y+h}Z`;
+    case 'round':return `M${X(.04)} ${y+h}V${(y+w*.46).toFixed(1)}A${(w*.46).toFixed(1)} ${(w*.46).toFixed(1)} 0 0 1 ${X(.96)} ${(y+w*.46).toFixed(1)}V${y+h}Z`;
+    case 'gable':return `M${X(.08)} ${y+h}V${Y(.36)}L${X(.5)} ${y}L${X(.92)} ${Y(.36)}V${y+h}Z`;
+    case 'roof':return `M${X(.12)} ${y+h}V${Y(.36)}H${X(0)}L${X(.5)} ${y}L${X(1)} ${Y(.36)}H${X(.88)}V${y+h}Z`;
+    default:return `M${x+6} ${y}H${x+w-6}Q${x+w} ${y} ${x+w} ${y+6}V${y+h}H${x}V${y+6}Q${x} ${y} ${x+6} ${y}Z`}}
+const PAT={seigaiha:[12,6,'<path d="M0 6a6 6 0 0 1 12 0M2 6a4 4 0 0 1 8 0M4 6a2 2 0 0 1 4 0M-6 3a6 6 0 0 1 12 0M6 3a6 6 0 0 1 12 0"/>'],
+  zellige:[10,10,'<path d="M5 1l1.6 2.4L9 5l-2.4 1.6L5 9 3.4 6.6 1 5l2.4-1.6z"/><path d="M5 2.2h2.8v2.8M7.8 5v2.8H5M5 7.8H2.2V5M2.2 5V2.2H5"/>'],
+  meander:[12,12,'<path d="M0 10h10V2H4v5h3V5"/>'],azulejo:[10,10,'<rect x=".5" y=".5" width="9" height="9"/><circle cx="5" cy="5" r="2"/><path d="M0 0l3 3M10 0 7 3M0 10l3-3M10 10 7 7"/>'],
+  tartan:[10,10,'<path d="M0 3h10M0 4.5h10M3 0v10M4.5 0v10" /><path d="M0 8h10M8 0v10" stroke-width=".4"/>'],tri:[8,8,'<path d="M0 7l4-6 4 6M2 7l2-3 2 3"/>'],
+  diamond:[8,8,'<path d="M4 0l4 4-4 4-4-4z"/><circle cx="4" cy="4" r=".9"/>'],wave:[12,6,'<path d="M0 3q3-3 6 0t6 0"/>'],dots:[6,6,'<circle cx="3" cy="3" r=".9"/><circle cx="0" cy="0" r=".6"/><circle cx="6" cy="0" r=".6"/><circle cx="0" cy="6" r=".6"/><circle cx="6" cy="6" r=".6"/>'],
+  chevron:[8,6,'<path d="M0 5l4-4 4 4"/>']};
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+function cover(cn){const k=CTRY[cn]||{color:'#557A5C',local:'',art:'globe'},c=lum(k.color)>.42?hexMix(k.color,'#12324A',.28):k.color,v=COVER[cn]||['round','dots','view'],id='cv'+(uid++),T=String(cn).toUpperCase(),fz=Math.min(17,92/(T.length*.64)),local=k.local||'';
+  const wx=34,wy=62,ww=94,wh=116,wp=winPath(v[0],wx,wy,ww,wh),[pw,ph,pb]=PAT[v[1]]||PAT.dots,sky=hexMix(c,'#FFFFFF',.74),sky2=hexMix(c,'#FFFFFF',.5),far=hexMix(c,'#FFFFFF',.25),near=hexMix(c,'#12324A',.3),icS=ww*.62;
+  return `<svg viewBox="0 0 150 220" role="img" aria-label="${esc(cn)} stamp book cover"><defs>
+  <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E19A"/><stop offset=".45" stop-color="#D9A441"/><stop offset=".7" stop-color="#F4DC8C"/><stop offset="1" stop-color="#C9922F"/></linearGradient>
+  <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky2}"/><stop offset="1" stop-color="${sky}"/></linearGradient>
+  <pattern id="${id}w" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5h3M.5 0v3" stroke="#000" stroke-width=".35" opacity=".1"/><path d="M0 2h3" stroke="#fff" stroke-width=".3" opacity=".08"/></pattern>
+  <pattern id="${id}p" width="${pw}" height="${ph}" patternUnits="userSpaceOnUse" x="12"><g fill="none" stroke="url(#${id}g)" stroke-width=".7">${pb}</g></pattern>
+  <clipPath id="${id}c"><path d="${wp}"/></clipPath></defs>
+  <rect width="150" height="220" rx="6" fill="${c}"/><rect width="150" height="220" rx="6" fill="url(#${id}w)"/>
+  <rect width="13" height="220" fill="#000" opacity=".2"/><rect x="13" width="1.2" height="220" fill="#fff" opacity=".16"/><rect x="141" width="9" height="220" fill="#000" opacity=".12"/>
+  <g class="emb">${planeEmblem(124,10,15,`url(#${id}g)`)}</g>
+  <g text-anchor="middle" fill="url(#${id}g)"><text x="81" y="36" font-family="Playfair Display,Georgia,serif" font-weight="700" font-size="${fz.toFixed(1)}" letter-spacing=".5">${esc(T)}</text>${(()=>{const L=local.split(' · ')[0].toUpperCase(),f='font-family="Plus Jakarta Sans,sans-serif" font-weight="800"';return L.length>10?`<text x="81" y="47" ${f} font-size="5" letter-spacing="1.6">STAMP BOOK</text><text x="81" y="55" ${f} font-size="${L.length>18?3.9:4.6}" letter-spacing="1">${esc(L)}</text>`:`<text x="81" y="50" ${f} font-size="5.4" letter-spacing="1.6">STAMP BOOK${L?' · '+esc(L):''}</text>`})()}</g>
+  <g clip-path="url(#${id}c)"><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#${id}s)"/><circle cx="${wx+ww*.74}" cy="${wy+wh*.3}" r="9" fill="#F2A93B" opacity=".9"/>
+   <path d="M${wx} ${wy+wh*.7}Q${wx+ww*.25} ${wy+wh*.58} ${wx+ww*.5} ${wy+wh*.66}T${wx+ww} ${wy+wh*.6}V${wy+wh}H${wx}Z" fill="${far}" opacity=".7"/>
+   <g transform="translate(${(wx+(ww-icS)/2).toFixed(1)} ${(wy+wh*.3).toFixed(1)}) scale(${(icS/40).toFixed(3)})" fill="none" stroke="#12324A" stroke-width="${(2*40/icS).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity=".82">${ICON[v[2]]||ICON.view}</g>
+   <path d="M${wx} ${wy+wh*.86}Q${wx+ww*.3} ${wy+wh*.78} ${wx+ww*.6} ${wy+wh*.86}T${wx+ww} ${wy+wh*.84}V${wy+wh}H${wx}Z" fill="${near}"/></g>
+  <path d="${wp}" fill="none" stroke="url(#${id}g)" stroke-width="1.8"/>
+  <rect x="13" y="190" width="128" height="22" fill="#000" opacity=".16"/><rect x="13" y="190" width="128" height="22" fill="url(#${id}p)"/><path d="M13 189.5h128M13 212.5h128" stroke="url(#${id}g)" stroke-width=".8"/></svg>`}
+
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${perfMask('perfM')}</defs></svg>`);
 
 /* ---------- destinations + suggested places (examples; hours approximate) ---------- */
 const CITIES={
@@ -1784,7 +1937,7 @@ const waitClaude=(ms=20000)=>new Promise(res=>{const t0=Date.now();(function chk
 const lock=(fn,ms=500)=>{let t=-1e9;const w=function(...a){const n=performance.now();if(n-t<ms)return;t=n;return fn.apply(this,a)};w.reset=()=>{t=-1e9};return w};
 const ctry=g=>g.country||'Japan';
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
-function show(id){['login','intro','perms','home'].forEach(s=>$(s).classList.toggle('on',s===id))}
+function show(id){['login','intro','home'].forEach(s=>$(s).classList.toggle('on',s===id))}
 const SHEETS=['sShare','sConfirm','sMulti','sDir','sPlan','sTrip','sPress','sAdd','sFriend','sSend','sNewTrip','sTripV','sTripAdd'];
 function sheet(id){if(id!=='sShare'&&aiAbort){aiAbort.abort();aiAbort=null}SHEETS.forEach(s=>$(s).classList.toggle('on',s===id));$('dim').classList.toggle('on',!!id)}
 $('dim').onclick=()=>{sheet(null);closeCol()};
@@ -1793,18 +1946,84 @@ const vis=g=>S.filter==='all'||(SECT[S.filter]?g.sector===S.filter:(g.cols||[]).
 
 /* ---------- destination search ---------- */
 const ORDER=Object.keys(CITIES);let allDest=false;
-function renderSearch(q,el,onPick){
+function renderSearch(q,el,onPick,grouped){
   q=q.trim().toLowerCase();let hits=ORDER.filter(k=>!q||CITIES[k].name.toLowerCase().includes(q)||CITIES[k].country.toLowerCase().includes(q));
-  const more=!q&&!allDest&&hits.length>8?hits.length-8:0;if(more)hits=hits.slice(0,8);
-  el.innerHTML='';
-  for(const k of hits){const c=CITIES[k],b=document.createElement('button');b.innerHTML='<i></i><span><b></b><small></small></span>';b.querySelector('i').textContent=c.name[0];b.querySelector('b').textContent=c.name;b.querySelector('small').textContent=c.country;b.onclick=()=>onPick(k);el.appendChild(b)}
+  const more=!grouped&&!q&&!allDest&&hits.length>8?hits.length-8:0;if(more)hits=hits.slice(0,8);
+  const RG=Object.keys(REGION);if(grouped)hits.sort((a,b)=>RG.indexOf(regionOf(CITIES[a].country))-RG.indexOf(regionOf(CITIES[b].country)));
+  el.innerHTML='';let reg='';
+  for(const k of hits){const c=CITIES[k];if(grouped){const r=regionOf(c.country);if(r!==reg){reg=r;const h=document.createElement('div');h.className='rgh';h.textContent=r;el.appendChild(h)}}
+    const b=document.createElement('button');b.innerHTML='<i class="cst">'+cityStampSvg(k,26)+'</i><span><b></b><small></small></span>';b.querySelector('b').textContent=c.name;b.querySelector('small').textContent=c.country;b.onclick=()=>onPick(k);el.appendChild(b)}
   if(!hits.length){const s=document.createElement('span');s.className='none';s.textContent=`We don’t cover “${q}” yet. Try Tokyo, Lisbon, Sydney, Marrakech…`;el.appendChild(s)}
   if(more){const b=document.createElement('button');b.className='moreb';b.textContent=`Show all ${ORDER.length} destinations`;b.onclick=()=>{allDest=true;renderSearch('',el,onPick)};el.appendChild(b)}
 }
-$('qIntro').oninput=()=>renderSearch($('qIntro').value,$('dlIntro'),k=>pickCity(k,true));
+$('qIntro').oninput=()=>{const v=$('qIntro').value;if(v.trim()&&!wmListOn)wmList(true);renderSearch(v,$('dlIntro'),k=>pickCity(k,true),true)};
 $('qTrip').oninput=()=>renderSearch($('qTrip').value,$('dlTrip'),k=>pickCity(k,false));
-function renderIntroShelf(){const el=$('introShelf');el.innerHTML='';const seen=new Set();
-  for(const k of ORDER){const cn=CITIES[k].country;if(seen.has(cn))continue;seen.add(cn);const b=document.createElement('button');b.className='bkitem';b.innerHTML=cover(cn)+'<b></b><small></small>';b.querySelector('b').textContent=cn;b.querySelector('small').textContent=ORDER.filter(x=>CITIES[x].country===cn).map(x=>CITIES[x].name).join(', ');b.onclick=()=>pickCity(k,true);el.appendChild(b)}}
+const WORLD_LAND='M281 345l6 2-1 1-3-1-3 2-3 0-8-3-6-4 9 3 2-3 3-1 1 1 3 3zM304 338l2 1-1 1-3 0-2 0-2 1-1-1 7-2zM626 334l-4 0 0-2 4 1 0 1zM813 312l3 1 5-1-1 6-1-1-2 2-2 0-3-6 0-1 1 0zM883 312l0 1 2-1 1 1-4 5 1 2-4 1-2 4-4 2-6-1 1-3 8-5 4-6 2-1 1 1zM887 300l1 3 0-2 2 3 2 1 4-1-1 4-2 0-3 5-2 1-1-1 1-2-1-1-2-1 1-2 1-4-5-7 4 2 1 2zM868 265l-1 1-3-2-4-4 8 5zM896 253l0 2-3 0 1-2 2 0zM0 251l897 2-1-1 3-1-898-1-1 1zM575 244l1 5 0 1-1-1-1 0 0 3-6 20-4 2-4-2-2-7 3-5-1-6 1-3 5-2 3-3 1-2 1 0 2-4 2 4zM809 244l1 2 1-1 2 2 3 10 6 4 2 5 3 0 0 3 5 4 1 2 0 3 1 2-1 7-7 12-1 5-4 1-5 3-4-2 1-1-4 2-7-2-3-5-4-1 1-1 0-2-2 2-2 0 3-4 0-2-5 5-2-1-2-4-8-3-13 2-4 1-2 3-9 0-5 3-3 0-4-3 0-1 1-1 0-4-6-14 1 1 0-2 2 2-3-5 2-7 1 2 1-1 5-3 10-3 4-4 0-2 2-2 1 2 1 0-1-2 1-1 1 1 0-2 3-3 4-1 3 2 3 0 0-1 3-5 4-1 0-1-1-1 1 0 7 3 3-1 1 1-2 2-1 4 12 7 1-1 2-5 0-4 1-6 1-1 1 1 2 6zM752 236l-5-2 3-1 2 3zM852 235l-2-1-1-1 3 2zM761 235l-2 1 1-3 3-1 5-1-5 2-2 2zM745 230l3 2-6 1 3-3zM757 230l0 2-7 0 0-1 2 0 1 0 4-1zM722 227l4 0 1-1 12 5-3 1-15-3-8-2 2-2 3 0 4 2zM787 226l-1 1 0-3 1 2zM840 227l-2-1-2-3 4 3 0 1zM830 224l-4 2-5-2 4 0 0-1 1 1 1 0 2-2 0-2 2 1-1 3zM768 219l-1 0-2-1 3 1zM776 218l1 2-7-2 0-1 6 1zM833 221l-1 1-1-3-4-2 0-1 4 2 2 3zM785 213l1 4 3 1 2-2 5-2 15 6 4 4 4 1 1 2-3 0 1 1 4 5 1 0 0 1 4 2-7-1-5-5-3-1-4 2 1 1-2 1-4 0-3-2-2-1-4 1 3-3-2-5-11-4-2 1 0-2-2-1 4-1-3 0-5-4 5-1 4 2zM763 206l-2 3-2 0-9 0 0 2 2 3 6-2 0 1-1-1-3 3 2 3 2 5-1 1-1-1 1-2-3 1 0-1 0-1-2-1 0-2-1 0 0 7-3-1 1-4-1 0-1-2 3-8 2-2 5 1 6-2zM772 207l0 2-2 0 0 3-2-5 1-2 1 0 2 2zM715 225l-3 0-6-4-8-11-2-5-8-9 6 1 8 8 2 0 6 5-1 2 2 1 1 3 2 0 1 2 0 7zM745 205l2 3-2 0-1 4-3 2-1 6 0-1-3 1-1-1-3-1-3 1-1-2-3 0-1-3-2-3 0-4 1-2 4 0 0-2 4-1 10-9 1 0 1 2 4 1-5 6 2 2 0 1zM766 189l0 3-1 2 0-2-2 1 1 2-1 1-2-1-1-2 1-1-2-2-4 3 0-1 1-2 3-2 1 1 4-1 0-2 2 1 0 2zM653 195l-2 0-1-2-1-4 1-4 4 6-1 4zM298 185l-3 0 1-2 1 0 1 2zM760 184l-3 3-1-1 1-3 2 0-1 1 2-2 0 2zM746 187l-3 2 6-7 0 2-3 3zM755 180l3 1-3 3 0-4zM764 180l0 2-1 0 0 2-1 1-1-4 1 0-1-2 3 1zM754 177l-1 2-2-3 3 1zM753 164l3 0 0 3-2 3 0 4 6 2 0 3-3-3 0 1-2-1-3-1 0-1 0-1-1 1-1-1 0-4 1 1 1-6 1 0zM286 164l-4 1 0-1 4 0zM258 165l-4-1 4 0 1 1-1 0zM269 160l6 1 4 2-1 1-5 0-2 2-2-2-4 1-1-2 5 0-1-2-2 0 3-1zM726 163l-2 2-2-1 0-2 5-2 1 1-2 2zM61 162l-1 0 0-3 3 2-2 1zM251 153l1 1 2 0 7 4 4 1-9 1 1-1-2-1-2-2-8-1 0-1 1-1-8 2 3-2 3-1 7 1zM256 151l-2-2 1-2 1 4zM753 153l-1 2-2-4 4-4 1 1-2 5zM787 125l-1 2-2-1-1 2-2 0 1-3 5 0zM536 121l-4 3-1-2 5-1zM509 121l7 1-4 1-3-1 0-1zM489 114l-1 4-7-2 0-1 8-1zM473 107l2 2-1 3-2 1-1-1-1-4 3-1zM802 117l-1 5-8 1-4 3-1-1 0-1-11 1 3 2-2 4-1 1-1-1 0-2-2-2 8-6 7 0 3-4 1 1 6-4 2-7 2 0 2 3 0 2-3 3 0 2zM474 105l-1 2-2-3 2-2 1 3zM810 100l2 0 1-1 1 3-4 1-2 2-4-2-1 3-3 0 0-2 1-2 2 0 2-6 5 4zM291 94l4 0-2 1-3-1-1-1 1-1 1 2zM295 87l-6-2 4 1 2 1zM141 89l-5-1-4-3-2 0-1-2 7 1 5 5zM310 83l-2 2 2 0 1 0-1 1 6 1 0 2 1-1 1 3-1 2-2 0-1-2-2 2-2 0 2-1-3-1-7 0-1-1 2-1-1 0 5-6 3-2 1 0-1 2zM118 75l3 0-1 3 2 2-5-4 0-1 1 0zM809 83l3 5-4-1-2 3 3 3 0 2-2-2-2 2 0-12-1-3 0-3 3-1-1-2 1 0 2 9zM433 79l-4 2-4-1 2-2-1-3 5-3 2 0 3 2-1 1 0 2-2 2zM482 71l-2 2-3-2 4-1 1 1zM67 67l-2 1-2-2 6-1 1 1-3 1zM442 63l-2 3 5 0-3 4 3 0 2 3 2 1 2 4 3 0-1 2 1 2-3 1-8 0-6 2-1 0 5-4-3 0-1-1 2-1-1-1 1-2 3 0 1-1-2-2-3 0-1-2-1 1 0-3-1-1 2-5 5 0zM36 60l-5-1 5 0 0 1zM252 55l-1 1-2-1 1-1 2 1zM245 53l-3 2-2-1 2-1 3 0zM21 51l7 1-2 1-5-1 0-1zM237 46l1 1 1 0 11 4-2 0-6-1-6 2-1-1-3 0 2-1 1-4 2 0zM414 44l-1 1 3 2-3 2-10 2-10-1 3-1-6-1 5-1-1 0-5-1 2-2 4 0 4 2 3-2 3 1 5-1 4 0zM260 42l-2 0-1-1 1-1 2-1 2 1 0 1-2 1zM0 38l13 4-1 2 2 0 0-2 6 1 5 2-6 1 0 3-1 0-8-1-1-1-5 0-1-1 0-1-3 0 1 1-1 2 900 0-6 0 4 5 0 1-5 0-9 2-8 4-4-1-6 2-1-1-3 1-3-1-4 4 0 1 3 1 0 4-3 0-1 2 1 1-4 1-1 3-4 1 0 2-4 2-3-10 1-4 2-3 4 0 13-8 2-3-3 0-1 2-7 3-2-3-6 0-6 5 2 1-10 1 0-2-4 0-3 1-16 0-17 11 4 0 1 2 2 1 2-2 3 1 3 2 0 2-2 3-1 7-4 5-9 8-3 1-3-1-6 3-1 3-5 3-1 1 3 1 3 5-1 4-7 2-1-6 2 0-2-2-2 0-1-1 1-4-2-1-8 3 2-4-1-1-6 4-3 0-1 1 1 2 2 0 0 1 2 1 3-2 4 1 0 2-3 0-5 5 3 1 4 7 0 2-2 0 2 2-1 4-1 1-6 9-7 4-5 1-8 3-1 2-1 0 0-2-4-1-6 5-1 1 8 10 1 4 0 5-10 7-1-1 1-2-4-2-3-3-4-2 0-2-2 0-2 11 2 0 1 4 6 5 4 11-2 0-6-4-3-9-4-5 0 2 1-10-4-13-5 3-3-1 1-6-2-3-3-3-2-5-3 0 0 2-3 0-1 1-5 0 1 2-2 2-3 1-8 6 0 2-4 1-1 14-2 0-1 2 1 1-2 1-2 2-3-2-5-15-2-3-2-13-6 1-3-3 1-1-1-1-4-3-3-4-12 1-11-1-1-3-1-1-4 2-8-4-4-5-5 0 2 6 3 2 2 5 1-3 1 0-1 3 1 2 6 0 6-6 0 4 1 1 5 2 3 3-4 5-1 0-1 4-6 3 0 1-7 2-1 2-8 4-8 2-2 1-3 0-2-6 0-4-5-7-4-4-2-6-2-2-6-9-1 0 0-4-2 5-4-6 4 10 4 5 0 2 3 3 2 8 2 2 2 5 10 9-1 2 5 3 16-4 0 3-4 10-5 6-18 17-3 6-1 4 2 1-1 4 3 6 1 10-3 5-5 2-7 5 0 2 2 4 0 5-8 4 1 2-1 6-10 10-7 3-8 0-7 2-3-2-1-3 1-3-8-11-2-13-7-10 0-6 2-5 3-4 0-3-2-4 1-2-3-8-8-10 2-11 0-1-3-3-6 1-4-5-6 1-10 3-7-1-7 2-4-1-8-6-6-9-5-3 0-4-2-3 3-3 1-5-1-5-2-3 1-2 4-6 2-5 4-4 3 0 5-5-1-3 2-3 6-4 2-4 10 1 9-4 17 0 3-1 2 0-1 1 3 0-1 1 0 2 0 2-2 1 1 2 12 3 1 3 9 2 2-1 0-2 0-2 4-1 9 3 9 2 5-2 3 2 0-1 4 1 2-2 4-8 0-3-1-1 1-1-3 0-2 1-4 1-2-2-2 0-3 2-2-2-3 0-3-4 1-1-2-2 3-2 4 0 1-2 5 0 6-2 4 0 8 3 5-1 3-2 0-2-12-6 4-3-2-1 4-1-11 2 1 2 3 0 0 1-6 2-2 0 1-2-3 0 3-2-1 0-4-1 0-1-2 1-3 3-2 1-1 3-2 3 1 2 2 1-3 1-3 2-1-2-3 0-3 0 2 2-1 0-3-1 1 3-1 1 3 1 0 2-2-1 1 1-2 1 1 2-2 0-2-1-1-4-4-5 0-3-9-5-3-4-1 0-1 1-1-1 1-1-2 0-2 1 0 3 7 5 2 0 0 1 6 4-4-1-1 2 2 0 0 2-3 2-1 0 1-2-1-3-9-4-4-3 0-3-4-1-6 3-5 0-3 0 0 3-6 2-3 5 1 1-5 5-6 0-2 2-3-2-6 0 0-4-2-1 2-5-1-6 3-1 15 0 2-1 0-5-4-4-4-1 0-2 7 0-1-2 3 1 5-2 1-2 6-2 2-4 6-1 2 0 2-1-2-4 0-2 1-2 5-1 0 2 1 1-3 2 1 3 2 0 0 1 4-1 4 2 9-3 5 1 1-1 3-1 0-4 1-2 2 0 2 1 2 0 1-3-2-1-1-1 12-1 3-1-3-1-13 1-4-2 1-2-1-3 1-1 9-5 0-1-3-1-5 1-2 1 0 2-8 4-2 4 4 3-2 3-3 0-2 7-3-1-2 2-3 1-6-11-5 3-3 1-4-1-2-9 3-2 11-4 11-9 11-5 10-1 3-2 9 0 8 2-3 1 3 1 2-1 21 5 2 1 0 2-3 1-4 1-13-2 4 2 0 4 6 1 0-1-2-1 2-1 6 2 2-1-2-2 6-2 5 1 1-2-2-1 1-2-1-1 7 0 1 2-3 0 0 1 2 1 4 0 0-2 14-3 2 0-2 1 13-1 3 1 3-1-3-2 1-1 8 1 12 4 2-2-3-1-3-1 1-1-1-3 4-2 2-2 8 0 1 1-2 2 2 3-1 3 3 2-6 5 3 1 7-4-2-2 1-1-2-1-1-1 2-3-3-2 4-1 0-2 2 1-1 3 3 0-1-2 4-1 5 0 5 2-2-2-1-3 16-1-2-1 3-2 15-2 9 0 10-1 3-2 6-1 4 1-3 0 5 1 1 1 10-1 7 2 0 2-12 3 10 0 1 2 5-1 19 2 0-2 9 0 4 1 2 2-2 1 7 3 3-3 4 2 15-1-2-2 3-1 23 1 8 4 15 0 3 1-1 2 3 0 18 0 4 2 3-1-2-1 1-1 20 1-896 2zM573 107l3 2-2 1-2 3 1 3 4 2 8 0 0-5-2-1 0-2-1 0 0-2 3 0 2 0-3-3-2 0 0 2-1-4-3-1-2-4 2 1 0-2 5 0 0-4-5-1-5 2-6 4 2 3 0 2 4 4zM211 37l-2 1-8-2 3-1 7 2zM0 31l6 1-6 1 0-2zM224 36l0 3 3-2 3 1-1 2 3 2 4-4 0-3 7 1 4 1 0 1-2 2 2 1 0 1-5 2-6 0-4 4-3 2-4 0-2 1 0 2-3 0-3 2-3 3-1 5 4 0 2 4 4 0 14 5 7 0 1 5 1 3 4 2 2-1 1-2-1-4-2-2 4-1 5-3-2-4-3-2 3-3-2-6 10 0 7 3 4 0 1 6 4 1 3-1 5-4 8 9-2 1 12 4 1 3 3 1 0 3-11 4-16 0-5 3-7 6 2 0 4-4 9-2 3 1-3 2 2 4 3 2 4-1 3-3 0 2 1 1-13 6-2 0 0-2 4-2-7 0 1 1-8 3-2 1 0 2 2 2-9 2 4 0-5 0 0 3-2 2-2-2 1 3-2 3 1-2-2-3 0 3-1-1 1 1 2 6-2 2-7 3-5 5 0 4 3 8-1 4-2 0-1-2-3-5 0-3-3-2-3 1-3-2-7 0-1 1 1 2-2 0-4-1-6 0-6 3-2 3 0 3-2 9 4 8 5 3 6-2 3-1 1-5 8-1 1 2-2 3-1 3-1 0 0 5-1 1 10 0 3 2 1 2-2 8 4 6 2 0 5-2 7 2 3-2 0-3 2-1 3 0 5-3 1 1 0 1-2 0 1 3-1 1 1 2 1 0 0-2-1-2 4-1 0-2 5 4 4-1 4 2 1-2 6 0-2 1 1 1 4 2 0 2 4 1 2 3 3 2 8 1 7 3 2 6 1 1 0 1-2 2 1 1 4 1 1 2 1-2 8 3 1 1 0 2 2-1 9 1 7 5 4 1 2 5-1 4-9 11-1 12-4 10-3 2-7 1-7 4-2 3-1 7-13 14-2 1-4 0-5-2 0 1 3 2 0 2 1 1 0 1-2 3-4 2-8 0 1 5-2 1-6 0 1 2 1 1 2-1 0 1-4 3-1 4-4 1-1 2 5 2-1 2-3 2-2 3-3 2 3 4-4 0-3 1-1 3-3-1-6-3-2-9 1-3 3-2-4 0 2-3 1-4 3 1 1-5-1-1-1 3-2 0 3-10-1-5 1 0 4-12 0-9 2-3 2-20-1-3-3-3-11-6-9-19-4-3 1-1-2-2 5-5-1-1-1 1-1-1 0-3 2-5 3-1 1-4 1 0 2-3-1 0 0-7-2-2 1-2-4-1-2 2 1 1-2 1-1-2-6-1 0-2-3-2-1 1-1-1 0-3-5-4 1 0-1-1-2 0-7-2-9-6-4 2-18-7-5-4 0-1 1-3-2-3-8-7 0-2-8-6-2-6-2-1-2-1 0 5 8 8 2 6 3 3-1 1-5-5-1-3-7-4 2 0 1-2-4-3-4-9-3-2-6-2-9-14 0-6 1-7-2-6 4 0 2 2-1-5-7-3-5-1-1-2 0-2-3-1 0-2-7-5-1-2-3-2-1-2-7-1-8-3-10-1-8-2-3 0 1 2-9 2 0-4 3-1-1 0-8 5 2 1-3 2-5 1-5 4-16 4 18-8 1-3-5 1-3-2-4 1 0-2-1-1-4 1-3-2 0-2-2-1 4-4 3 0 6-1-2-2 2-1-5 1-5 0-4-1-4-2 9-2 2 0 0 1 5 0-13-6 1-1 8-1 3-3 14-2 5 1 27 2 18 3 5-2 4 0 8-1 1 1 3-2 6 2 3-1 0 1 7 0 16 2 3 1-3 1 13 0 3 2 3-2-3-1 2-1 5 0 4 2 7 1 8 0 0-2 2 0 4 0 0 3 1-2 2 0 1-3-5-2 0-3 3-2 6 2 3 3-2 1 5 0zM165 27l-2 1 6 0 3 1 3-1 2 0 3 3 1-1-2-3 5 0 2 1 3 5 9 2-1 1-4 0 2 1-1 1-9-1-18 2-2-2-5 0-3-2 12-1-14 0-1-1 6-1-9-1 4-3 7-1 3 0zM189 26l-2 2-4-2 6 0zM259 27l0 1-8 0-3-1 1-1 6 0 4 1zM234 27l2 2 2-2 6-1 5 2-1 2 7-2 9 3 1 1 4-1 11 4 3 2-5 1 10 2 3 3 4 0 0 2-5 3-7-4-3 0 0 2 7 3 1 3-1 1-9-2 7 4-13-2-3-1 1-1-7-3 0 1-7 0-2 0 1-2 10-1-1-1 4-3 0-1-10-3 1-1-6-2-6 1-19-2-2-1 3-1-4 0-1-3 5-3 6-1-1 2zM199 25l8 1-2 2 4 1-1 2-6 1-8-3 0-1 5 0-3-1 3-2zM809 27l-9 0 5-2 4 2zM217 28l-3 2-3 0-1-4 4-1 10 0-7 3zM149 32l-7 1-7-3 5-4-2-2 18 1 5 1-9 3-3 1 0 2zM827 22l-3 1-9-1 1-1 11 1zM216 23l-1 1-7-1 5-2 3 2zM813 21l-2 2-14 0-5-1 2-2 3 0 16 1zM204 18l2 1-1 4-5 0-2-1 0-1-4 0 0-2 10-1zM179 19l1 1 5 0 1 1-2 1-18 2-1-1 6-1-15 0 5-3 16 2-3-2 2-1 3 0 0 1zM594 33l-10 0 0-1-5-1 0-1 2-1 0-1 5-2-2 0 6-3-1-1 27-4 4 0 2 1-26 5-7 5 0 2 5 2zM213 17l8 1 2 1 0 1 4 1 20 0 3 2-5 1-15 0-11-1-1-3-3-1-8-1 1-1 5 0zM159 16l0 2-2 1-11 1-3 0 9-4 7 0zM175 16l-5 0-4 0 6-1 3 0 0 1zM512 15l-6 1-4 0 2-1-2-1 5 0 5 1zM176 13l-7 1 2-1 5 0zM210 15l-5 0-2-2 8 1-1 1zM200 14l1 1-14-1 2-1-3 0 0-1 12 1 2 1zM713 14l-14 1 4-3 2 0 8 1 0 1zM496 11l8 2-6 1-2 1-2 1-1 2-3 0-6-1 3-1-9-3-2-2 16-1 4 1zM514 9l5 1-4 1-7 0-8 0-7-2 21 0zM578 9l-9 1-3-1 2 0-6 0 9 0 4-1 3 1zM700 13l-13-1-9-3 12-2 10 4 0 2zM232 11l3 1-8 2-4 0-5 0-3-1 2-1-4 0-5-2 6-2-1-1 6 0 11 2 2 2zM279 2l12 1 4 1-14 2 5 0-10 2-4 3-14 1 3 0-2 0 3 2-11 3 4 1-6 2-23-1 0-1 5-1-2-2 9 1-8-2 7-2-4-3 8 1 4-1-14 0-10-4 15-2 6 1 2-1 8-1 27 0zM382 1l16 2-26 2 16 1 5-1 2 1-3 1 19-2 7 1 1 1-19 3 6 0-5 3 0 3 3 2-8 0 4 2 1 2-3 0 4 2-6 0 3 1-1 1-7 1 3 1 0 2-5-1-1 0 7 2 1 2-5 1-5-3 1 2-3 1 10 1-13 4-10 1-7 3-14 3-2 2-1 3-4 2 1 2-2 5-4 0-4-2-5 0-8-7-2-4-3-2 1-2-2-1 3-3 3-1 2-3-7 2-3-1 1-3 8 1-7-3-5 0 3-2-6-6-3-1 0-1-7-1-18 0-8-3 12 0-16-2 0-1 19-2 1-1-7-1 14-3-1-1 14-1 10 0 7-1 15 2-6-1 0-2 8-1 41-1z';
+/* ---------- "Where are you headed?": a world map of city stamps (DESIGN.md › 2) ----------
+   Paper map (equirectangular, Natural Earth land, public domain) with each city as a small stamp.
+   Stamps keep their size while the map pans and zooms; close ones are nudged apart with a thin pin line. */
+const WK=2.5,WMW=900,WMH=358,wx=ln=>(ln+180)*WK,wy=la=>(84-la)*WK;
+const REGION={'Asia':['Japan','South Korea','Thailand','Vietnam','Singapore','Indonesia','India','Australia'],'Europe':['France','Italy','United Kingdom','Spain','Portugal','Greece','Netherlands','Germany','Turkey'],'Americas':['United States','Mexico','Canada','Brazil','Peru','Ecuador'],'Africa and Middle East':['Morocco','United Arab Emirates','Israel']};
+const RBOX={'All':[-150,70,170,-46],'Asia':[68,46,156,-38],'Europe':[-11,57,31,36],'Americas':[-126,54,-36,-34],'Africa and Middle East':[-18,38,60,-34]};
+const regionOf=cn=>Object.keys(REGION).find(r=>REGION[r].includes(cn))||'Europe';
+const cityIcon=k=>(COVER[CITIES[k].country]||[])[2]||'view';
+function cityStampSvg(k,w){const T=stampTint({country:CITIES[k].country}),h=w*1.2;return `<svg viewBox="${-w/2-1} ${-h/2-1} ${w+2} ${h+2}" width="${w+2}" height="${h+2}" aria-hidden="true">${miniStamp(w,T.sky,T.deep,cityIcon(k),'','perfM')}</svg>`}
+let WV={s:1,tx:0,ty:0},wmSel=null,wmAnim=0,wmBuilt=false,wmRegion='All',wmListOn=false;
+function wmBuild(){if(wmBuilt)return;wmBuilt=true;
+  let lat='';for(let la=60;la>=-40;la-=20)lat+=`<path d="M0 ${wy(la)}H${WMW}"/>`;
+  $('wmIn').innerHTML=`<svg viewBox="0 0 ${WMW} ${WMH}" width="${WMW}" height="${WMH}" aria-hidden="true"><g fill="none" stroke="#12324A" stroke-opacity=".18" stroke-dasharray="3 5" vector-effect="non-scaling-stroke">${lat}</g><path d="${WORLD_LAND}" fill="#F7F3EA" stroke="#12324A" stroke-opacity=".55" stroke-width=".8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+  const P=$('wmPins');P.innerHTML='';for(const k of ORDER){const c=CITIES[k],b=document.createElement('button');b.type='button';b.className='wpin';b.dataset.k=k;b.style.setProperty('--t',(((k.charCodeAt(0)*7+k.length*3)%9)-4)+'deg');
+    b.setAttribute('aria-label',`${c.name}, ${c.country}`);b.innerHTML='<i></i><span class="wst">'+cityStampSvg(k,28)+'</span><em></em>';b.querySelector('em').textContent=c.name;b.onclick=e=>{e.stopPropagation();wmPick(k)};P.appendChild(b)}
+  const R=$('wmReg');R.innerHTML='';for(const r of Object.keys(RBOX)){const b=document.createElement('button');b.type='button';b.className='rchip';b.textContent=r;b.setAttribute('aria-pressed',r==='All');b.onclick=()=>{wmRegion=r;R.querySelectorAll('.rchip').forEach(x=>x.setAttribute('aria-pressed',x===b));wmGo(RBOX[r])};R.appendChild(b)}
+  wmGestures()}
+function wmArea(){const m=$('wm').getBoundingClientRect(),top=($('wmTop').getBoundingClientRect().bottom-m.top)+14,bot=(wmSel?$('wmCard').offsetHeight+16:24);return{W:m.width,H:m.height,top,bot,ah:Math.max(80,m.height-top-bot)}}
+function wmFit(b){const A=wmArea(),x0=wx(b[0]),y0=wy(b[1]),x1=wx(b[2]),y1=wy(b[3]),s=Math.min((A.W-36)/(x1-x0),A.ah/(y1-y0));return{s,tx:A.W/2-s*(x0+x1)/2,ty:A.top+A.ah/2-s*(y0+y1)/2}}
+function wmClamp(v){const A=wmArea(),mn=Math.max(A.W/WMW*.9,.3);v.s=Math.min(Math.max(v.s,mn),14);const w=WMW*v.s,h=WMH*v.s;
+  v.tx=Math.min(Math.max(v.tx,A.W-w-A.W*.3),A.W*.3);v.ty=Math.min(Math.max(v.ty,A.H-h-A.ah*.4),A.top+A.ah*.3);return v}
+function wmGo(b,instant){const to=wmClamp(wmFit(b)),from={...WV},t0=performance.now(),D=instant||RM.matches?0:650;cancelAnimationFrame(wmAnim);
+  const step=n=>{const t=D?Math.min(1,(n-t0)/D):1,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;WV={s:from.s+(to.s-from.s)*e,tx:from.tx+(to.tx-from.tx)*e,ty:from.ty+(to.ty-from.ty)*e};wmDraw();if(t<1)wmAnim=requestAnimationFrame(step)};step(t0)}
+function wmDraw(){const In=$('wmIn');In.style.transform=`translate(${WV.tx}px,${WV.ty}px) scale(${WV.s})`;
+  const A=wmArea(),pins=[...$('wmPins').children],pts=pins.map(b=>{const c=CITIES[b.dataset.k],x=WV.tx+WV.s*wx(c.lng),y=WV.ty+WV.s*wy(c.lat);return{b,x0:x,y0:y,x,y:y-(WV.s<1.1?12:22)}});
+  const sm=WV.s<1.1;$('wmPins').classList.toggle('compact',sm);const D=sm?28:46,DY=sm?32:50;for(let it=0;it<24;it++){let moved=false;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],dx=b.x-a.x,dy=b.y-a.y;
+    if(Math.abs(dx)<D&&Math.abs(dy)<DY){moved=true;const px=(D-Math.abs(dx))/2,py=(DY-Math.abs(dy))/2;if(px<py){const sx=dx<0?-1:1;a.x-=sx*px;b.x+=sx*px}else{const sy=dy<0?-1:1;a.y-=sy*py;b.y+=sy*py}}}if(!moved)break}
+  for(const p of pts){p.b.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;const i=p.b.firstChild,dx=p.x0-p.x,dy=p.y0-p.y,L=Math.hypot(dx,dy);i.style.width=L.toFixed(1)+'px';i.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
+    p.b.classList.toggle('off',p.y<A.top-30||p.y>A.H+30||p.x<-40||p.x>A.W+40)}
+  wmPath(false)}
+function wmPlaneAt(){const A=wmArea();return{x:60,y:A.H-A.bot-52}}
+function wmPath(anim){const S2=$('wmFly'),p=$('wmPath'),pl=$('wmPlane');const A=wmArea(),o=wmPlaneAt();if(!wmFlying){pl.style.transform=`translate(${o.x}px,${o.y}px) rotate(${wmSel?wmAngle(o):0}deg)`}
+  S2.setAttribute('viewBox',`0 0 ${A.W} ${A.H}`);if(!wmSel){p.setAttribute('d','');return}
+  const b=$('wmPins').querySelector(`[data-k="${wmSel}"]`),m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(b.style.transform);if(!m)return;const tx=+m[1],ty=+m[2],c=wmCtrl(o,{x:tx,y:ty});
+  p.setAttribute('d',`M${o.x} ${o.y}Q${c.x} ${c.y} ${tx} ${ty}`);if(anim&&!RM.matches){const L=p.getTotalLength();p.style.transition='none';p.animate([{strokeDashoffset:L,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:600,easing:'ease-out'})}}
+const wmCtrl=(a,b)=>({x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-Math.max(40,Math.abs(b.x-a.x)*.35)});
+function wmAngle(o){const b=$('wmPins').querySelector(`[data-k="${wmSel}"]`);if(!b)return 0;const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(b.style.transform);if(!m)return 0;const c=wmCtrl(o,{x:+m[1],y:+m[2]});return Math.atan2(c.y-o.y,c.x-o.x)*180/Math.PI+90}
+let wmFlying=false;
+function wmPick(k){if(wmFlying)return;wmSel=k;const c=CITIES[k],n=(PICKS[k]||[]).length;
+  $('wmPins').querySelectorAll('.wpin').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);b.classList.toggle('dim',b.dataset.k!==k)});
+  $('wcSt').innerHTML=cityStampSvg(k,52);$('wcName').textContent=c.name;$('wcSub').textContent=`${c.country} · ${n} Pon’s picks`;$('wcGo').textContent=`Fly to ${c.name}`;
+  $('wmCard').classList.add('on');$('wm').classList.add('picked');requestAnimationFrame(()=>{wmDraw();wmPath(true)})}
+function wmUnpick(){if(!wmSel||wmFlying)return false;wmSel=null;$('wmPins').querySelectorAll('.wpin').forEach(b=>b.classList.remove('sel','dim'));$('wmCard').classList.remove('on');$('wm').classList.remove('picked');wmDraw();return true}
+function wmFly(){if(!wmSel||wmFlying)return;const k=wmSel,p=$('wmPath'),pl=$('wmPlane');
+  const done=()=>{wmFlying=false;wmUnpick();pickCity(k,true)};if(RM.matches||!p.getTotalLength()){done();return}
+  wmFlying=true;const L=p.getTotalLength(),t0=performance.now(),D=1000;
+  const step=n=>{const t=Math.min(1,(n-t0)/D),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,a0=p.getPointAtLength(Math.max(0,L*e-3)),a=p.getPointAtLength(L*e),b=p.getPointAtLength(Math.min(L,L*e+3)),ang=Math.atan2(b.y-a0.y,b.x-a0.x)*180/Math.PI+90;
+    pl.style.transform=`translate(${a.x}px,${a.y}px) rotate(${ang}deg) scale(${1-.35*e})`;if(t<1)requestAnimationFrame(step);else burst(a.x,a.y,done)};requestAnimationFrame(step)}
+// the plane bursts into stamps (used at the end of a flight)
+function burst(x,y,done){const B=document.createElement('div');B.className='burst';B.style.cssText=`left:${x}px;top:${y}px`;
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2,d=50+(i%3)*18,s=document.createElement('i');s.style.cssText=`--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px;--r:${(i*37%60-30)}deg;background:${PASTEL[i%6]}`;B.appendChild(s)}
+  $('wm').appendChild(B);$('wmPlane').style.opacity=0;setTimeout(()=>{B.remove();$('wmPlane').style.opacity='';done()},520)}
+function wmGestures(){const M=$('wm'),pts=new Map();let last=null,moved=0;
+  const mid=()=>{const v=[...pts.values()];return v.length>1?{x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2,d:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)}:{x:v[0].x,y:v[0].y,d:0}};
+  M.addEventListener('pointerdown',e=>{if(e.target.closest('.wpin,#wmCard,#wmTop,button'))return;M.setPointerCapture(e.pointerId);const r=M.getBoundingClientRect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});last=mid();moved=0;cancelAnimationFrame(wmAnim)});
+  M.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const r=M.getBoundingClientRect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});const m=mid();
+    if(last){let s=WV.s;if(m.d&&last.d)s*=m.d/last.d;const k=s/WV.s;WV=wmClamp({s,tx:m.x-(last.x-WV.tx)*k,ty:m.y-(last.y-WV.ty)*k});moved+=Math.abs(m.x-last.x)+Math.abs(m.y-last.y);wmDraw()}last=m});
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);last=pts.size?mid():null;if(!pts.size&&moved<6)wmUnpick()};
+  M.addEventListener('pointerup',up);M.addEventListener('pointercancel',up);
+  M.addEventListener('wheel',e=>{e.preventDefault();const r=M.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=Math.exp(-e.deltaY*.0018),s=WV.s*k,kk=s/WV.s;WV=wmClamp({s,tx:x-(x-WV.tx)*kk,ty:y-(y-WV.ty)*kk});wmDraw()},{passive:false})}
+function wmList(on){wmListOn=on;if(on)$('wmList').style.paddingTop=($('wmTop').offsetHeight+4)+'px';$('wmMapB').setAttribute('aria-pressed',!on);$('wmListB').setAttribute('aria-pressed',on);$('wmList').hidden=!on;$('intro').classList.toggle('listing',on);if(on)wmUnpick()}
+function openIntro(){show('intro');wmBuild();$('wmPlane').innerHTML=stampPlane({mine:true});wmList(false);$('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true),true);wmSel=null;$('wmCard').classList.remove('on');
+  requestAnimationFrame(()=>{WV=wmClamp(wmFit(RBOX.All));wmDraw();const pl=$('wmPlane');if(!RM.matches){const o=wmPlaneAt();pl.animate([{transform:`translate(${o.x-120}px,${o.y+220}px) rotate(30deg) scale(1.4)`},{transform:`translate(${o.x}px,${o.y}px) rotate(0deg)`}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'});
+    const T=$('wmTrail');T.setAttribute('d',`M${o.x-120} ${o.y+240}Q${o.x-80} ${o.y+60} ${o.x} ${o.y+20}`);T.animate([{opacity:0,strokeDashoffset:200},{opacity:1,strokeDashoffset:0,offset:.6},{opacity:0,strokeDashoffset:0}],{duration:1800,easing:'ease-out'})}})}
+$('wmMapB').onclick=()=>wmList(false);$('wmListB').onclick=()=>wmList(true);$('wcGo').onclick=wmFly;
 function openTrip(){$('qTrip').value='';renderSearch('',$('dlTrip'),k=>pickCity(k,false));sheet('sTrip')}
 $('cityB').onclick=openTrip;
 
@@ -1813,12 +2032,20 @@ function pickCity(k,fromIntro){
   if(fromIntro){playOpening()}else{sheet(null);renderAll();toast(`Trip set to ${CITY.name} · your ${CITY.country} book is open`)}
 }
 function playOpening(){
-  const O=$('opening');$('obCover').innerHTML=cover(CITY.country);$('obCity').textContent=CITY.name;$('obCountry').textContent=CITY.country.toUpperCase()+' · PAGE 1';
-  const n=S.ghosts.filter(g=>ctry(g)===CITY.country).length;
-  $('obTitle').textContent=`Your ${CITY.country} stamp book`;$('obText').textContent=n?`${n} ${n===1?'stamp':'stamps'} already in here. Let’s add ${CITY.name}.`:`Every place you save in ${CITY.name} lands here as a planned stamp. Go there to collect it.`;
+  const O=$('opening'),cn=CITY.country,mine=S.ghosts.filter(g=>ctry(g)===cn),v=mine.filter(g=>g.visited).length,tot=mine.length||(PICKS[S.city]||[]).length;
+  $('obCover').innerHTML=cover(cn);$('obPlane').innerHTML=stampPlane({mine:true});$('obCity').textContent=CITY.name;$('obCount').textContent=`${v} / ${tot}`;$('obCountry').textContent=cn.toUpperCase()+' · PAGE 1';
+  $('obSlots').innerHTML=Array.from({length:Math.min(6,Math.max(3,tot))},(_,i)=>`<i style="animation-delay:${(1.9+i*.07).toFixed(2)}s"></i>`).join('');
+  $('obArr').innerHTML=`<svg viewBox="0 0 100 100"><g fill="none" stroke="#E8452C" stroke-width="2.6"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="35" stroke-width="1"/></g><g fill="#E8452C" text-anchor="middle" font-family="DM Mono,monospace"><text x="50" y="40" font-size="9" letter-spacing="2">ARRIVED</text><text x="50" y="57" font-size="${CITY.name.length>9?8:10}" font-weight="500">${esc(CITY.name.toUpperCase())}</text><text x="50" y="71" font-size="7.5">${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}).toUpperCase()}</text></g></svg>`;
+  const first=!S.onboarded;$('obPon').hidden=!first;$('obNo').hidden=!first;$('obText').hidden=first;$('obGo').textContent=first?'Yes, turn them on':'Continue';$('obGo').disabled=false;
+  $('obTitle').textContent=`Your ${cn} stamp book`;$('obText').textContent=mine.length?`${mine.length} ${mine.length===1?'stamp':'stamps'} already in here. Let’s add ${CITY.name}.`:`Every place you save in ${CITY.name} lands here as a planned stamp. Go there to collect it.`;
   O.classList.remove('go','fast');O.classList.add('on');void O.offsetWidth;requestAnimationFrame(()=>O.classList.add('go'));
 }
-$('obGo').onclick=lock(()=>{$('opening').classList.remove('on','go');if(S.onboarded){show('home');requestAnimationFrame(()=>{fitCity();renderAll()})}else show('perms')});
+const leaveOpening=()=>{$('opening').classList.remove('on','go');if(S.onboarded){show('home');requestAnimationFrame(()=>{fitCity();renderAll()})}else finishOnboarding()};
+// Pon asks once, right after the first book opens: alerts first (needs the tap), then location. Never blocking.
+$('obGo').onclick=lock(()=>{if(S.onboarded){leaveOpening();return}const B=$('obGo');B.disabled=true;B.textContent='One moment…';
+  let n=Promise.resolve();try{if(window.Notification&&Notification.requestPermission)n=Promise.resolve(Notification.requestPermission()).catch(()=>{})}catch(_){}
+  S.perms.notif=true;save();Promise.race([n,new Promise(r=>setTimeout(r,6000))]).then(()=>askLocation(ok=>{toast(ok?'Location is on. Used live, never stored.':'No location here. You can still tap “I’m here”.');leaveOpening()}))},1500);
+$('obNo').onclick=lock(leaveOpening,1500);
 $('opening').addEventListener('click',e=>{if(!e.target.closest('button'))$('opening').classList.add('fast')});
 
 /* ---------- permissions: GPS where the browser allows it, "I'm here" everywhere ---------- */
@@ -1849,11 +2076,7 @@ function askLocation(done){
   let finished=false;const t=setTimeout(()=>{if(!finished){finished=true;fail()}},9000);
   try{navigator.geolocation.getCurrentPosition(p=>{if(finished)return;finished=true;clearTimeout(t);S.perms.loc=true;save();setYou(p.coords.latitude,p.coords.longitude,'gps',p.coords.accuracy);startWatch();done(true)},()=>{if(finished)return;finished=true;clearTimeout(t);fail()},{enableHighAccuracy:true,timeout:8000})}catch(_){finished=true;clearTimeout(t);fail()}
 }
-$('pLocB').onclick=()=>{$('pLocB').textContent='…';askLocation(ok=>{$('pLoc').classList.toggle('ok',ok);$('pLocB').textContent=ok?'On':'Try again';$('pLocTxt').textContent=ok?'On. Used live, never stored.':'Not available here. You can still check in with “I’m here”, or long-press the map to set your spot.'})};
-$('pNotB').onclick=async()=>{let ok=true;try{if(window.Notification&&Notification.requestPermission){const r=await Notification.requestPermission();ok=r!=='denied'}}catch(_){}
-  S.perms.notif=true;save();$('pNot').classList.add('ok');$('pNotB').textContent='On';$('pNotTxt').textContent=ok?'On. We’ll nudge you when a stamp is close.':'In-app alerts are on. Phone alerts are blocked in this browser.'};
 const finishOnboarding=()=>{S.onboarded=true;if(!S.toured)tourOn=true;save();show('home');requestAnimationFrame(()=>{fitCity();renderAll();if(tourOn)setTimeout(startTour,450)})};
-const fin1=lock(finishOnboarding,1500);$('permGo').onclick=fin1;$('permSkip').onclick=fin1;
 
 /* ---------- map ---------- */
 const UPM=10,KX=()=>111320*Math.cos(C0.lat*Math.PI/180);
@@ -2389,9 +2612,8 @@ $('filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datas
 
 /* ---------- Book tab ---------- */
 // A country book standing on the shelf (DESIGN.md › Book tab): cloth colour, gold name down the spine, plane emblem.
-const PLANE_D='M0 -14 L3 -4 L16 4 L16 7 L3 3 L2 12 L7 16 L7 18 L0 16 L-7 18 L-7 16 L-2 12 L-3 3 L-16 7 L-16 4 L-3 -4Z';
 function spineEl(b){const el=document.createElement('button');el.type='button';el.className='spine';const c=(CTRY[b.c]||{}).color||'#2D6FA3',h=[148,160,140,154,166,144][[...b.c].reduce((a,ch)=>a+ch.charCodeAt(0),0)%6];
-  el.style.cssText=`--c:${c};height:${h}px`;el.innerHTML=`<i class="r1"></i><span></span><i class="r2"></i><svg viewBox="-20 -16 40 36" width="16" height="15" aria-hidden="true"><path d="${PLANE_D}" fill="#F2D37A"/></svg>`;el.querySelector('span').textContent=b.c;
+  el.style.cssText=`--c:${c};height:${h}px`;el.innerHTML=`<i class="r1"></i><span></span><i class="r2"></i><svg viewBox="0 0 200 200" width="15" height="15" aria-hidden="true"><path d="${PLANE_P}" fill="#F2D37A"/></svg>`;el.querySelector('span').textContent=b.c;
   el.setAttribute('aria-label',`${b.c} stamp book, ${b.v} of ${b.n} collected`);el.onclick=()=>openBk(b.c);return el}
 function shelfEl(list,addNew){const s=document.createElement('div');s.className='shelf2';const row=document.createElement('div');row.className='spines';for(const b of list)row.appendChild(spineEl(b));
   if(addNew){const n=document.createElement('button');n.type='button';n.className='spine add';n.setAttribute('aria-label','Start a new trip');n.innerHTML='<span>+</span>';n.onclick=openTrip;row.appendChild(n)}s.appendChild(row);const w=document.createElement('div');w.className='plank';s.appendChild(w);return s}
@@ -2726,8 +2948,9 @@ async function initCloud(){
   if(S.acct&&DB&&ME){await pullVault();startSocial()}
 }
 async function loginRender(){
+  $('ppTitle').textContent=!$('lgIn').hidden||(REMOTE&&REMOTE.username)?'Welcome back':'Issue your passport';
   const L=$('lgName'),Sb=$('lgSub'),F=$('lgForm'),Bk=$('lgBack');
-  if(ON_WEB){document.querySelectorAll('[data-web]').forEach(e=>e.hidden=false);$('lgHave').hidden=!cloudTried||!$('lgIn').hidden||!!(REMOTE&&REMOTE.username);if(!$('lgIn').hidden){F.hidden=true;Bk.hidden=true;$('lgRetry').hidden=true;L.textContent='Welcome back';Sb.textContent='Log in with your username and password.';return}}
+  if(ON_WEB){document.querySelectorAll('[data-web]').forEach(e=>e.hidden=false);$('lgHave').hidden=!cloudTried||!$('lgIn').hidden||!!(REMOTE&&REMOTE.username);if(!$('lgIn').hidden){F.hidden=true;Bk.hidden=true;$('lgRetry').hidden=true;L.textContent='Your Itta! account';Sb.textContent='Log in with your username and password.';return}}
   if(!cloudTried){L.textContent='Checking your account…';Sb.textContent='One moment';F.hidden=true;Bk.hidden=true;$('lgRetry').hidden=true;return}
   $('lgRetry').hidden=!!(DB&&ME);
   if(!(DB&&ME)){$('lgAv').src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#E3EAEC"/></svg>');L.textContent=ON_WEB?'Accounts couldn’t connect':!window.claude?'Accounts aren’t available here':!UC||!ME?'Sign in to Claude to create an account':'Accounts couldn’t connect';Sb.textContent=ON_WEB?'Check your connection and tap Try again. You can still collect stamps on this device.':!window.claude?'Open Itta! from its Claude link, signed in, to make an account and add friends. You can still collect stamps on this device.':!UC||!ME?'Accounts use your Claude login. Sign in, then tap Try again.':'The account service didn’t answer. Check your connection and tap Try again.';F.hidden=true;Bk.hidden=true;return}
@@ -2737,13 +2960,23 @@ async function loginRender(){
   Sb.textContent='Pick a username so friends can find you.';F.hidden=false;Bk.hidden=true;
   if(!$('lgUser').value&&me?.name){$('lgUser').value=me.name.toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,16)}
 }
-function renderLoginHero(){const H=$('lgHero');if(H.childElementCount)return;const picks=[RECS.tokyo[0],RECS.paris[0],RECS.rome[0]].map((r,i)=>({...r,visited:true,visitedAt:Date.now()-i*864e5*30,ink:INK[i],moment:i===1?'night':null}));
-  [[0,-9],[-10,6],[4,-4]].forEach(([y,r],i)=>{const d=document.createElement('div');d.style.cssText=`top:${y}px;transform:rotate(${r}deg);z-index:${i===1?2:1};animation-delay:${i*.12}s`;d.innerHTML=stamp(picks[i],true,0);H.appendChild(d)})}
+/* ---------- welcome flight and passport (DESIGN.md › 1) ---------- */
+function welcomeStart(){const W=$('lgWel'),P=$('lgPP');if(S.onboarded||S.acct){W.hidden=true;P.hidden=false;return}
+  W.hidden=false;P.hidden=true;const pl=$('welPlane');if(!pl.firstChild)pl.innerHTML=stampPlane({label:'A plane made of stamps'});
+  const L=$('welLoose');L.innerHTML='';if(!RM.matches){const pos=[[-120,-150,-14],[110,-170,12],[-140,40,9],[130,30,-10],[-30,-200,4],[20,120,-8]];
+    pos.forEach(([x,y,r],i)=>{const d=document.createElement('div');d.className='loose1';d.style.cssText=`--x:${x}px;--y:${y}px;--r:${r}deg;--d:${(i*.16).toFixed(2)}s`;
+      d.innerHTML=`<svg viewBox="-19 -22 38 44" width="38" height="44">${miniStamp(34,PASTEL[i],PDEEP[i],WORLD_IC[i*2],VALS[i],'perfM')}</svg>`;L.appendChild(d)})}
+  W.classList.remove('off');pl.classList.remove('go');void W.offsetWidth;W.classList.add('play')}
+$('welGo').onclick=lock(()=>{const W=$('lgWel'),fin=()=>{W.hidden=true;W.classList.remove('play','off');$('lgPP').hidden=false;loginRender();if(!S.guided)openGuide()};
+  if(RM.matches){fin();return}$('welPlane').classList.add('go');W.classList.add('off');setTimeout(fin,950)},1200);
+// "Issued" postmark stamps itself on the passport, then we move on
+function issued(then){const I=$('ppIssued');I.querySelector('text.dt').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+  I.classList.remove('on');void I.offsetWidth;I.classList.add('on');try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}stampSound();setTimeout(then,RM.matches?300:900)}
 let unT=0;
 $('lgUser').addEventListener('input',()=>{const v=$('lgUser').value.trim().toLowerCase().replace(/^@/,'');$('lgUser').value=v;const M=$('lgMsg');M.className='msg';clearTimeout(unT);
   if(!v){M.textContent='';return}if(!okUser(v)){M.textContent='3–20 letters, numbers, dots or underscores.';return}
   M.textContent='Checking…';unT=setTimeout(async()=>{try{const d=await DB.doc('usernames/'+v).get();if($('lgUser').value!==v)return;if(d.exists&&d.data().uid!==ME){M.textContent='That username is taken.'}else{M.className='msg ok';M.textContent='Available'}}catch(_){M.textContent=''}},400)});
-const proceedAfterLogin=()=>{if(S.onboarded&&S.city){show('home');requestAnimationFrame(()=>{fitCity();renderAll()})}else{renderSearch('',$('dlIntro'),k=>pickCity(k,true));show('intro')}};
+const proceedAfterLogin=()=>{if(S.onboarded&&S.city){show('home');requestAnimationFrame(()=>{fitCity();renderAll()})}else openIntro()};
 $('lgForm').addEventListener('submit',lock(async e=>{e.preventDefault();const v=$('lgUser').value.trim().toLowerCase(),M=$('lgMsg'),B=$('lgGo');
   if(!okUser(v)){M.className='msg';M.textContent='3–20 letters, numbers, dots or underscores.';return}
   const pw=ON_WEB?$('lgPass').value:'';if(ON_WEB&&pw.length<8){M.className='msg';M.textContent='Pick a password with at least 8 characters.';return}
@@ -2751,12 +2984,12 @@ $('lgForm').addEventListener('submit',lock(async e=>{e.preventDefault();const v=
   try{const ref=DB.doc('usernames/'+v);let l={acquired:true};try{l=await ref.acquire({holder:ME,ttlMs:5000})}catch(_){}if(!l.acquired){M.className='msg';M.textContent='Someone is claiming that name right now. Try another.';return}
     const d=await ref.get();if(d.exists&&d.data().uid!==ME){M.className='msg';M.textContent='That username is taken.';return}
     await ref.set({uid:ME});if(ON_WEB){try{await sbSetPassword(v,pw)}catch(_){M.className='msg';M.textContent='Couldn’t save your password. Try again.';return}}const prof={username:v,code:mkCode(),created:Date.now(),share:true};await DB.doc('profiles/'+ME).set(prof);
-    REMOTE=prof;S.acct={uid:ME,...prof};S.localOnly=false;save();startSocial();schedulePub(true);toast(`Welcome, @${v}`);proceedAfterLogin()}
+    REMOTE=prof;S.acct={uid:ME,...prof};S.localOnly=false;save();startSocial();schedulePub(true);issued(()=>{toast(`Welcome, @${v}`);proceedAfterLogin()})}
   catch(err){M.className='msg';M.textContent=err&&err.code==='invalid_argument'?'You don’t have permission to create a profile here. Continue without an account.':'Couldn’t create your profile. Check your connection and try again.'}
-  finally{B.disabled=false;B.textContent='Create my profile'}},800));
+  finally{B.disabled=false;B.textContent='Issue my passport'}},800));
 $('lgBack').onclick=lock(async()=>{if(!REMOTE)return;S.acct={uid:ME,...REMOTE};S.localOnly=false;save();await pullVault();startSocial();schedulePub(true);proceedAfterLogin()},800);
 $('lgRetry').onclick=lock(()=>initCloud(),1500);
-$('lgHave').onclick=()=>{$('lgIn').hidden=false;$('lgForm').hidden=true;$('lgBack').hidden=true;$('lgHave').hidden=true;$('lgRetry').hidden=true;$('lgName').textContent='Welcome back';$('lgSub').textContent='Log in with your username and password.';$('inMsg').textContent='';setTimeout(()=>{try{$('inUser').focus()}catch(_){}},50)};
+$('lgHave').onclick=()=>{$('ppTitle').textContent='Welcome back';$('lgIn').hidden=false;$('lgForm').hidden=true;$('lgBack').hidden=true;$('lgHave').hidden=true;$('lgRetry').hidden=true;$('lgName').textContent='Your Itta! account';$('lgSub').textContent='Log in with your username and password.';$('inMsg').textContent='';setTimeout(()=>{try{$('inUser').focus()}catch(_){}},50)};
 $('inBack').onclick=()=>{$('lgIn').hidden=true;loginRender()};
 $('inUser').addEventListener('input',()=>{$('inUser').value=$('inUser').value.trim().toLowerCase().replace(/^@/,'')});
 $('lgIn').addEventListener('submit',lock(async e=>{e.preventDefault();const u=$('inUser').value.trim().toLowerCase().replace(/^@/,''),pw=$('inPass').value,M=$('inMsg'),B=$('inGo');M.className='msg';
@@ -2836,7 +3069,7 @@ function renderFriends(force){
   const F=$('friendsV'),keep=F.scrollTop;F.innerHTML='';
   const head=document.createElement('div');head.className='ptitle';head.innerHTML='<h2 class="h1">Friends</h2>';
   if(S.acct){const b=document.createElement('button');b.textContent='+ Add';b.onclick=openAdd;head.appendChild(b)}F.appendChild(head);
-  if(!S.acct){const c=document.createElement('div');c.className='card2';c.innerHTML='<b>Friends need an Itta! profile</b><p class="note2" style="margin:6px 0 10px"></p>';c.querySelector('p').textContent=DB&&ME?(ON_WEB?'Create a profile to add friends, see their stamps and send them places.':'Create a profile with your Claude account to add friends, see their stamps and send them places.'):ON_WEB?'Accounts couldn’t connect. Check your connection to add friends.':'Open Itta! in Claude, signed in, to add friends. Everything else works on this device.';if(DB&&ME){const b=document.createElement('button');b.className='btn';b.textContent='Create my profile';b.onclick=()=>{loginRender();show('login')};c.appendChild(b)}F.appendChild(c);requestAnimationFrame(()=>F.scrollTop=keep);return}
+  if(!S.acct){const c=document.createElement('div');c.className='card2';c.innerHTML='<b>Friends need an Itta! profile</b><p class="note2" style="margin:6px 0 10px"></p>';c.querySelector('p').textContent=DB&&ME?(ON_WEB?'Create a profile to add friends, see their stamps and send them places.':'Create a profile with your Claude account to add friends, see their stamps and send them places.'):ON_WEB?'Accounts couldn’t connect. Check your connection to add friends.':'Open Itta! in Claude, signed in, to add friends. Everything else works on this device.';if(DB&&ME){const b=document.createElement('button');b.className='btn';b.textContent='Create my profile';b.onclick=()=>{loginRender();show('login');welcomeStart()};c.appendChild(b)}F.appendChild(c);requestAnimationFrame(()=>F.scrollTop=keep);return}
   if(socialSlow){const n=document.createElement('p');n.className='note2';n.textContent='Can’t reach your friends right now. What you see may be out of date.';F.appendChild(n)}
   const inc=friendsIncoming(),snd=pendingSends();
   if(inc.length||snd.length){const sec=document.createElement('section');sec.innerHTML='<h3 class="fhead">For you</h3>';sec.style.cssText='display:grid;gap:8px';
@@ -3150,7 +3383,7 @@ function renderMe(force){
   if(S.acct){const bt=document.createElement('div');bt.className='pbtns';bt.innerHTML='<button type="button">Friend code</button><button type="button">Share profile</button>';const [b1,b2]=bt.querySelectorAll('button');b1.onclick=copyCode;b2.onclick=async()=>{const txt=`Add me on Itta! @${S.acct.username} · friend code ${S.acct.code}`;try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it to a friend.')}catch(_){toast(txt)}};M.appendChild(bt)}
   const best=V0.slice().sort((a,b)=>(({ultra:3,epic:2,rare:1,common:0})[rarity(b)]-({ultra:3,epic:2,rare:1,common:0})[rarity(a)])||b.visitedAt-a.visitedAt).slice(0,4);
   if(best.length){const bs=document.createElement('section');bs.innerHTML='<h3 class="fhead">Best stamps</h3><div class="pbest"></div>';for(const g of best){const b=document.createElement('button');b.type='button';b.innerHTML=stamp(g,true,rotOf(g));b.setAttribute('aria-label',`${g.name}, ${rarityText(g)}`);b.onclick=()=>openCard(g.id);bs.querySelector('.pbest').appendChild(b)}M.appendChild(bs)}
-  if(!S.acct&&DB&&ME){const b=document.createElement('button');b.className='btn';b.textContent='Create a profile to add friends';b.onclick=()=>{loginRender();show('login')};M.appendChild(b)}
+  if(!S.acct&&DB&&ME){const b=document.createElement('button');b.className='btn';b.textContent='Create a profile to add friends';b.onclick=()=>{loginRender();show('login');welcomeStart()};M.appendChild(b)}
   
   const x=achStats(),done=ACH.filter(a=>S.ach&&S.ach[a.id]).length;const as=document.createElement('section');as.innerHTML=`<h3 class="fhead">Achievements<small>${done} of ${ACH.length}</small></h3>`;const bg=document.createElement('div');bg.className='badges';bg.style.marginTop='8px';
   ACH.slice().sort((a,b)=>(!!(S.ach&&S.ach[b.id]))-(!!(S.ach&&S.ach[a.id]))).forEach(a=>bg.appendChild(badgeEl(a,S.ach&&S.ach[a.id],0,a.f(x))));as.appendChild(bg);M.appendChild(as);
@@ -3216,6 +3449,7 @@ addEventListener('resize',()=>{if(tourOn)tourPlace()});
 
 /* ---------- keyboard ---------- */
 function closeTop(){
+  if($('intro').classList.contains('on')&&wmUnpick())return true;
   if($('cam').classList.contains('on')){closeCam();return true}
   if($('guide').classList.contains('on')){closeGuide();return true}
   if(tourOn){endTour();return true}
@@ -3239,10 +3473,9 @@ let bookDirty=true;
 function markBook(){bookDirty=true;if(!$('book').classList.contains('off'))renderBook()}
 function renderAll(){if(!CITY)return;renderHeader();renderFilt();routeBar();draw();markBook();coachRender();checkAch();if(curView==='me')renderMe()}
 $('restart').onclick=()=>{bkKey='';DIR=null;dirReq++;if(aiAbort){aiAbort.abort();aiAbort=null}S=fresh();flush();stamping=false;bookDirty=true;alerted.clear();noted.clear();coachHidden=false;curBk=null;clearTimeout(holdT);$('recap').classList.remove('paused');['card','alert','recap','sCol','bk','mAsk','mGot','opening'].forEach(i=>$(i).classList.remove('on','go'));sheet(null);
-  ['pLoc','pNot'].forEach(i=>$(i).classList.remove('ok'));$('pLocB').textContent='Turn on';$('pNotB').textContent='Allow';$('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true));view('map');stopSocial();PROF={};LINKS={};PUB={};SENDS=[];REACT={};loginRender();show('login');tourOn=false;$('tour').classList.remove('on');openGuide()};
+  $('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true));view('map');stopSocial();PROF={};LINKS={};PUB={};SENDS=[];REACT={};loginRender();show('login');welcomeStart();tourOn=false;$('tour').classList.remove('on')};
 const ro=new ResizeObserver(en=>{const r=en[0].contentRect;if(r.width){vb.h=vb.w*r.height/r.width;draw()}});ro.observe(svg);
-renderSearch('',$('dlIntro'),k=>pickCity(k,true));renderIntroShelf();
-renderLoginHero();if(S.onboarded&&S.city){setCity();show('home');requestAnimationFrame(()=>{fitCity();renderAll()});followOnOpen()}else{show(S.acct||S.localOnly?'intro':'login');if(!S.guided)openGuide()}
+if(S.onboarded&&S.city){setCity();show('home');requestAnimationFrame(()=>{fitCity();renderAll()});followOnOpen()}else if(S.acct||S.localOnly){openIntro();if(!S.guided)openGuide()}else{show('login');welcomeStart()}
 initCloud();
 setInterval(()=>{if(!document.hidden&&$('home').classList.contains('on')){draw();routeBar();if(!$('book').classList.contains('off'))markBook()}},60000);
 let sampleTried=false;
