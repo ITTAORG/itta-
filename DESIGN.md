@@ -298,9 +298,23 @@ Opened from **+**, or straight from the TikTok or Instagram share menu. A white 
   - After the trip: group awards and the group sticker, as built in v1.27
 - **A friend's profile:** their **passport page** on top (photo, @name, countries, stamp count, best stamps), and **their bookshelf** of country book spines below. Tap a spine to flip through their collected stamps (only collected stamps, as the privacy rules say).
 
+### 
+Clean and social, like Instagram or Snapchat. **No coloured box.**
+
+- **Top bar:** @username (Plus Jakarta Sans 800) on the left, a **settings gear** on the right.
+- **Header:**
+  - a big round avatar (76px), with a **Harbour ring when you're on a trip right now**
+  - a stats row next to it: **countries · stamps · friends** (number in 800, label in 500 Soft)
+  - name in Playfair and a one-line bio
+  - two equal outline buttons: **Edit profile** and **Share profile**
+- **Best stamps:** a row of 4 painted stamps, chosen **automatically** (rarest, then most recent).
+- **Achievements:** **special stamps** with a dashed frame in their own colour (First stamp, Night owl, 3 countries, Early bird…).
+- **Your shelf:** the same spines as the Book tab.
+- **Settings** (behind the gear): alerts near saved places, who sees my photos (ask each time / friends / private), password and login, and **About Itta!**. The prototype disclaimer lives in About.
+- A friend's profile uses the same layout, without Edit and settings.
+
 ### Still to design
 
-12. Profile
 13. Trip recap (Wrapped) and sticker. Agreed so far:
     - story slides with stats
     - **steps walked this trip**, with an opt-in comparison like "more than your friends" (needs a team decision: today friends never see your steps)
