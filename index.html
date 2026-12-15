@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.30</title>
+<title>Itta! App v1.31</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,8 +129,7 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 /* welcome flight (DESIGN.md › 1) */
 .wel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px 34px;text-align:center;position:relative;overflow:hidden}
 .welsky{position:relative;width:250px;height:250px;display:grid;place-items:center}
-.welplane{width:236px;height:236px;filter:drop-shadow(0 14px 18px rgba(18,50,74,.22));transition:transform .9s cubic-bezier(.55,0,.8,.2),opacity .9s ease}
-.welplane.go{transform:translate(70px,-560px) rotate(14deg) scale(.55);opacity:.2}
+.welplane{width:236px;height:236px;filter:drop-shadow(0 14px 18px rgba(18,50,74,.22));}
 .welplane svg,.wmplane svg,.obplane svg{width:100%;height:100%;display:block;overflow:visible}
 .wel[hidden],#lgPP[hidden],.ponask[hidden]{display:none!important}
 .wel.play .pb{animation:embIn .4s ease 1s both;opacity:0}
@@ -142,8 +141,8 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 @keyframes lsIn{from{opacity:0;transform:translate(var(--x),calc(var(--y) - 70px)) rotate(var(--r))}to{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @keyframes lsGo{from{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}to{opacity:0;transform:translate(0,0) rotate(0) scale(.4)}}
 .weltrail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.weltrail path{fill:none;stroke:var(--red);stroke-width:2.2;stroke-dasharray:5 7;stroke-linecap:round;opacity:0}
-.wel.off .weltrail path{animation:trailIn .9s ease forwards}
+.weltrail #welTrailP{fill:none;stroke:var(--red);stroke-width:2.4;stroke-dasharray:5 7;stroke-linecap:round}
+.welplane{position:relative;z-index:1}
 @keyframes trailIn{from{opacity:0;stroke-dashoffset:120}to{opacity:1;stroke-dashoffset:0}}
 .weltitle{font:700 56px/1 "Playfair Display",Georgia,serif;color:var(--ink);margin:18px 0 0}
 .welsub{font:600 32px/1 Caveat,cursive;color:var(--ver);transform:rotate(-6deg);margin:4px 0 34px}
@@ -154,7 +153,7 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 @keyframes fadeOut{to{opacity:0}}
 /* passport page */
 #lgPP{flex:1;display:flex;flex-direction:column;gap:10px}
-.passport{position:relative;background:var(--ink) radial-gradient(circle at 100% 0,rgba(168,203,227,.16),transparent 55%);color:#EEF2F1;border-radius:20px;padding:18px 18px 20px;display:grid;gap:10px;box-shadow:0 18px 36px rgba(18,50,74,.3);overflow:hidden;animation:ppIn .45s cubic-bezier(.2,1.2,.4,1)}
+.passport{flex:none;position:relative;background:var(--ink) radial-gradient(circle at 100% 0,rgba(168,203,227,.16),transparent 55%);color:#EEF2F1;border-radius:20px;padding:18px 18px 20px;display:grid;gap:10px;box-shadow:0 18px 36px rgba(18,50,74,.3);overflow:hidden;animation:ppIn .45s cubic-bezier(.2,1.2,.4,1)}
 @keyframes ppIn{from{opacity:0;transform:translateY(30px) rotate(-1.5deg)}}
 .pphead{display:flex;justify-content:space-between;align-items:center;font:500 11px "DM Mono",monospace;letter-spacing:.22em;color:#F2D37A}
 .pptitle{font:700 28px/1.15 "Playfair Display",Georgia,serif;margin:0;color:#fff;padding-right:80px}
@@ -209,17 +208,14 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 .wctx b{display:block;font:700 24px/1.1 "Playfair Display",Georgia,serif}.wctx small{display:block;margin-top:3px;color:var(--soft);font-weight:700}
 .wmcard .btn{grid-column:1/-1;margin-top:4px}
 #intro.listing .wmcard{display:none}
-.burst{position:absolute;width:0;height:0;z-index:5;pointer-events:none}
-.burst i{position:absolute;width:13px;height:15px;margin:-8px -7px;border:2px solid #fff;box-shadow:0 2px 4px rgba(18,50,74,.2);animation:bst .5s ease-out forwards}
-@keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 /* book opening: the plane lands on the cover as its emblem, then Pon asks */
-.obplane{position:absolute;left:112px;top:-40px;width:126px;height:126px;z-index:3;opacity:0;pointer-events:none}
-#opening.go .obplane{animation:obPl 1.1s cubic-bezier(.35,.6,.3,1) forwards}
-@keyframes obPl{0%{opacity:1;transform:translate(-150px,-260px) rotate(-25deg) scale(1)}80%{opacity:1;transform:scale(.16)}100%{opacity:0;transform:scale(.16)}}
-#opening .obcover .emb{opacity:0}
-#opening.go .obcover .emb{animation:embIn .35s ease .9s forwards}
+.obplane{position:absolute;left:0;top:0;width:126px;height:126px;margin:-63px 0 0 -63px;z-index:3;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(18,50,74,.3))}
+#opening .obcover .emb{opacity:0;transition:opacity .25s ease}
+#opening.landed .obcover .emb{opacity:1}
+#opening.on{animation:obFade .3s ease}
+@keyframes obFade{from{opacity:0}}
 @keyframes embIn{to{opacity:1}}
-#opening.fast .obplane{animation:none!important;opacity:0}#opening.fast .obcover .emb{animation:none!important;opacity:1}#opening.fast .obarr{animation-delay:0s!important}
+#opening.fast .obplane{opacity:0!important}#opening.fast .obcover .emb{opacity:1}#opening.fast .obarr{animation-delay:0s!important}
 @media(prefers-reduced-motion:reduce){#opening .obcover .emb{opacity:1}#opening.go .obarr{opacity:.92}}
 .obct{display:block;font:500 12px "DM Mono",monospace;color:var(--soft);margin:2px 0 2px}
 .obslots{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
@@ -233,7 +229,7 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
     <!-- 0 WELCOME (stamp plane) + PASSPORT sign-up / log in -->
     <section class="scr" id="login" aria-label="Welcome">
       <div class="wel" id="lgWel" hidden>
-        <div class="welsky"><div class="welloose" id="welLoose" aria-hidden="true"></div><svg class="weltrail" viewBox="0 0 240 250" aria-hidden="true"><path d="M120 150C118 90 150 30 190 -60"/></svg><div class="welplane" id="welPlane"></div></div>
+        <div class="welsky"><div class="welloose" id="welLoose" aria-hidden="true"></div><svg class="weltrail" viewBox="0 0 250 250" aria-hidden="true"><defs><mask id="welM" maskUnits="userSpaceOnUse" x="-300" y="-600" width="900" height="1000"><path id="welTrailM" d="M125 125C125 30 150 -60 230 -260" fill="none" stroke="#fff" stroke-width="8"/></mask></defs><path id="welTrailP" d="M125 125C125 30 150 -60 230 -260" mask="url(#welM)"/></svg><div class="welplane" id="welPlane"></div></div>
         <h1 class="weltitle">Itta!</h1><div class="welsub">I went!</div>
         <button class="btn" id="welGo">Start collecting</button>
       </div>
@@ -306,7 +302,7 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 </style>
     <!-- BOOK OPENING -->
     <section id="opening" aria-label="Your stamp book" aria-live="polite">
-      <div class="ob"><div class="obpage"><b id="obCity"></b><span class="obct" id="obCount"></span><small id="obCountry"></small><div class="obslots" id="obSlots"></div><div class="obarr" id="obArr"></div></div><div class="obcover" id="obCover"></div><div class="obplane" id="obPlane" aria-hidden="true"></div></div>
+      <div class="ob"><div class="obpage"><b id="obCity"></b><span class="obct" id="obCount"></span><small id="obCountry"></small><div class="obslots" id="obSlots"></div><div class="obarr" id="obArr"></div></div><div class="obcover" id="obCover"></div></div><div class="obplane" id="obPlane" aria-hidden="true"></div>
       <div class="obtext"><h2 class="h1" id="obTitle"></h2><p id="obText"></p>
         <div class="ponask" id="obPon" hidden><svg width="40" height="47" aria-hidden="true"><use href="#pon"/></svg><div><b>Can I help you collect?</b><small>I’ll stamp places when you’re there and nudge you when you’re near a saved one. Location is used live, never stored.</small></div></div>
         <button class="btn" id="obGo">Continue</button><button class="link" id="obNo" hidden>Not now, I’ll tap “I’m here”</button></div>
@@ -1996,21 +1992,17 @@ function wmPath(anim){const S2=$('wmFly'),p=$('wmPath'),pl=$('wmPlane');const A=
   p.setAttribute('d',`M${o.x} ${o.y}Q${c.x} ${c.y} ${tx} ${ty}`);if(anim&&!RM.matches){const L=p.getTotalLength();p.style.transition='none';p.animate([{strokeDashoffset:L,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:600,easing:'ease-out'})}}
 const wmCtrl=(a,b)=>({x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-Math.max(40,Math.abs(b.x-a.x)*.35)});
 function wmAngle(o){const b=$('wmPins').querySelector(`[data-k="${wmSel}"]`);if(!b)return 0;const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(b.style.transform);if(!m)return 0;const c=wmCtrl(o,{x:+m[1],y:+m[2]});return Math.atan2(c.y-o.y,c.x-o.x)*180/Math.PI+90}
-let wmFlying=false;
+let wmFlying=false,FLYFROM=null;
 function wmPick(k){if(wmFlying)return;wmSel=k;const c=CITIES[k],n=(PICKS[k]||[]).length;
   $('wmPins').querySelectorAll('.wpin').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);b.classList.toggle('dim',b.dataset.k!==k)});
   $('wcSt').innerHTML=cityStampSvg(k,52);$('wcName').textContent=c.name;$('wcSub').textContent=`${c.country} · ${n} Pon’s picks`;$('wcGo').textContent=`Fly to ${c.name}`;
   $('wmCard').classList.add('on');$('wm').classList.add('picked');requestAnimationFrame(()=>{wmDraw();wmPath(true)})}
 function wmUnpick(){if(!wmSel||wmFlying)return false;wmSel=null;$('wmPins').querySelectorAll('.wpin').forEach(b=>b.classList.remove('sel','dim'));$('wmCard').classList.remove('on');$('wm').classList.remove('picked');wmDraw();return true}
 function wmFly(){if(!wmSel||wmFlying)return;const k=wmSel,p=$('wmPath'),pl=$('wmPlane');
-  const done=()=>{wmFlying=false;wmUnpick();pickCity(k,true)};if(RM.matches||!p.getTotalLength()){done();return}
+  const done=()=>{wmFlying=false;pickCity(k,true);setTimeout(()=>{wmUnpick();$('wmPlane').style.opacity=''},700);$('wmPlane').style.opacity=0};if(RM.matches||!p.getTotalLength()){done();return}
   wmFlying=true;const L=p.getTotalLength(),t0=performance.now(),D=1000;
   const step=n=>{const t=Math.min(1,(n-t0)/D),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,a0=p.getPointAtLength(Math.max(0,L*e-3)),a=p.getPointAtLength(L*e),b=p.getPointAtLength(Math.min(L,L*e+3)),ang=Math.atan2(b.y-a0.y,b.x-a0.x)*180/Math.PI+90;
-    pl.style.transform=`translate(${a.x}px,${a.y}px) rotate(${ang}deg) scale(${1-.35*e})`;if(t<1)requestAnimationFrame(step);else burst(a.x,a.y,done)};requestAnimationFrame(step)}
-// the plane bursts into stamps (used at the end of a flight)
-function burst(x,y,done){const B=document.createElement('div');B.className='burst';B.style.cssText=`left:${x}px;top:${y}px`;
-  for(let i=0;i<10;i++){const a=i/10*Math.PI*2,d=50+(i%3)*18,s=document.createElement('i');s.style.cssText=`--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px;--r:${(i*37%60-30)}deg;background:${PASTEL[i%6]}`;B.appendChild(s)}
-  $('wm').appendChild(B);$('wmPlane').style.opacity=0;setTimeout(()=>{B.remove();$('wmPlane').style.opacity='';done()},520)}
+    pl.style.transform=`translate(${a.x}px,${a.y}px) rotate(${ang}deg) scale(${1-.35*e})`;if(t<1)requestAnimationFrame(step);else{const r=$('wm').getBoundingClientRect();FLYFROM={x:r.left+a.x,y:r.top+a.y,ang,s:64*(1-.35)/126};done()}};requestAnimationFrame(step)}
 function wmGestures(){const M=$('wm'),pts=new Map();let last=null,moved=0;
   const mid=()=>{const v=[...pts.values()];return v.length>1?{x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2,d:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)}:{x:v[0].x,y:v[0].y,d:0}};
   M.addEventListener('pointerdown',e=>{if(e.target.closest('.wpin,#wmCard,#wmTop,button'))return;M.setPointerCapture(e.pointerId);const r=M.getBoundingClientRect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});last=mid();moved=0;cancelAnimationFrame(wmAnim)});
@@ -2038,8 +2030,20 @@ function playOpening(){
   $('obArr').innerHTML=`<svg viewBox="0 0 100 100"><g fill="none" stroke="#E8452C" stroke-width="2.6"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="35" stroke-width="1"/></g><g fill="#E8452C" text-anchor="middle" font-family="DM Mono,monospace"><text x="50" y="40" font-size="9" letter-spacing="2">ARRIVED</text><text x="50" y="57" font-size="${CITY.name.length>9?8:10}" font-weight="500">${esc(CITY.name.toUpperCase())}</text><text x="50" y="71" font-size="7.5">${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}).toUpperCase()}</text></g></svg>`;
   const first=!S.onboarded;$('obPon').hidden=!first;$('obNo').hidden=!first;$('obText').hidden=first;$('obGo').textContent=first?'Yes, turn them on':'Continue';$('obGo').disabled=false;
   $('obTitle').textContent=`Your ${cn} stamp book`;$('obText').textContent=mine.length?`${mine.length} ${mine.length===1?'stamp':'stamps'} already in here. Let’s add ${CITY.name}.`:`Every place you save in ${CITY.name} lands here as a planned stamp. Go there to collect it.`;
-  O.classList.remove('go','fast');O.classList.add('on');void O.offsetWidth;requestAnimationFrame(()=>O.classList.add('go'));
+  O.classList.remove('go','fast','landed');O.classList.add('on');void O.offsetWidth;requestAnimationFrame(()=>{O.classList.add('go');obFlight(FLYFROM);FLYFROM=null});
 }
+// the stamp plane glides onto the closed cover and becomes its emblem: one smooth curve, nose following the path
+let obRaf=0;
+function obFlight(from){const pl=$('obPlane'),O=$('opening'),B=O.querySelector('.ob'),OR=O.getBoundingClientRect();cancelAnimationFrame(obRaf);
+  // the book is still rising into place, so aim at the emblem where it is on every frame
+  const aim=()=>{const R=B.getBoundingClientRect(),k=R.width/200;return{tx:R.left-OR.left+175.3*k,ty:R.top-OR.top+23.3*k,se:20*k/126}};let {tx,ty,se}=aim();
+  O.classList.remove('landed');if(RM.matches||O.classList.contains('fast')){O.classList.add('landed');pl.style.opacity=0;return}
+  const sx=from?from.x-OR.left:OR.width*.2,sy=from?from.y-OR.top:-80,s0=from?from.s:.8,cx=(sx+tx)/2-60,cy=Math.min(sy,ty)-150,t0=performance.now(),D=1150;
+  const step=n=>{if(O.classList.contains('fast')){pl.style.opacity=0;O.classList.add('landed');return}
+    ({tx,ty,se}=aim());const t=Math.min(1,(n-t0)/D),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,u=1-e,x=u*u*sx+2*u*e*cx+e*e*tx,y=u*u*sy+2*u*e*cy+e*e*ty,dx=u*(cx-sx)+e*(tx-cx),dy=u*(cy-sy)+e*(ty-cy);
+    let a=Math.atan2(dy,dx)*180/Math.PI+90;a=((a+180)%360+360)%360-180;a*=1-Math.max(0,(e-.7)/.3);
+    pl.style.opacity=1;pl.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(1)}deg) scale(${(s0+(se-s0)*e+.3*Math.sin(Math.PI*e)).toFixed(3)})`;
+    if(t<1)obRaf=requestAnimationFrame(step);else{O.classList.add('landed');setTimeout(()=>pl.style.opacity=0,120)}};obRaf=requestAnimationFrame(step)}
 const leaveOpening=()=>{$('opening').classList.remove('on','go');if(S.onboarded){show('home');requestAnimationFrame(()=>{fitCity();renderAll()})}else finishOnboarding()};
 // Pon asks once, right after the first book opens: alerts first (needs the tap), then location. Never blocking.
 $('obGo').onclick=lock(()=>{if(S.onboarded){leaveOpening();return}const B=$('obGo');B.disabled=true;B.textContent='One moment…';
@@ -2968,7 +2972,12 @@ function welcomeStart(){const W=$('lgWel'),P=$('lgPP');if(S.onboarded||S.acct){W
       d.innerHTML=`<svg viewBox="-19 -22 38 44" width="38" height="44">${miniStamp(34,PASTEL[i],PDEEP[i],WORLD_IC[i*2],VALS[i],'perfM')}</svg>`;L.appendChild(d)})}
   W.classList.remove('off');pl.classList.remove('go');void W.offsetWidth;W.classList.add('play')}
 $('welGo').onclick=lock(()=>{const W=$('lgWel'),fin=()=>{W.hidden=true;W.classList.remove('play','off');$('lgPP').hidden=false;loginRender();if(!S.guided)openGuide()};
-  if(RM.matches){fin();return}$('welPlane').classList.add('go');W.classList.add('off');setTimeout(fin,950)},1200);
+  if(RM.matches){fin();return}W.classList.add('off');welTakeoff(fin)},1200);
+// the plane takes off along its dashed trail; the trail draws itself behind the plane
+function welTakeoff(done){const pl=$('welPlane'),P=$('welTrailP'),M=$('welTrailM'),L=P.getTotalLength(),t0=performance.now(),D=1150;M.style.strokeDasharray=L;M.style.strokeDashoffset=L;
+  const step=n=>{const t=Math.min(1,(n-t0)/D),e=t*t*(1.6-.6*t),a=P.getPointAtLength(L*e),b=P.getPointAtLength(Math.min(L,L*e+4)),c=P.getPointAtLength(Math.max(0,L*e-4)),ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+90;
+    pl.style.transform=`translate(${(a.x-125).toFixed(1)}px,${(a.y-125).toFixed(1)}px) rotate(${ang.toFixed(1)}deg) scale(${(1-.5*e).toFixed(3)})`;M.style.strokeDashoffset=L*(1-e);
+    if(t<1)requestAnimationFrame(step);else setTimeout(()=>{pl.style.transform='';M.style.strokeDashoffset=L;done()},150)};requestAnimationFrame(step)}
 // "Issued" postmark stamps itself on the passport, then we move on
 function issued(then){const I=$('ppIssued');I.querySelector('text.dt').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
   I.classList.remove('on');void I.offsetWidth;I.classList.add('on');try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}stampSound();setTimeout(then,RM.matches?300:900)}
