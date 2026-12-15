@@ -22,11 +22,10 @@ Mood board: train-ticket rolls, illustrated postage stamps on a map, postcards w
 | Harbour | `#2D6FA3` | Primary actions, links, selected states |
 | Sky | `#A8CBE3` | Soft fills, map water, progress tracks |
 | Mustard | `#F2A93B` | Ticket stubs, highlights, Gold Seal accents |
-| Vermilion | `#E8452C` | **Big moments only:** welcome, the stamping moment, trip recap. Never for everyday buttons |
+| Vermilion | `#E8452C` | **The ink colour.** Postmarks, Pon's ink pad, flight paths, small badges ("I went!"), and closed or closing-soon warnings. Never a full background and never an everyday button |
 | Sage | `#557A5C` | Collected and progress (kept from v1) |
 
-- Everyday screens are Mist and Card with Sea text and Harbour actions.
-- Vermilion fills the whole screen only for big moments.
+- Every screen, including the big moments, is Mist and Card with Sea text and Harbour actions. No screen has a red background.
 - Each **country** gets its own two-colour tint for its stamp art (for example Japan: harbour blue and vermilion; Morocco: blue and terracotta; Mexico: pink and green). The app chrome stays Harbour.
 
 ### Type
@@ -194,9 +193,22 @@ A **postcard**: the reason you saved the place comes first.
   - Directions and Share, side by side underneath
 - When collected, the main button becomes the date and time collected, and the stamp shows its postmark.
 
+### 
+**Pon stamps it.** Pon stays exactly as drawn today (ink body with the face on it, round handle on top) because Pon already *is* a rubber stamp; its base is the vermilion ink pad.
+
+On a **Mist paper** background, with the place's stamp centred as a pencil outline:
+
+1. **Pon hops in** above the stamp.
+2. **Squish:** Pon presses down (squashes a little wider and shorter), with a **haptic thump** and a soft **stamp sound** at the same instant (no sound when the phone is on silent). A Caveat "thunk!" and a few short impact lines.
+3. **Pon lifts off.** The stamp is now **inked in full colour** with its **Itta! postmark** (Caveat "Itta!", date in DM Mono, wavy cancel lines). "Stamp collected!" in Playfair.
+4. **Rarity reveal, First Class and above only:** the frame upgrades with a short shine and a tier tag (for example a mustard "GOLD SEAL" pill). Standard stamps skip this step.
+5. **Then three choices:** **Add an Itta! moment** (photo), **Share**, and **Done**.
+
+- With reduced motion, the stamp simply appears inked with its postmark, with no hop or squish.
+- **Itta! moment photos** are offered after every stamp, not only on trips. On a joint trip they go to the trip as before. Otherwise you choose each time: **Private** (only in your book) or **Friends**.
+
 ### Still to design
 
-6. Stamping moment
 7. Book tab
 8. Country stamp book
 9. Saving a reel
