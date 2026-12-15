@@ -296,7 +296,7 @@ Opened from **+**, or straight from the TikTok or Instagram share menu. A white 
   - **Team book:** painted stamps with the collector's avatar on the corner and a vermilion **TOGETHER** tag when two people collected it within the hour
   - **Itta! moments:** white-bordered photo prints, slightly tilted
   - After the trip: group awards and the group sticker, as built in v1.27
-- **A friend's profile:** their **passport page** on top (photo, @name, countries, stamp count, best stamps), and **their bookshelf** of country book spines below. Tap a spine to flip through their collected stamps (only collected stamps, as the privacy rules say).
+- **A friend's profile:** the same clean layout as your own profile (screen 12): avatar, stats, best stamps, achievements, and **their bookshelf**. Tap a spine to flip through their collected stamps (only collected stamps, as the privacy rules say).
 
 ### 
 Clean and social, like Instagram or Snapchat. **No coloured box.**
