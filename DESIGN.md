@@ -278,9 +278,28 @@ Opened from **+**, or straight from the TikTok or Instagram share menu. A white 
      - Collected stops get a vermilion **Itta!** postmark.
      - **Shareable:** send your day ticket to friends.
 
+### 11. Friends and joint trips
+
+- **Friends tab:** "Friends" (Playfair) with **+ Add**.
+  1. **Trips with friends:** white cards with the trip name in Playfair, dates and status in DM Mono (`15–19 DEC · ON NOW`), overlapping member avatars, and a Sage team-goal bar ("Team goal: 5 of 11 places"). Trip invites sit here too.
+  2. **New stamps feed:** one white card per friend stamp, showing:
+     - the painted stamp (with its rarity frame)
+     - "**Ana** collected Sensō-ji" (name in the friend's colour)
+     - city and time, plus the tier if above Standard
+     - quick reactions 🔥 😍 and **Want to go**, which adds the place to your book as a planned stamp
+     - Itta! moment photos shared with friends also appear in the feed
+- The monthly leaderboard is removed.
+- **A joint trip:**
+  - header (`ON NOW · 15–19 DEC`, trip name)
+  - a team-goal card with "8 stamps together · 2 side by side"
+  - **Places to go:** who shared each, 👍 votes, + Book
+  - **Team book:** painted stamps with the collector's avatar on the corner and a vermilion **TOGETHER** tag when two people collected it within the hour
+  - **Itta! moments:** white-bordered photo prints, slightly tilted
+  - After the trip: group awards and the group sticker, as built in v1.27
+- **A friend's profile:** their **passport page** on top (photo, @name, countries, stamp count, best stamps), and **their bookshelf** of country book spines below. Tap a spine to flip through their collected stamps (only collected stamps, as the privacy rules say).
+
 ### Still to design
 
-11. Friends and trips
 12. Profile
 13. Trip recap (Wrapped) and sticker. Agreed so far:
     - story slides with stats
