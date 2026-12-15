@@ -156,9 +156,30 @@ The opening spread and the trip map page are also the **first pages of the book 
 
 Print notes: CMYK-safe colours, 3 mm bleed, art at 300 dpi or larger, no text inside the 10 mm safe margin.
 
+### 
+Layout as built in v1.28:
+- a full-screen map
+- a floating city card (city name, stamp count)
+- floating filter chips
+- a locate button (zoom buttons only on computers)
+- one bottom panel: "8 places to visit · 3 open now · closest 6 min" with **Plan my day**, pulled up for the list of saves nearest first
+
+All restyled in Harbour.
+
+- **Map style: real streets on painted paper.** The Geoapify *Positron* tiles (already set up) are tinted into Harbour: Mist land, Sky water, soft green parks, warm white streets. A light paper-grain texture sits on top. Neighbourhood names are our own labels in **small spaced capitals** (Plus Jakarta Sans 800, letter-spacing .2em, Sea at reduced strength).
+  - The streets themselves can't look brush-painted with these tiles without a map library or slowing phones down, so the painted feel comes from the colour, grain and labels.
+- **Later: painted city maps.** When the illustrator paints a city map (Tokyo first), it shows when zoomed out to the whole city and fades into the real streets as you zoom in.
+- **Pins (simple, round, one icon each):**
+  - Planned: a white circle with a dashed Sea outline and a Sea icon for the kind of place
+  - Collected: a Harbour-filled circle with a white icon, a white ring and a small vermilion check badge
+  - Pon's idea: a small white circle with a Harbour "+"
+  - A group of nearby saves: **2 to 3 pins slightly overlapping** like a small stack. Never a number
+  - You: a Harbour dot with a white ring and a soft halo
+  - The stamp art itself appears on the place card and in the book, not on the map.
+- **Friends' stamps** appear on the map **only during a joint trip**, with the friend's avatar.
+
 ### Still to design
 
-4. Map
 5. Place card
 6. Stamping moment
 7. Book tab
