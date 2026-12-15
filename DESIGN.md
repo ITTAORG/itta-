@@ -263,9 +263,23 @@ Opened from **+**, or straight from the TikTok or Instagram share menu. A white 
    - **Several places in one reel:** a checklist of pencil stamps. Tick the ones you want, then add them all at once.
 4. **After adding:** the pencil stamp shrinks and **flies into the book counter** (which bumps), the sheet closes, and the new **pin drops on the map** with a small bounce.
 
+### 
+1. **Pick (checklist):** "Plan my day" (Playfair), "Tick places. Pon picks the order."
+   - **Your saves** on a white card: a checkbox, a pencil-outline stamp, the name, and the walk time plus open status.
+   - **Pon's picks** in their own **Sky-blue section** headed by Pon and "Pon's picks · Local spots near your route".
+     - Each pick shows its **painted stamp** (your saves show pencil outlines), a tag (Local favourite / Famous spot), the walk time, and a **one-line reason in Caveat** ("egg sandwich since 1938").
+     - The best picks come pre-ticked.
+   - **Sponsored** places sit in a separate **dashed box** labelled "Sponsored · example", never mixed in with Pon's picks.
+   - **Make my route · 3 stops** (Harbour).
+2. **Your day, two views of the same route:**
+   - **On the map while walking:** a dashed vermilion route with numbered Harbour stops. The panel shows "Your day · 3 stops", the total time and distance, a Walk / Train / Taxi switch, the ordered stops, **Start**, and Apple Maps or Google Maps.
+   - **Day ticket as the summary:** a ticket titled "Your day ticket" with `TOKYO · 15 DEC · WALK · 2 H 10`.
+     - One perforated segment per stop: the time in DM Mono, the name in Playfair, `STOP 1 · 8 MIN`.
+     - Collected stops get a vermilion **Itta!** postmark.
+     - **Shareable:** send your day ticket to friends.
+
 ### Still to design
 
-10. Plan my day
 11. Friends and trips
 12. Profile
 13. Trip recap (Wrapped) and sticker. Agreed so far:
