@@ -226,9 +226,26 @@ Top to bottom, on Mist:
 
 The long list of every stamp grouped by area is removed. Stamps live inside each country book.
 
+### 8. Country stamp book (inside)
+
+The same pages in the app and in print (A5 proportion, 148 × 210).
+
+- **Order:**
+  1. opening spread (endpaper with your note + full painting)
+  2. trip map page
+  3. **stamp pages grouped by area** (Asakusa, Shibuya, Ueno…), with several cities in one country grouped by city first
+- **Moving through it:** swipe pages sideways with a page turn, like a real book.
+- **Collector's page layout:**
+  - **Header:** the area name in Playfair, page count (`2 / 4`) in DM Mono, a thin rule.
+  - **Stamps sit at different sizes by rarity:** Gold Seal and Collector's biggest, First Class medium, Standard smaller, each tilted a few degrees. Planned stamps are pencil outlines at the smallest size.
+  - Under each collected stamp: the date and time in DM Mono, plus the tier if above Standard (`15·12 · 09:12 · GOLD SEAL`).
+  - **Itta! moment photos** appear next to their stamp as a white-bordered print, tilted, with a Caveat caption. In print they're optional.
+  - **Your notes** in Caveat on the page.
+  - **Footer:** `JAPAN · 3` page number.
+- The page is cream (`#FBF8F1`) with a soft shadow under each stamp.
+
 ### Still to design
 
-8. Country stamp book
 9. Saving a reel
 10. Plan my day
 11. Friends and trips
