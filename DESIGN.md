@@ -43,7 +43,7 @@ Mood board: train-ticket rolls, illustrated postage stamps on a map, postcards w
 **Every stamp is fully illustrated, at every tier.** Art is a flat-colour scene (sky, landmark, ground, small details) in the country's tint, inside a white perforated edge, with the place name in Playfair and a value in DM Mono.
 
 - Art comes from about 25 illustrated scenes by kind of place (temple, shrine, tower, ramen, café, market, park, beach, street, bar and so on), tinted per country. Famous landmarks can get their own hand-made art.
-- **Planned (not yet collected):** an empty dashed slot with the place name. The art is revealed when you collect it.
+- **Planned (not yet collected):** the same art as a **faint pencil outline** (thin Sea lines at low strength, no colour) inside a dashed edge, with the place name. Collecting it inks the stamp in full colour.
 
 ### Rarity: the place sets the tier, the moment can bump it
 
@@ -117,9 +117,20 @@ The stamp plane flies in along its dashed path, and you pick a city on a **world
 - **List view** (also used for search results and screen readers): cities grouped by region under small-caps headers (ASIA, EUROPE, AMERICAS…). Each row shows the city stamp, the name and the country.
 - **Fly to…:** the plane follows the path to the city, then bursts into stamps for screen 3.
 
+### 3. Book opening
+
+- **Cover:** travel-poster style. A big illustrated scene of the country in its tint (for Japan, Mt. Fuji and the sun), a white title band at the bottom with the country in Playfair, and a small DM Mono line (`日本 · 0 / 24 STAMPS`). Final look to be refined from the team's reference pictures.
+- **Opening:**
+  1. After "Fly to…", the stamp plane flies onto the closed cover and shrinks into a **small stamp-plane emblem** on it. Every country book carries this mark.
+  2. The cover swings open.
+- **First page:**
+  - the city name (Playfair) with a progress count in DM Mono (`0 / 6`)
+  - planned stamps as faint pencil outlines, three per row
+  - an **"Arrived Tokyo"** vermilion date postmark stamped at a tilt in the corner
+- **Permissions:** right after the book opens, **Pon asks** in one short card for location (to collect stamps when you're there) and alerts (to nudge you when you're near a saved place). Two clear choices, never blocking. You can say no and still use "I'm here".
+
 ### Still to design
 
-3. Book opening. The plane bursts back into stamps that fly into the new country book as it opens
 4. Map
 5. Place card
 6. Stamping moment
