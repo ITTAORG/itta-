@@ -74,6 +74,16 @@ All illustration (stamps, covers, endpapers, map pages, the plane) is **painterl
 - **The final art must be drawn by a person**, either someone on the team or a commissioned illustrator (not decided yet). This file is their brief. A person drawing it also makes clear the team owns the art, which matters because the book will be sold in print.
 - The mockups made while designing only show layout and colour, not the final art.
 
+### The stamp plane: one design everywhere
+
+The plane must look **the same every time it appears**: on the welcome screen, in the Wrapped story, on the share sticker and as the cover emblem. One master drawing, reused, never redrawn per screen.
+
+- **Silhouette:** top view, pointing up, swept wings, a small tail. The same outline at every size.
+- **Made of:** overlapping postage stamps only, each with a white perforated edge, a mini painted scene and a value. Random sizes, angles within ±22°, trimmed cleanly to the silhouette, with a thin white outline around the plane.
+- **Colours:** the many-colour pastels (pink, yellow, sky, mint, coral, lilac).
+- **Personal planes:** when the plane is built from your own collected stamps (after your first trip, in Wrapped, on the sticker), each tile shows your stamp's scene, but the tile backgrounds still come from the same pastel set in the same arrangement, so it reads as the same plane.
+- **Cover emblem:** the same silhouette as a solid gold-foil shape, with no tiles at that tiny size.
+
 ### Supporting motifs
 
 Used sparingly, never competing with the stamps:
@@ -98,7 +108,7 @@ Shown **the first time only**. Returning people open straight to the map.
 4. Sign-up (below).
 5. The plane flies into "Where are you headed?" (screen 2).
 
-- **What the plane is made of:** like the ticket-plane reference, but only **postage stamps**. No tickets, postcards or stickers. It is a plane silhouette (top view, pointing up, swept wings, tail) packed edge to edge with overlapping illustrated stamps:
+- **The plane** follows *The stamp plane: one design everywhere* (Foundations). Like the ticket-plane reference, but only **postage stamps**. No tickets, postcards or stickers. It is a plane silhouette (top view, pointing up, swept wings, tail) packed edge to edge with overlapping illustrated stamps:
   - each stamp has a perforated edge, a mini scene and a value in a different currency (¥80, €2, 5 DH)
   - sizes and angles are random (±22°)
   - the stamps are trimmed cleanly to the silhouette, with a thin white outline around the plane
@@ -140,7 +150,7 @@ The stamp plane flies in along its dashed path, and you pick a city on a **world
   - A **window in a shape from the country's architecture**: a round *marumado* window for Japan, a horseshoe arch for Morocco, an onion arch for India, and so on. Inside is a painted scene of the country.
   - A **gold-foil** title: the country in Playfair, with `STAMP BOOK · 日本` in small spaced capitals underneath (the name in the local script).
   - A **pattern band** along the bottom from the country's craft: *seigaiha* waves for Japan, *zellige* tiles for Morocco, and so on.
-  - The small **stamp-plane emblem** in gold in the top corner.
+  - The small **stamp-plane emblem** in gold in the top corner (the same silhouette as the stamp plane).
 - **Opening:**
   1. After "Fly to…", the stamp plane flies onto the closed cover and shrinks into a **small stamp-plane emblem** on it. Every country book carries this mark.
   2. The cover swings open.
@@ -333,7 +343,7 @@ Clean and social, like Instagram or Snapchat. **No coloured box.**
 
 Tap **End trip** and the recap plays as **one story: your flight home**, with the stamp plane as the thread. Fun and a little nostalgic: soft film grain and slow gentle movement. **Sounds only, no music:** plane whoosh, stamp thunk, page turn (no sound when the phone is on silent). Story bars at the top; tap to move on.
 
-1. **Boarding pass:** a white ticket with "BOARDING PASS", `TYO ✈ HOME` in Playfair, and `PASSENGER @RASHA · SEAT 12A` in DM Mono. Below it, **the plane made of your own collected stamps** takes off. (Mist)
+1. **Boarding pass:** a white ticket with "BOARDING PASS", `TYO ✈ HOME` in Playfair, and `PASSENGER @RASHA · SEAT 12A` in DM Mono. Below it, **the stamp plane** (the same one as on the welcome screen, built from your own stamps) takes off. (Mist)
 2. **Flying over your trip map:** the plane crosses the painted city map along your dashed vermilion route, and each collected stamp **pops** as it passes. "12 stamps". (Sky)
 3. **Steps:** "48,210 steps walked" with a fun local comparison in Caveat ("that's 3 climbs up Mt. Fuji!"), the plane small over a mountain silhouette. (Mustard)
 4. **Out of your window:** a plane-window frame showing your **rarest stamp** against a night sky. "OUT OF YOUR WINDOW · Your rarest: Gold Seal". (Sea)
@@ -345,7 +355,7 @@ Tap **End trip** and the recap plays as **one story: your flight home**, with th
 **The share sticker** (transparent background, for stories):
 - five painted stamps scattered and overlapping at angles, with real perforations and their rarity frames (Gold Seal, First Class)
 - an Itta! postmark and wavy cancel lines rolling across them
-- the little stamp plane flying off a corner with a white dashed trail
+- the **same stamp plane** as the welcome screen, small, flying off a corner with a white dashed trail
 - a Harbour label tag with a dashed inner border: **"Tokyo, stamped."** (Playfair), `12 STAMPS · 48,210 STEPS`, `15–19 DEC 2026 · @RASHA` (DM Mono)
 - a cream **Itta!** pill in vermilion Caveat
 
