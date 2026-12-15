@@ -241,7 +241,9 @@ async function find({ link, cap, city, country, img }) {
   }
   if (r.found) { const places = await Promise.all(r.places.map(refine)); r = { ...places[0], found: true, places, searched: r.searched }; }
   const read = reel ? { site: reel.site, caption: !!reel.caption, locationTag: reel.locationTag || null, cover: !!cover } : null;
-  return { result: r, read };
+  // The cover goes back to the app (POST only) so the place card can show it as a postcard photo; the app shrinks it.
+  const coverOut = cover && cover.data.length < 2.5e6 ? `data:${cover.media_type};base64,${cover.data}` : null;
+  return { result: r, read, coverOut };
 }
 
 // GET: tells the app whether the place finder is switched on.
@@ -254,7 +256,7 @@ export async function GET(request) {
   if (!allowed((request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown')) return json({ error: 'rate_limited' }, 429);
   try {
     if (q.get('read') === '1') return json({ reel: await readReel(s(q.get('url'), 400)) });
-    return json(await find({ link: s(q.get('url'), 400), cap: s(q.get('caption'), 800), city: s(q.get('city') || 'Tokyo', 60), country: s(q.get('country') || 'Japan', 60) }));
+    return json(await find({ link: s(q.get('url'), 400), cap: s(q.get('caption'), 800), city: s(q.get('city') || 'Tokyo', 60), country: s(q.get('country') || 'Japan', 60) }).then(({ coverOut, ...x }) => x));
   } catch (e) { return json({ error: e && e.code || 'error' }, 502); }
 }
 
@@ -268,7 +270,8 @@ export async function POST(request) {
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   if (!allowed(ip)) return json({ error: 'Too many lookups, try again later', code: 'rate_limited' }, 429);
   try {
-    return json(await find({ link, cap, city, country, img }));
+    const { coverOut, ...rest } = await find({ link, cap, city, country, img });
+    return json({ ...rest, cover: coverOut || null });
   } catch (e) {
     if (e && e.code === 'rate_limited') return json({ error: 'The AI is busy', code: 'rate_limited' }, 429);
     if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) return json({ error: 'Took too long', code: 'timeout' }, 504);
