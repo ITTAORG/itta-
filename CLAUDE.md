@@ -37,7 +37,7 @@ CLAUDE.md    this file
 `index.html` is organised into commented sections, in this order:
 
 1. **Styles:** one `<style>` block per screen
-2. **Screens:** login, intro ("Where are you headed?"), book opening, permissions, home (map, Book, Friends, Profile tabs), country stamp book, sheets, place card, modals, trip recap, share
+2. **Screens:** login (stamp-plane welcome, then the passport sign-up), intro ("Where are you headed?" world map of city stamps), book opening (Pon asks for location and alerts), home (map, Book, Friends, Profile tabs), country stamp book, sheets, place card, modals, trip recap, share
 3. **Script:**
    - helpers and opening hours
    - stamp motifs (`ICON`) and per-country frame styles (`CSTYLE`)
