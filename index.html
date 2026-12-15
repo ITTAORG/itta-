@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.27</title>
+<title>Itta! App v1.28</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -322,10 +322,13 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
       <div class="view">
         <svg id="map" role="img" aria-label="City map with your stamps"></svg>
         <div class="mctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="me" aria-label="My location">◎</button></div>
-        <div class="strip" id="strip" role="list" aria-label="Your nearest saves" hidden></div>
-        <div class="rbar" id="rbar"></div>
+        <div class="msheet" id="msheet" role="region" aria-label="Your saves">
+          <div class="mattr" id="mAttr" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a></div>
+          <button class="mgrab" id="mGrab" type="button" aria-label="Show your saves" aria-expanded="false" aria-controls="strip"><i></i></button>
+          <div class="rbar" id="rbar"></div>
+          <div class="mlist" id="strip" role="list" aria-label="Your saves, nearest first"></div>
+        </div>
         <div class="coach" id="coach" hidden></div>
-        <div class="mattr" id="mAttr" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a></div>
         <div id="book" class="off"></div>
         <div id="friendsV" class="panel off" aria-label="Friends"></div>
         <div id="meV" class="panel off" aria-label="Profile"></div>
@@ -856,6 +859,51 @@ button.prow{width:100%;border:0;background:none;text-align:left;color:var(--ink)
 #camShot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--red);box-shadow:0 0 0 3px rgba(0,0,0,.25)}
 #camDone{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;width:100%;max-width:420px}#camDone[hidden]{display:none}
 #cam.viewing .cambar{display:none}
+</style>
+<style>
+/* map screen: full-bleed map, floating header and chips, one bottom sheet */
+#home.onmap .top{position:absolute;z-index:6;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);padding:6px 8px 6px 16px;border-radius:22px;background:rgba(250,247,241,.94);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 4px 18px rgba(60,40,30,.16)}
+#home.onmap .cityb small{font-size:10.5px}
+#home.onmap .cityb span{font-size:21px}
+#home.onmap .minibk svg{width:24px;height:35px}
+#home.onmap .minibk b{font-size:17px}
+#home.onmap .filt{position:absolute;z-index:5;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 80px);padding:2px 12px 8px}
+#home .filt button{border:0;background:#fff;box-shadow:0 1px 6px rgba(60,40,30,.16);font-weight:700;min-height:36px}
+#home .filt button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(46,46,46,.25)}
+#home .filt button.add{border:0;color:var(--soft)}
+#home .filt small{font-weight:600}
+#home.onmap .mctl{top:calc(env(safe-area-inset-top,0px) + 130px)}
+.mctl button{border-radius:22px!important;background:rgba(250,247,241,.96)!important;font-size:19px!important}
+@media (pointer:coarse){#zin,#zout{display:none}}
+.msheet{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(60,40,30,.16);transform:translateY(var(--my,100%));transition:transform .34s cubic-bezier(.2,.9,.25,1);touch-action:none;will-change:transform}
+.msheet.drag{transition:none}
+.msheet .mattr{position:absolute;left:auto;right:8px;top:-24px;font-size:10px}
+.mgrab{display:grid;place-items:center;height:22px;min-height:22px;border:0;background:none;padding:0;flex:none;cursor:grab}
+.mgrab i{width:38px;height:5px;border-radius:3px;background:#DCCBB5}
+.mgrab::before{content:"";position:absolute;left:0;right:0;top:0;height:44px}
+.msheet .rbar{position:relative;left:auto;right:auto;bottom:auto;box-shadow:none;background:none;border-radius:0;padding:0 14px 10px 16px;min-height:52px}
+.msheet .rbar .t{font-size:15.5px;font-weight:800}
+.msheet .rbar .t{min-width:0}.msheet .rbar .t small{font-weight:600;font-size:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msheet .rbar .go{flex:none}
+.msheet .rbar .go{display:flex;align-items:center;gap:6px;border-radius:22px;padding:0 16px 0 12px}
+.msheet .rbar .go svg{width:18px;height:21px}
+.msheet .rbar .go use{filter:brightness(0) invert(1)}
+.msheet .rbar .x{border-radius:22px}
+.mlist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 12px calc(14px + env(safe-area-inset-bottom));touch-action:pan-y;border-top:1px solid #EFE6DA}
+.mlist h4{margin:14px 6px 4px;font:800 12px "Plus Jakarta Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.mrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:64px;padding:6px;border:0;border-radius:14px;background:none;text-align:left;color:var(--ink)}
+.mrow:active,.mrow.on{background:#F3ECE2}
+.mrow svg{width:48px;height:48px}
+.mrow b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow small{display:block;color:var(--soft);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .op{color:var(--green);font-weight:700}.mrow .sh{color:#B0382A;font-weight:700}
+.mrow .d{font-size:12.5px;font-weight:700;color:var(--soft)}
+.mempty{margin:10px 6px;color:var(--soft);font-weight:600}
+/* wide screens: show the app without the fake phone frame */
+.phone{border:0!important;border-radius:28px!important;box-shadow:0 30px 70px -24px rgba(60,40,30,.45),0 0 0 1px rgba(60,40,30,.06)!important}
+.side .note{font-size:12px;opacity:.85}
+.tabbar{border-top:0!important;box-shadow:0 -1px 0 #EFE6DA}
+.tabbar .plus{width:52px!important;height:52px!important;margin:-18px auto 2px!important;font-size:30px!important;box-shadow:0 6px 14px rgba(216,90,75,.32)!important}
+@media (prefers-reduced-motion:reduce){.msheet{transition:none}}
 </style>
 <style>
 #recap{position:absolute;inset:0;z-index:15;display:none;flex-direction:column;overflow:hidden;transition:background .35s}
@@ -1697,7 +1745,7 @@ function renderSearch(q,el,onPick){
   q=q.trim().toLowerCase();let hits=ORDER.filter(k=>!q||CITIES[k].name.toLowerCase().includes(q)||CITIES[k].country.toLowerCase().includes(q));
   const more=!q&&!allDest&&hits.length>8?hits.length-8:0;if(more)hits=hits.slice(0,8);
   el.innerHTML='';
-  for(const k of hits){const c=CITIES[k],b=document.createElement('button');b.innerHTML='<i></i><span><b></b><small></small></span>'+(c.full?'<em>Full map</em>':'');b.querySelector('i').textContent=c.name[0];b.querySelector('b').textContent=c.name;b.querySelector('small').textContent=c.country;b.onclick=()=>onPick(k);el.appendChild(b)}
+  for(const k of hits){const c=CITIES[k],b=document.createElement('button');b.innerHTML='<i></i><span><b></b><small></small></span>';b.querySelector('i').textContent=c.name[0];b.querySelector('b').textContent=c.name;b.querySelector('small').textContent=c.country;b.onclick=()=>onPick(k);el.appendChild(b)}
   if(!hits.length){const s=document.createElement('span');s.className='none';s.textContent=`We don’t cover “${q}” yet. Try Tokyo, Lisbon, Sydney, Marrakech…`;el.appendChild(s)}
   if(more){const b=document.createElement('button');b.className='moreb';b.textContent=`Show all ${ORDER.length} destinations`;b.onclick=()=>{allDest=true;renderSearch('',el,onPick)};el.appendChild(b)}
 }
@@ -1876,7 +1924,7 @@ svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e
 svg.addEventListener('pointerup',e=>{clearTimeout(lp);ptr.delete(e.pointerId);const wasPinch=!!pinch;if(ptr.size<2&&pinch){pinch=null;regrab();trail.length=0}
   if(!ptr.size&&st&&moved&&!st.long){if(!wasPinch&&!fling())draw();else if(wasPinch)draw()}
   if(!ptr.size&&st){if(!moved&&!st.long){const pin=st.t.closest&&st.t.closest('.pin');
-    if(pin){lastTap=0;if(pin.dataset.cl)openCluster(pin.dataset.cl);else if(pin.dataset.fr){const [u,sid]=pin.dataset.fr.split('|');openFriendStamp(u,sid)}else if(pin.dataset.rec)openRec(pin.dataset.rec);else if(stripHas(pin.dataset.id)&&SEL!==pin.dataset.id)selectSave(pin.dataset.id,true);else openCard(pin.dataset.id)}
+    if(pin){lastTap=0;if(pin.dataset.cl)openCluster(pin.dataset.cl);else if(pin.dataset.fr){const [u,sid]=pin.dataset.fr.split('|');openFriendStamp(u,sid)}else if(pin.dataset.rec)openRec(pin.dataset.rec);else{SEL=pin.dataset.id;openCard(pin.dataset.id)}}
     else{const n=performance.now();if(n-lastTap<320&&Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1])<36){lastTap=0;zoomGlide(1/2,e.clientX,e.clientY)}else{lastTap=n;tapAt=[e.clientX,e.clientY]}}}st=null}});
 svg.addEventListener('pointercancel',e=>{clearTimeout(lp);ptr.delete(e.pointerId);if(ptr.size<2&&pinch){pinch=null;regrab()}if(!ptr.size){if(st&&moved)draw();st=null}});
 // Safari's own pinch-to-zoom would scale the whole page on top of ours.
@@ -1937,34 +1985,51 @@ function glideTo(ux,uy,nw){cancelAnimationFrame(zAnim);const r=mapRect(),w1=nw||
     // keep the target point on its eased path while the width changes
     vb.x=(from.x+from.w/2)+((to.x+to.w/2)-(from.x+from.w/2))*e-w/2;vb.y=(from.y+from.h/2)+((to.y+to.h/2)-(from.y+from.h/2))*e-h/2;
     live();if(p<1)zAnim=requestAnimationFrame(step);else{ANIM=false;draw()}};zAnim=requestAnimationFrame(step)}
-const stripLift=()=>{const el=$('strip'),rb=$('rbar');return ((el.hidden?0:el.offsetHeight)+(rb.hidden?0:rb.offsetHeight))/2};
-let stripKey='',stripIds=[],stripT=0,stripSync=false;
+// The map screen has one bottom sheet: a summary line with Plan my day, then your saves, nearest first.
+// It snaps to three heights: peek (the summary), half and full. The map keeps its centre clear of it.
+let MS=0,msDrag=null,msDragAt=0;const msJustDragged=()=>Date.now()-msDragAt<350;const MSN=['peek','half','full'];
+function msHeights(){const v=$('msheet').parentElement.clientHeight||600,top=$('home').classList.contains('onmap')?($('filt').getBoundingClientRect().bottom-$('msheet').parentElement.getBoundingClientRect().top):0;
+  const peek=Math.max(74,($('mGrab').offsetHeight||22)+($('rbar').offsetHeight||52)),full=Math.max(peek+40,v-Math.max(24,top-40));return{v,peek,half:Math.min(full,Math.max(peek+120,Math.round(v*.5))),full}}
+function msSet(i,instant){MS=Math.max(0,Math.min(2,i));const H=msHeights(),el=$('msheet');el.style.height=H.full+'px';const vis=[H.peek,H.half,H.full][MS];
+  if(instant){el.classList.add('drag');requestAnimationFrame(()=>el.classList.remove('drag'))}el.style.setProperty('--my',(H.full-vis)+'px');
+  $('mGrab').setAttribute('aria-expanded',String(MS>0));$('mGrab').setAttribute('aria-label',MS?'Hide your saves':'Show your saves');$('strip').inert=MS===0}
+const msVisible=()=>{const el=$('msheet');if(el.hidden||el.style.visibility==='hidden')return 0;const H=msHeights();return [H.peek,H.half,H.full][MS]};
+const stripLift=()=>{if(!$('home').classList.contains('onmap'))return 0;const v=$('msheet').parentElement.getBoundingClientRect(),top=$('filt').getBoundingClientRect().bottom-v.top;return (Math.min(msVisible(),v.height*.6)-top)/2};
+$('mGrab').onclick=()=>{if(msJustDragged())return;msSet(MS?0:1)};
+{const el=$('msheet');
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('.mlist'))return;if(e.target.closest('.rbar button,.mattr a'))return;const H=msHeights();msDrag={y:e.clientY,start:H.full-[H.peek,H.half,H.full][MS],H,moved:false,id:e.pointerId}},{passive:true});
+  el.addEventListener('pointermove',e=>{if(!msDrag||e.pointerId!==msDrag.id)return;const dy=e.clientY-msDrag.y;if(!msDrag.moved&&Math.abs(dy)<6)return;if(!msDrag.moved){msDrag.moved=true;el.classList.add('drag');try{el.setPointerCapture(e.pointerId)}catch(_){}}
+    const H=msDrag.H,y=Math.max(0,Math.min(H.full-H.peek+30,msDrag.start+dy));el.style.setProperty('--my',y+'px')});
+  const end=e=>{if(!msDrag)return;const d=msDrag;el.classList.remove('drag');if(d.moved){const H=d.H,vis=H.full-(d.start+(e.clientY-d.y)),fast=(e.clientY-d.y);
+      const pts=[H.peek,H.half,H.full];let i=pts.reduce((b,p,k)=>Math.abs(p-vis)<Math.abs(pts[b]-vis)?k:b,0);if(Math.abs(fast)>60&&i===MS)i=MS+(fast<0?1:-1);msDragAt=Date.now();msSet(i)}
+    msDrag=null};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+// pull the list down from its top to shrink the sheet
+{let y0=null;const L=$('strip');L.addEventListener('touchstart',e=>{y0=L.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+  L.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>70&&L.scrollTop<=0){y0=null;msSet(MS-1)}},{passive:true})}
+new ResizeObserver(()=>msSet(MS,true)).observe($('msheet').parentElement);
+let stripKey='',stripIds=[];
 function stripList(){if(!CITY)return[];const o=S.you&&inCity({lat:S.you[0],lng:S.you[1]})?S.you:[CITY.lat,CITY.lng];
-  return S.ghosts.filter(g=>g.known&&!g.visited&&inCity(g)&&vis(g)&&(!S.openNow||(h=>h.open||h.unknown)(hrs(g)))).map(g=>({g,d:dist(o[0],o[1],g.lat,g.lng)})).sort((a,b)=>a.d-b.d).slice(0,15)}
+  return S.ghosts.filter(g=>g.known&&!g.visited&&inCity(g)&&vis(g)&&(!S.openNow||(h=>h.open||h.unknown)(hrs(g)))).map(g=>({g,d:dist(o[0],o[1],g.lat,g.lng)})).sort((a,b)=>a.d-b.d)}
 const stripHas=id=>stripIds.includes(id);
+function mRow(g,d,hasYou){const h=hrs(g),b=document.createElement('button');b.type='button';b.className='mrow'+(g.id===SEL?' on':'');b.dataset.id=g.id;b.setAttribute('role','listitem');
+  b.innerHTML=stamp(g,g.visited,g.visited?rotOf(g):0)+'<span><b></b><small></small></span><span class="d"></span>';b.querySelector('b').textContent=g.name;const sm=b.querySelector('small');
+  const parts=[g.area].filter(Boolean);sm.textContent=parts.join('')+(parts.length&&(!g.visited&&!h.unknown)?' · ':'');
+  if(g.visited){sm.textContent=[g.area,'Collected '+rel(g.visitedAt)].filter(Boolean).join(' · ')}
+  else if(!h.unknown){const st=document.createElement('span');st.className=h.open&&!h.soon?'op':'sh';st.textContent=h.open?(h.soon?'Closes soon':'Open now'):'Closed now';sm.appendChild(st)}
+  b.querySelector('.d').textContent=d==null?'':hasYou?mins(d)+' min':fmtD(d);
+  b.setAttribute('aria-label',`${g.name}, ${sm.textContent}${d!=null?', '+(hasYou?mins(d)+' minute walk':fmtD(d)+' away'):''}`);
+  b.onclick=()=>{SEL=g.id;msSet(0);openCard(g.id)};return b}
 function renderStrip(){const el=$('strip');if(!CITY)return;const L=stripList(),hasYou=!!(S.you&&inCity({lat:S.you[0],lng:S.you[1]}));
-  const key=L.map(o=>o.g.id+':'+(hasYou?Math.round(o.d/50):'')+':'+hrs(o.g).label).join('|');
-  if(key===stripKey)return;setStripBottom();stripKey=key;stripIds=L.map(o=>o.g.id);el.hidden=!L.length;if(!L.length){el.innerHTML='';return}
-  const keep=el.scrollLeft;el.innerHTML='';
-  for(const {g,d} of L){const h=hrs(g),b=document.createElement('button');b.className='sc'+(g.id===SEL?' on':'');b.dataset.id=g.id;b.setAttribute('role','listitem');
-    b.innerHTML=stamp(g,false,0)+'<span><b></b><small></small></span>';b.querySelector('b').textContent=g.name;
-    const sm=b.querySelector('small');const st=document.createElement('span');st.className=h.open&&!h.soon?'op':h.unknown?'':'sh';st.textContent=h.unknown?'':h.open?(h.soon?'Closes soon':'Open now'):'Closed now';
-    sm.textContent=(hasYou?mins(d)+' min walk · ':(g.area?g.area+' · ':''));sm.appendChild(st);
-    b.setAttribute('aria-label',`${g.name}, ${sm.textContent}. Open`);b.onclick=()=>openCard(g.id);el.appendChild(b)}
-  el.scrollLeft=keep}
-// Swiping the strip moves the map to that card's place.
-function stripSettled(){clearTimeout(stripT);if(stripSync){stripSync=false;return}const el=$('strip'),mid=el.scrollLeft+el.clientWidth/2;let best=null,bd=1e9;
-  for(const c of el.children){const cm=c.offsetLeft+c.offsetWidth/2,d=Math.abs(cm-mid);if(d<bd){bd=d;best=c}}if(best&&best.dataset.id!==SEL)selectSave(best.dataset.id,false)}
-// Move the map once the swipe has come to rest (scrollend where the browser has it, otherwise a short pause).
-if('onscrollend' in window)$('strip').addEventListener('scrollend',stripSettled);
-else $('strip').addEventListener('scroll',()=>{clearTimeout(stripT);stripT=setTimeout(stripSettled,220)},{passive:true});
-$('strip').addEventListener('pointerdown',()=>{if(ANIM){cancelAnimationFrame(zAnim);ANIM=false;draw()}},{passive:true});
-function selectSave(id,fromPin){const g=S.ghosts.find(x=>x.id===id);if(!g)return;SEL=id;
-  const el=$('strip');el.querySelectorAll('.sc').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
-  if(fromPin){const c=el.querySelector(`[data-id="${CSS.escape(id)}"]`);if(c){stripSync=true;c.scrollIntoView({behavior:RM.matches?'auto':'smooth',inline:'center',block:'nearest'})}}
-  const [x,y]=P(g.lat,g.lng);glideTo(x,y,null)}
-function setStripBottom(){const rb=$('rbar'),b=(rb.hidden?12:(rb.offsetHeight||56)+20)+'px',el=$('strip');if(el.style.bottom!==b)el.style.bottom=b}
-new ResizeObserver(setStripBottom).observe($('rbar'));
+  const got=S.ghosts.filter(g=>g.visited&&inCity(g)&&vis(g)).sort((a,b)=>b.visitedAt-a.visitedAt);
+  const key=L.map(o=>o.g.id+':'+(hasYou?Math.round(o.d/50):'')+':'+hrs(o.g).label).join('|')+'#'+got.map(g=>g.id).join(',')+SEL;
+  if(key===stripKey)return;stripKey=key;stripIds=L.map(o=>o.g.id);const keep=el.scrollTop;el.innerHTML='';
+  if(L.length){const h=document.createElement('h4');h.textContent=S.openNow?'Open now, nearest first':'To visit, nearest first';el.appendChild(h);for(const {g,d} of L)el.appendChild(mRow(g,d,hasYou))}
+  else{const p=document.createElement('p');p.className='mempty';p.textContent=S.openNow?'None of your saves here are open right now.':`Nothing to visit in ${CITY.name} yet. Tap + to save a reel, or tap an idea pin on the map.`;el.appendChild(p)}
+  if(got.length){const h=document.createElement('h4');h.textContent=`Collected in ${CITY.name}`;el.appendChild(h);for(const g of got)el.appendChild(mRow(g,null,false))}
+  el.scrollTop=keep;routeBar()}
+function selectSave(id){const g=S.ghosts.find(x=>x.id===id);if(!g)return;SEL=id;$('strip').querySelectorAll('.mrow').forEach(c=>c.classList.toggle('on',c.dataset.id===id));const [x,y]=P(g.lat,g.lng);glideTo(x,y,null)}
+function setStripBottom(){}
 function nearName(la,lo){let best=null,bd=1e12;for(const l of LABELS){const d=dist(la,lo,l.lat,l.lng);if(d<bd){bd=d;best=l.n}}return best?(bd<700?best:'near '+best):CITY.name}
 function openPress(la,lo){press={la,lo,name:nearName(la,lo)};$('prTitle').textContent='This spot';$('prSub').textContent=press.name.charAt(0).toUpperCase()+press.name.slice(1)+' · '+CITY.name;sheet('sPress');try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}}
 $('prHere').onclick=()=>{if(!press)return;const pr=press;press=null;sheet(null);setYou(pr.la,pr.lo,'manual');toast('Got it. That’s your spot for now.')};
@@ -1983,16 +2048,17 @@ function routeBar(){
   if(DIR&&DIR.shown&&S.route){const left=dirLeft(),R=DIR.res,next=left[0],M=MODE[DIR.mode];
     const main=DIR.kind==='plan'?(next?`Next: ${next.name}`:'Day plan'):`${R?fmtT(R.time)+' '+M.w:'On your way'} to ${S.route.name}`;
     const sub=DIR.kind==='plan'?`Stop ${DIR.stops.length-left.length+1} of ${DIR.stops.length}`+(R?` · ${fmtT(R.time)} ${M.w} in all`:''):R?`${fmtD(R.distance)}`+(onWayN()?` · ${onWayN()} ${onWayN()===1?'save':'saves'} on the way`:''):DIR.from?'Straight-line guess':'Set your spot to see the time';
-    b.innerHTML=`<div class="t"></div><button class="go" data-a="dir">Details</button><button class="x" data-a="clear" aria-label="End directions">✕</button>`;
+    b.dataset.k='';b.innerHTML=`<div class="t"></div><button class="go" data-a="dir">Details</button><button class="x" data-a="clear" aria-label="End directions">✕</button>`;
     b.querySelector('.t').innerHTML=esc(main)+`<small>${esc(sub)}</small>`;return}
   // Exploring is the point (nearby alerts do the work), so the bar offers Plan my day, and ✕ hides it for today.
   if(S.route){S.route=null;save();draw()} // a route left over from the old "Where are you going?"
-  const hide=S.planHide===todayKey();b.hidden=hide;if(hide)return;
-  const n=S.ghosts.filter(g=>g.known&&!g.visited&&inCity(g)).length;
-  b.innerHTML=`<svg class="rpon" width="30" height="35" aria-hidden="true"><use href="#pon"/></svg><div class="t"></div><button class="go" data-a="plan">Plan</button><button class="x" data-a="hide" aria-label="Hide Plan my day for today">✕</button>`;
-  b.querySelector('.t').innerHTML='Plan my day'+`<small>${esc(n>1?`${n} saves · Pon picks the order`:n?'1 save to visit':'Save a few reels, then plan a walk')}</small>`}
+  b.hidden=false;const L=stripList(),n=L.length,hasYou=!!(S.you&&inCity({lat:S.you[0],lng:S.you[1]})),open=L.filter(o=>{const h=hrs(o.g);return h.open&&!h.unknown}).length;
+  const title=n?`${n} ${n===1?'place':'places'} to visit`:`Explore ${CITY.name}`,sub=n?[open?`${open} open now`:'',hasYou?`closest ${mins(L[0].d)} min`:''].filter(Boolean).join(' · ')||'Pull up to see them':'Save reels to fill your map';
+  const key=title+'|'+sub+'|'+n;if(b.dataset.k===key&&b.querySelector('.go,.t'))return;b.dataset.k=key;
+  b.innerHTML=`<div class="t"></div>`+(n?`<button class="go" data-a="plan" aria-label="Plan my day"><svg aria-hidden="true"><use href="#pon"/></svg>Plan my day</button>`:'');
+  b.querySelector('.t').innerHTML=esc(title)+`<small>${esc(sub)}</small>`}
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-$('rbar').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a==='plan')openPlan();else if(a==='hide'){S.planHide=todayKey();save();routeBar();toast('Hidden for today. Plan my day is also under the + button.')}else if(a==='dir'){renderDir();sheet('sDir')}else if(a==='clear'){if(DIR){dirEnd();return}S.route=null;save();draw();routeBar()}};
+$('rbar').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a){if(!msJustDragged())msSet(MS?0:1);return}if(a==='plan')openPlan();else if(a==='hide'){S.planHide=todayKey();save();routeBar();toast('Hidden for today. Plan my day is also under the + button.')}else if(a==='dir'){renderDir();sheet('sDir')}else if(a==='clear'){if(DIR){dirEnd();return}S.route=null;save();draw();routeBar()}};
 function row(g,right,small,cls){const b=document.createElement('button');b.className='row';b.innerHTML=stamp(g,g.visited,0)+'<span><b></b><small></small></span><span class="d"></span>';b.querySelector('b').textContent=g.name;const s=b.querySelector('small');s.textContent=small;if(cls)s.className=cls;b.querySelector('.d').textContent=right;b.onclick=()=>openCard(g.id);return b}
 
 /* ---------- directions: real routes (Vercel site), Google / Apple Maps hand-off, plan my day ---------- */
@@ -2295,7 +2361,7 @@ function renderBook(){
     B.appendChild(sec)}
 }
 let curView='map';
-function view(v){curView=v;for(const [id,k] of [['vMap','map'],['vBook','book'],['vFriends','friends'],['vMe','me']])$(id).setAttribute('aria-pressed',String(v===k));$('book').classList.toggle('off',v!=='book');$('friendsV').classList.toggle('off',v!=='friends');$('meV').classList.toggle('off',v!=='me');['map','rbar','mAttr'].forEach(i=>$(i).style.visibility=v==='map'?'visible':'hidden');document.querySelector('.mctl').style.visibility=v==='map'?'visible':'hidden';$('filt').hidden=!(v==='map'||v==='book');coachRender();if(v==='book'){if(bookDirty)renderBook()}else if(v==='map')draw();else if(v==='friends')renderFriends();else renderMe();idlePre()}
+function view(v){curView=v;for(const [id,k] of [['vMap','map'],['vBook','book'],['vFriends','friends'],['vMe','me']])$(id).setAttribute('aria-pressed',String(v===k));$('book').classList.toggle('off',v!=='book');$('friendsV').classList.toggle('off',v!=='friends');$('meV').classList.toggle('off',v!=='me');$('home').classList.toggle('onmap',v==='map');['map','msheet'].forEach(i=>$(i).style.visibility=v==='map'?'visible':'hidden');if(v==='map')requestAnimationFrame(()=>msSet(MS,true));document.querySelector('.mctl').style.visibility=v==='map'?'visible':'hidden';$('filt').hidden=!(v==='map'||v==='book');coachRender();if(v==='book'){if(bookDirty)renderBook()}else if(v==='map')draw();else if(v==='friends')renderFriends();else renderMe();idlePre()}
 let preT=0;function idlePre(){if(preT)return;const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),200));const step=dl=>{preT=0;if(!$('home').classList.contains('on'))return;const jobs=[[curView!=='book'&&bookDirty,renderBook],[curView!=='friends'&&(frDirty||!$('friendsV').childElementCount),()=>renderFriends()],[curView!=='me'&&(meDirty||!$('meV').childElementCount),()=>renderMe()]];const j=jobs.find(x=>x[0]);if(!j)return;if(dl.timeRemaining()<6){preT=ric(step,{timeout:3000});return}try{j[1]()}catch(_){}preT=ric(step,{timeout:3000})};preT=ric(step,{timeout:3000})}
 $('vMap').onclick=()=>view('map');$('vBook').onclick=()=>view('book');$('vFriends').onclick=()=>view('friends');$('vMe').onclick=()=>view('me');
 
@@ -2331,10 +2397,10 @@ $('miniBk').onclick=()=>openBk(CITY.country);
 /* ---------- coach marks ---------- */
 let coachHidden=false;
 function coachRender(){const c=$('coach');const onMap=$('vMap').getAttribute('aria-pressed')==='true';
-  if(!S.onboarded||tourOn||coachHidden||!onMap||S.coach>=2){c.hidden=true;$('rbar').style.visibility=onMap?'visible':'hidden';return}
+  if(!S.onboarded||tourOn||coachHidden||!onMap||S.coach>=2){c.hidden=true;$('msheet').style.visibility=onMap?'visible':'hidden';return}
   if(S.coach===0)c.innerHTML=`<b>Share your first reel</b><p>Saw a place on TikTok or Instagram? Tap Share, then Itta!, and it lands in your ${esc(CITY.country)} book as a planned stamp.</p><div class="r"><button class="no" data-c="later">Later</button><button class="go" data-c="try">Show me</button></div><span class="arrow" aria-hidden="true">▼</span>`;
   else c.innerHTML=`<b>That’s a planned stamp</b><p>When you get there, open it and tap I’m here to collect it. With alerts on, we’ll nudge you when you’re close.</p><div class="r"><button class="go" data-c="done">Got it</button></div>`;
-  c.hidden=false;$('rbar').style.visibility='hidden'}
+  c.hidden=false;$('msheet').style.visibility='hidden'}
 $('coach').onclick=e=>{const a=e.target.closest('button')?.dataset.c;if(a==='later'){coachHidden=true;coachRender()}else if(a==='try')openShare();else if(a==='done'){S.coach=2;save();coachRender()}};
 
 /* ---------- trip recap: a story about your trip ---------- */
@@ -3074,6 +3140,7 @@ var tourOn=false,tI=0;
 const TOUR=[
  {el:()=>$('cityB'),t:'Your trip',p:'This is where you’re headed. Tap it any time to switch cities and open another country’s book.'},
  {el:()=>document.querySelector('#home .view'),pad:-8,inside:true,t:'Your city map',p:'Dashed pins are your planned stamps. Pins with a little + are ideas: tap one to save it. Long-press anywhere to mark where you are.'},
+ {el:()=>$('msheet'),pad:0,t:'Your saves',p:'Pull this up to see every place you saved, nearest first. Plan my day lets Pon pick a walking route.'},
  {el:()=>$('share'),round:true,t:'Save a reel',p:'Tap + to paste a TikTok or Instagram link, or try an example reel to see how it works.'},
  {el:()=>$('miniBk'),t:'Your stamp book',p:'How many stamps you’ve collected in this country. Tap it to flip through the pages.'},
  {el:()=>$('vBook'),t:'Book tab',p:'Ideas for this city, all your country books, and End trip for a story-style recap.'},
