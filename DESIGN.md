@@ -207,9 +207,27 @@ On a **Mist paper** background, with the place's stamp centred as a pencil outli
 - With reduced motion, the stamp simply appears inked with its postmark, with no hop or squish.
 - **Itta! moment photos** are offered after every stamp, not only on trips. On a joint trip they go to the trip as before. Otherwise you choose each time: **Private** (only in your book) or **Friends**.
 
+### 
+Top to bottom, on Mist:
+
+1. **"Your books"** in Playfair.
+2. **The current trip** on a white card:
+   - the small cover
+   - "ON NOW" (Harbour small caps) and "Tokyo trip"
+   - "3 of 11 stamps · 4.2 km"
+   - a Sage progress bar
+   - **End trip** (starts the Wrapped recap)
+3. **Your shelf:** country books **standing as spines** on a light wooden shelf.
+   - Each spine is in the country's cloth colour, with the name in gold running down it, two thin gold rules, and the stamp-plane emblem at the bottom. Spines vary slightly in height.
+   - Tapping a spine pulls the book out and opens it (screen 8).
+   - A dashed "+" spine at the end starts a new trip.
+4. **Print your book:** for finished trips, a card showing the cover and "Print your Morocco book · A5 hardcover".
+5. **Ideas for this city:** a short row of Pon's picks to save.
+
+The long list of every stamp grouped by area is removed. Stamps live inside each country book.
+
 ### Still to design
 
-7. Book tab
 8. Country stamp book
 9. Saving a reel
 10. Plan my day
