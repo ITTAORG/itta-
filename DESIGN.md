@@ -76,7 +76,13 @@ All illustration (stamps, covers, endpapers, map pages, the plane) is **painterl
 
 ### Supporting motifs
 
-Used sparingly, decided screen by screen: postmark waves and date circles, ticket notches and barcodes, diamond dividers, star rows, paper grain. To be confirmed in context.
+Used sparingly, never competing with the stamps:
+
+- **Postmarks:** a circle date stamp plus wavy cancel lines, in Sea or Vermilion ink. Used on collected stamps, "Arrived Tokyo", "Issued", achievements, the trip personality and the day ticket.
+- **Ticket notches and perforated tear lines:** only on the day ticket and the Wrapped boarding pass.
+- **Paper grain:** on the map, and as film grain in Wrapped.
+- **The stamp plane:** the welcome flight, the emblem on every book cover, Wrapped and the share sticker.
+- **Not used:** stickers, tape, barcodes, diamond dividers and star rows.
 
 ## Screens
 
