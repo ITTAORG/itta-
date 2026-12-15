@@ -11,7 +11,7 @@ Status: **design complete, not built yet.** Foundations and all 13 screens are a
 
 ## The idea in one line
 
-A collectible travel stamp book. **Stamps are always the hero.** Tickets, postmarks, postcards and stickers are the supporting cast that make it feel like real travel paper, never the main show.
+A collectible travel stamp book. **Stamps are always the hero.** Postmarks, tickets and postcards are the supporting cast that make it feel like real travel paper, never the main show.
 
 Mood board: train-ticket rolls, illustrated postage stamps on a map, postcards with scalloped edges, landmark line drawings, coffee labels with stamp frames, sticker collages. Bold flat colour, perforated edges, postmarks, barcodes.
 
@@ -44,7 +44,7 @@ Mood board: train-ticket rolls, illustrated postage stamps on a map, postcards w
 
 ### Stamps
 
-**Every stamp is fully illustrated, at every tier.** Art is a flat-colour scene (sky, landmark, ground, small details) in the country's tint, inside a white perforated edge, with the place name in Playfair and a value in DM Mono.
+**Every stamp is fully illustrated, at every tier.** Art is a hand-painted scene (sky, landmark, ground, small details) in the country's tint (see Art style), inside a white perforated edge, with the place name in Playfair and a value in DM Mono.
 
 - Art comes from about 25 illustrated scenes by kind of place (temple, shrine, tower, ramen, café, market, park, beach, street, bar and so on), tinted per country. Famous landmarks can get their own hand-made art.
 - **Planned (not yet collected):** the same art as a **faint pencil outline** (thin Sea lines at low strength, no colour) inside a dashed edge, with the place name. Collecting it inks the stamp in full colour.
@@ -104,7 +104,7 @@ Shown **the first time only**. Returning people open straight to the map.
   - the stamps are trimmed cleanly to the silhouette, with a thin white outline around the plane
 - **Personal:** for new people the plane uses generic world stamps. Once someone has collected stamps, the plane is built from **their own stamps**, which also works for the recap.
 - The plane is **only for the welcome flight**. It is not the logo or app icon.
-- Plane colour: to be confirmed (many-colour pastels like the reference, or Harbour colours).
+- **Plane colour:** many-colour pastels like the reference (pink, yellow, sky, mint, coral, lilac), each stamp with a white perforated edge.
 - With reduced motion turned on, show the finished plane with no flight, and use simple fades between steps.
 
 **Sign-up: passport page (simple).** A passport page on Sea navy with:
@@ -116,8 +116,6 @@ Shown **the first time only**. Returning people open straight to the map.
 Button: "Issue my passport". No extra fields and no decorative code lines.
 
 **Log in.** "I have an account" opens the same passport page titled "Welcome back", with just username and password. One look for both.
-
-- **Plane colour:** many-colour pastels like the reference (pink, yellow, sky, mint, coral, lilac), each stamp with a white perforated edge.
 
 ### 2. Where are you headed?
 
@@ -166,7 +164,8 @@ The opening spread and the trip map page are also the **first pages of the book 
 
 Print notes: CMYK-safe colours, 3 mm bleed, art at 300 dpi or larger, no text inside the 10 mm safe margin.
 
-### 
+### 4. Map
+
 Layout as built in v1.28:
 - a full-screen map
 - a floating city card (city name, stamp count)
@@ -188,7 +187,8 @@ All restyled in Harbour.
   - The stamp art itself appears on the place card and in the book, not on the map.
 - **Friends' stamps** appear on the map **only during a joint trip**, with the friend's avatar.
 
-### 
+### 5. Place card
+
 A **postcard**: the reason you saved the place comes first.
 
 - **Top:** the cover photo from the reel, full width (about 45% of the card). The place's stamp sits on the photo's bottom-right corner, tilted about 5°: a pencil outline if planned, full colour with its postmark if collected.
@@ -204,7 +204,8 @@ A **postcard**: the reason you saved the place comes first.
   - Directions and Share, side by side underneath
 - When collected, the main button becomes the date and time collected, and the stamp shows its postmark.
 
-### 
+### 6. Stamping moment
+
 **Pon stamps it.** Pon stays exactly as drawn today (ink body with the face on it, round handle on top) because Pon already *is* a rubber stamp; its base is the vermilion ink pad.
 
 On a **Mist paper** background, with the place's stamp centred as a pencil outline:
@@ -218,7 +219,8 @@ On a **Mist paper** background, with the place's stamp centred as a pencil outli
 - With reduced motion, the stamp simply appears inked with its postmark, with no hop or squish.
 - **Itta! moment photos** are offered after every stamp, not only on trips. On a joint trip they go to the trip as before. Otherwise you choose each time: **Private** (only in your book) or **Friends**.
 
-### 
+### 7. Book tab
+
 Top to bottom, on Mist:
 
 1. **"Your books"** in Playfair.
@@ -255,7 +257,8 @@ The same pages in the app and in print (A5 proportion, 148 × 210).
   - **Footer:** `JAPAN · 3` page number.
 - The page is cream (`#FBF8F1`) with a soft shadow under each stamp.
 
-### 
+### 9. Saving a reel
+
 Opened from **+**, or straight from the TikTok or Instagram share menu. A white bottom sheet with three steps:
 
 1. **Paste:**
@@ -274,7 +277,8 @@ Opened from **+**, or straight from the TikTok or Instagram share menu. A white 
    - **Several places in one reel:** a checklist of pencil stamps. Tick the ones you want, then add them all at once.
 4. **After adding:** the pencil stamp shrinks and **flies into the book counter** (which bumps), the sheet closes, and the new **pin drops on the map** with a small bounce.
 
-### 
+### 10. Plan my day
+
 1. **Pick (checklist):** "Plan my day" (Playfair), "Tick places. Pon picks the order."
    - **Your saves** on a white card: a checkbox, a pencil-outline stamp, the name, and the walk time plus open status.
    - **Pon's picks** in their own **Sky-blue section** headed by Pon and "Pon's picks · Local spots near your route".
@@ -309,7 +313,8 @@ Opened from **+**, or straight from the TikTok or Instagram share menu. A white 
   - After the trip: group awards and the group sticker, as built in v1.27
 - **A friend's profile:** the same clean layout as your own profile (screen 12): avatar, stats, best stamps, achievements, and **their bookshelf**. Tap a spine to flip through their collected stamps (only collected stamps, as the privacy rules say).
 
-### 
+### 12. Profile
+
 Clean and social, like Instagram or Snapchat. **No coloured box.**
 
 - **Top bar:** @username (Plus Jakarta Sans 800) on the left, a **settings gear** on the right.
