@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.33</title>
+<title>Itta! App v1.34</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -697,6 +697,7 @@ textarea.f{min-height:64px;resize:vertical}
 .alert .hd{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--soft)}
 .alert h3{margin:6px 0 2px;font:700 19px "Playfair Display",Georgia,serif}
 .alert h3.warn{color:var(--red)}
+#arrive .r{display:grid;grid-template-columns:auto 1fr;gap:8px}#arrive .r .btn{white-space:nowrap;padding:0 16px}
 .alert p{margin:0 0 10px;font-weight:700}
 .alert .r{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:8px}.alert .r .btn{min-height:46px}
 .buzz{animation:buzz .45s 3}@keyframes buzz{25%{rotate:-1.5deg}75%{rotate:1.5deg}}
@@ -876,6 +877,12 @@ button.prow{width:100%;border:0;background:none;text-align:left;color:var(--ink)
 .sgrid svg{width:100%;aspect-ratio:1}
 </style>
     <!-- NEARBY ALERT -->
+    <div class="alert" id="arrive" role="alertdialog" aria-labelledby="arH" aria-describedby="arP">
+      <div class="hd"><svg width="18" height="21" aria-hidden="true"><use href="#pon"/></svg>Pon · just now</div>
+      <h3 id="arH">Are you here?</h3>
+      <p id="arP"></p>
+      <div class="r"><button class="btn lite" id="arNo" type="button">Not now</button><button class="btn" id="arYes" type="button">Yes, stamp it</button></div>
+    </div>
     <div class="alert" id="alert" role="alert">
       <div class="hd"><svg width="18" height="21" aria-hidden="true"><use href="#pon"/></svg>ITTA! · now</div>
       <h3 id="aHead">A stamp is waiting nearby</h3>
@@ -1260,7 +1267,7 @@ a.btn{display:grid;place-items:center;text-decoration:none}
       <div class="gslides" id="gSlides" tabindex="0">
         <article class="gs" aria-label="1 of 4"><div class="gart g1" id="ga1" aria-hidden="true"></div><h2 class="h1">Welcome to Itta!</h2><p>“Itta!” is Japanese for <b>“I went!”</b>. Turn the places you save into stamps you actually go and collect.</p></article>
         <article class="gs" aria-label="2 of 4"><div class="gart g2" id="ga2" aria-hidden="true"></div><h2 class="h1">Save places from reels</h2><p>Spot somewhere on TikTok or Instagram? Tap <b>Share → Itta!</b>, or paste the link with the <b>+</b> button. It lands in your book as a <b>planned stamp</b>.</p></article>
-        <article class="gs" aria-label="3 of 4"><div class="gart g3" id="ga3" aria-hidden="true"></div><h2 class="h1">Go there, stamp it</h2><p>When you arrive, open the stamp and tap <b>I’m here</b>. We ink it into your book. Go at sunrise or after dark for <b>rare</b> stamps.</p></article>
+        <article class="gs" aria-label="3 of 4"><div class="gart g3" id="ga3" aria-hidden="true"></div><h2 class="h1">Go there, stamp it</h2><p>When you arrive with Itta! open, Pon asks if you’re there and checks your location before inking the stamp. You can also tap <b>I’m here</b>. Go at sunrise or after dark for rarer stamps.</p></article>
         <article class="gs" aria-label="4 of 4"><div class="gart g4" id="ga4" aria-hidden="true"></div><h2 class="h1">A book for every country</h2><p>Fill the pages, finish whole areas, then end your trip for a <b>recap</b> you can share with friends.</p></article>
       </div>
       <div class="gfoot"><div class="gdots" id="gDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button class="btn" id="gNext">Next</button></div>
@@ -1418,8 +1425,8 @@ const RKEYS=['common','rare','epic','ultra'],RNAME={common:'Standard',rare:'Firs
 let PICK_ID=null;
 function placeTier(g){if(g.season)return 3;if(g.gem)return 2;if(g.local)return 1;if(!PICK_ID){PICK_ID={};for(const k in PICKS)for(const r of PICKS[k])PICK_ID[r.id]=r}
   const r=g.recId&&PICK_ID[g.recId];return r&&!r.popular?1:0}
-const rarity=g=>!g.visited?null:RKEYS[Math.min(3,placeTier(g)+(g.moment||g.together?1:0))];
-function rarityText(g){const r=rarity(g);if(!r)return'';const m=g.moment?MOMENT[g.moment]:g.together?'Together':'';return `${RNAME[r]} · ${PLACE_KIND[placeTier(g)]}${m?', '+m.toLowerCase():''}`}
+const rarity=g=>!g.visited?null:g.verified===false?'common':RKEYS[Math.min(3,placeTier(g)+(g.moment||g.together?1:0))];
+function rarityText(g){const r=rarity(g);if(!r)return'';if(g.verified===false)return 'Standard · self check-in';const m=g.moment?MOMENT[g.moment]:g.together?'Together':'';return `${RNAME[r]} · ${PLACE_KIND[placeTier(g)]}${m?', '+m.toLowerCase():''}`}
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function todInk(g){if(!g.visitedAt)return g.ink||INK[0];const h=new Date(g.visitedAt).getHours();return h>=5&&h<8?'#C8607A':h>=17&&h<20?'#B8743A':(h>=20||h<5)?'#34406B':(g.ink||INK[0])}
 // A postage stamp (see DESIGN.md › Stamps): white perforated edge, a scene in the country's colours with the
@@ -2124,7 +2131,7 @@ function drawYou(mode){if(!mYou)return;const p=youLive||S.you;if(!p||!CITY||!inC
   halo.setAttribute('r',acc);halo.setAttribute('stroke-width',s*.03);dot.setAttribute('r',r);dot.setAttribute('stroke-width',r*.38);
   if(mode==='size'&&g.style.transform)return;const [x,y]=P(p[0],p[1]);
   g.style.transition=mode==='move'&&!RM.matches?'transform .9s linear':'none';g.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`}
-function setYou(la,ln,src,acc){if(acc)youAcc=acc;const onMap=$('home').classList.contains('on');
+function setYou(la,ln,src,acc){if(acc)youAcc=acc;if(src==='gps')arrivalTick(la,ln,acc);const onMap=$('home').classList.contains('on');
   if(S.you){const d=dist(S.you[0],S.you[1],la,ln);if(src==='gps'&&S.youSrc==='gps'&&d<8){youLive=[la,ln];if(onMap)drawYou('move');if(followOpen)followFix();return}S.walked=(S.walked||0)+Math.min(d,50000);
     if(src==='gps'&&S.youSrc==='gps'&&lastFix){const sec=(Date.now()-lastFix)/1000;if(d<300&&d/Math.max(sec,1)<2.5)S.steps=(S.steps||0)+Math.round(d/STRIDE)}}
   if(src==='gps')lastFix=Date.now();S.you=[la,ln];S.youSrc=src;youLive=null;save();if(src==='gps')setTimeout(followFix,0);
@@ -2588,7 +2595,7 @@ function checkNear(){
     if(g.visited||d>500||alerted.has(g.id))continue;
     if(!hrs(g).open){if(!noted.has(g.id)){noted.add(g.id);toast(`${g.name} is close but closed now`)}continue}
     near.push([d,g])}
-  if(!near.length||$('alert').classList.contains('on'))return;near.sort((a,b)=>a[0]-b[0]);const [d,g]=near[0];near.forEach(([,x])=>alerted.add(x.id));aG=g;
+  if(!near.length||$('alert').classList.contains('on')||$('arrive').classList.contains('on'))return;near.sort((a,b)=>a[0]-b[0]);const [d,g]=near[0];near.forEach(([,x])=>alerted.add(x.id));aG=g;
   S.alerts.push({id:'a'+Date.now().toString(36),ghost:g.id,t:Date.now()});save();
   const h=hrs(g),bl=S.ghosts.filter(x=>ctry(x)===ctry(g));
   $('aHead').textContent=h.soon?`Go now, it closes in ${h.left} min`:'A stamp is waiting nearby';$('aHead').classList.toggle('warn',!!h.soon);
@@ -2598,6 +2605,43 @@ function checkNear(){
 }
 $('aLater').onclick=()=>$('alert').classList.remove('on');
 $('aOpen').onclick=()=>{$('alert').classList.remove('on');if(aG)openCard(aG.id)};
+
+/* ---------- GPS check-in: Pon asks when you arrive, then GPS checks before the stamp is inked ----------
+   A website can only see your location while it's open. So: while Itta! is open and you stay about a minute at a planned
+   stamp, Pon asks "Are you at …?"; when you come back to the app, Pon asks straight away if you're at one. Saying yes takes a
+   fresh GPS reading, and only a match inks a verified stamp. Location is used live and never stored: the stamp keeps only
+   whether GPS confirmed it (verified true or false). */
+const AT_M=80,DWELL=60e3;
+const atPlace=(g,la,ln,acc)=>dist(la,ln,g.lat,g.lng)<=AT_M+Math.min(acc||0,50);
+let arr=null,arAsked=new Map(),arG=null,arPhase='ask';
+// one fresh, high-accuracy reading; cb({la,ln,acc}) or cb(null) when there's no location
+function freshFix(cb){if(!navigator.geolocation||!S.perms.loc){cb(null);return}let done=false;const t=setTimeout(()=>{if(!done){done=true;cb(null)}},9000);
+  try{navigator.geolocation.getCurrentPosition(p=>{if(done)return;done=true;clearTimeout(t);cb({la:p.coords.latitude,ln:p.coords.longitude,acc:p.coords.accuracy})},()=>{if(done)return;done=true;clearTimeout(t);cb(null)},{enableHighAccuracy:true,timeout:8000,maximumAge:5000})}catch(_){done=true;clearTimeout(t);cb(null)}}
+function nearestPlanned(la,ln,acc){let best=null,bd=1e9;for(const g of S.ghosts){if(g.visited||!g.known||g.lat==null)continue;const d=dist(la,ln,g.lat,g.lng);if(d<bd&&atPlace(g,la,ln,acc)){bd=d;best=g}}return best}
+// every GPS fix while the app is open: you have to stay about a minute, so walking past doesn't count
+function arrivalTick(la,ln,acc){if(!S.onboarded||document.hidden||(acc&&acc>100))return;
+  for(const [id,t] of arAsked){const g=S.ghosts.find(x=>x.id===id);if(!g||g.visited||dist(la,ln,g.lat,g.lng)>300)arAsked.delete(id)}
+  const g=nearestPlanned(la,ln,acc);if(!g){arr=null;return}
+  if(!arr||arr.id!==g.id){arr={id:g.id,since:Date.now()};return}
+  if(Date.now()-arr.since>=DWELL&&!arAsked.has(g.id))askArrived(g)}
+// coming back to the app: one fresh reading, and Pon asks right away if you're at a planned stamp
+function arrivalOnOpen(){if(!S.onboarded||!S.city||!S.perms.loc)return;freshFix(f=>{if(!f)return;const g=nearestPlanned(f.la,f.ln,f.acc);if(g&&!arAsked.has(g.id))askArrived(g)})}
+let arHidden=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)arHidden=Date.now();else if(arHidden&&Date.now()-arHidden>60e3){arHidden=0;arrivalOnOpen()}});
+function arrBusy(){return ['mAsk','mGot','mTicket'].some(id=>$(id).classList.contains('on'))||stamping||$('recap').classList.contains('on')||$('opening').classList.contains('on')}
+function askArrived(g){if(arrBusy()||$('arrive').classList.contains('on'))return;arAsked.set(g.id,Date.now());arG=g;arPhase='ask';
+  const bl=S.ghosts.filter(x=>ctry(x)===ctry(g));$('arH').textContent=`Are you at ${g.name}?`;$('arP').textContent=`Say yes and I’ll check your location, then stamp it into your ${ctry(g)} book (${bl.filter(x=>x.visited).length}/${bl.length}).`;
+  $('arYes').textContent='Yes, stamp it';$('arYes').disabled=false;$('arNo').textContent='Not now';$('alert').classList.remove('on');
+  const el=$('arrive');el.classList.add('on');try{navigator.vibrate&&navigator.vibrate([60,60,60])}catch(_){}setTimeout(()=>{try{$('arYes').focus({preventScroll:true})}catch(_){}},80)}
+function closeArrive(){$('arrive').classList.remove('on');arG=null}
+$('arNo').onclick=closeArrive;
+$('arYes').onclick=lock(()=>{const g=arG;if(!g)return;
+  if(arPhase==='self'){closeArrive();stampAt(g,false);return}
+  const B=$('arYes');B.disabled=true;B.textContent='Checking your location…';
+  freshFix(f=>{B.disabled=false;if(f&&atPlace(g,f.la,f.ln,f.acc)){closeArrive();stampAt(g,true);return}
+    arPhase='self';$('arH').textContent='GPS can’t see you there';$('arP').textContent=(f?`Your location puts you about ${fmtD(dist(f.la,f.ln,g.lat,g.lng))} from ${g.name}.`:'I couldn’t get your location just now.')+' You can still stamp it as a self check-in. It stays Standard and doesn’t count for awards.';
+    B.textContent='Stamp it anyway';$('arNo').textContent='Not now'})},600);
+// open the place card and ink the stamp there, so the stamping moment plays as usual
+function stampAt(g,verified){openCard(g.id);setTimeout(()=>{if(cur===g&&!g.visited)doStamp('',verified)},RM.matches?60:420)}
 
 /* ---------- place card (saved stamp or suggested place) ---------- */
 let cur=null,curRec=null;
@@ -2644,9 +2688,13 @@ $('watch').onclick=()=>{if(cur&&/^https:\/\//.test(cur.link))window.open(cur.lin
 $('kRemove').onclick=()=>{if(!cur)return;ask('Remove this stamp?',`${cur.name} will be taken out of your ${ctry(cur)} book${cur.visited?', including the collected stamp':''}.`,'Remove',()=>{S.ghosts=S.ghosts.filter(x=>x!==cur);save();$('card').classList.remove('on');renderAll();if(curBk)renderBk();toast('Removed from your book')})};
 const hereH=lock(()=>{
   if(curRec){const g=commit({...curRec,recId:curRec.id,conf:'suggested',known:true},true);openCard(g.id);return}
-  if(!cur||cur.visited)return;const g=cur;let d=null;if(S.you&&S.youSrc==='gps')d=dist(S.you[0],S.you[1],g.lat,g.lng);
-  if(d!=null&&d>1000)ask('Are you sure you’re here?',`Your location says you’re about ${fmtD(d)} from ${g.name}. Collect it anyway?`,'Yes, collect it',doStamp,{note:true});
-  else ask(`At ${g.name}?`,'Confirm you’re there and we’ll ink the stamp into your book.','Yes, stamp it',doStamp,{note:true});
+  if(!cur||cur.visited)return;const g=cur,B=$('here');
+  const self=why=>ask('Stamp it as a self check-in?',`${why} It stays Standard and doesn’t count for awards.`,'Stamp it anyway',n=>doStamp(n,false),{note:true});
+  if(!S.perms.loc){self('Location is off, so I can’t check you’re there.');return}
+  B.disabled=true;B.textContent='Checking your location…';
+  freshFix(f=>{B.disabled=false;B.textContent='I’m here';if(cur!==g||g.visited)return;
+    if(f&&atPlace(g,f.la,f.ln,f.acc))ask(`At ${g.name}?`,'Your location checks out. Add a note if you like, and I’ll ink the stamp.','Yes, stamp it',n=>doStamp(n,true),{note:true});
+    else self(f?`Your location puts you about ${fmtD(dist(f.la,f.ln,g.lat,g.lng))} from ${g.name}.`:'I couldn’t get your location just now.')})
 },350);
 $('here').onclick=hereH;
 
@@ -2659,8 +2707,8 @@ $('askNo').onclick=()=>{$('mAsk').classList.remove('on');askCb=null};
 
 /* ---------- the stamping moment ---------- */
 let stamping=false;
-function doStamp(note){
-  const g=cur;if(!g||g.visited||stamping)return;stamping=true;const first=!S.ghosts.some(x=>x!==g&&x.visited&&x.visitedAt>=S.tripStart);g.visited=true;g.visitedAt=Date.now();const hr=new Date(g.visitedAt).getHours();g.moment=hr>=5&&hr<8?'sunrise':(hr>=21||hr<4)?'night':first?'first':null;g.note=note||'';if(!S.you||S.youSrc!=='gps'){if(g.lat!=null&&inCity(g))setYou(g.lat,g.lng,'manual')}
+function doStamp(note,verified=true){
+  const g=cur;if(!g||g.visited||stamping)return;stamping=true;g.verified=!!verified;const first=!S.ghosts.some(x=>x!==g&&x.visited&&x.visitedAt>=S.tripStart);g.visited=true;g.visitedAt=Date.now();const hr=new Date(g.visitedAt).getHours();g.moment=hr>=5&&hr<8?'sunrise':(hr>=21||hr<4)?'night':first?'first':null;g.note=note||'';if(!S.you||S.youSrc!=='gps'){if(g.lat!=null&&inCity(g))setYou(g.lat,g.lng,'manual')}
   const la=S.alerts.slice().reverse().find(a=>a.ghost===g.id&&Date.now()-a.t<36e5);if(la)la.led=true;S.coach=2;save();
   const slot=$('kSlot'),hero=$('kHero');
   hero.insertAdjacentHTML('beforeend','<svg class="tool" viewBox="0 0 48 56" aria-hidden="true"><use href="#pon"/></svg>');
@@ -2682,7 +2730,7 @@ function showGot(g){
   const rr=rarity(g),sv=stamp(g,true,rotOf(g));$('gotStamp').innerHTML=sv.includes(' class="holo"')?sv.replace(' class="holo"',' class="holo st"'):sv.replace('<svg ','<svg class="st" ');
   const RB=$('gotR');RB.className='rbadge r-'+rr;RB.textContent=rr==='common'?'':RNAME[rr];RB.hidden=rr==='common';$('mGot').classList.toggle('ultra',rr==='ultra');$('mGot').classList.toggle('epic',rr==='epic');$('gotN').hidden=!g.note;$('gotN').textContent=g.note?`“${g.note}”`:'';
   $('gotT').textContent=al.length>1&&av===al.length?`${g.area} page complete`:'Stamp collected';
-  $('gotP').textContent=`${g.name} · ${cn} book ${bv}/${bl.length}`+(al.length>1&&av<al.length?` · ${g.area} ${av}/${al.length}`:'');
+  $('gotP').textContent=`${g.name} · ${cn} book ${bv}/${bl.length}`+(g.verified===false?' · self check-in':'')+(al.length>1&&av<al.length?` · ${g.area} ${av}/${al.length}`:'');
   $('gotBook').onclick=()=>{if(!$('mGot').classList.contains('on'))return;$('mGot').classList.remove('on');$('card').classList.remove('on');openBk(cn,g.id)};
   $('gotShare').onclick=async()=>{const t=`I just collected ${g.name} in ${g.city||cn} on Itta! (${cn} book ${bv}/${bl.length})`;try{await navigator.clipboard.writeText(t);toast('Copied, ready to paste')}catch(_){toast('Couldn’t copy here')}};
   $('gotDone').onclick=()=>{if(!$('mGot').classList.contains('on'))return;$('mGot').classList.remove('on');$('card').classList.remove('on');draw()};
@@ -2757,7 +2805,7 @@ function renderBk(fresh){
   const pm='<svg viewBox="0 0 64 16" aria-hidden="true"><path d="M0 3q8-3 16 0t16 0 16 0 16 0M0 8q8-3 16 0t16 0 16 0 16 0M0 13q8-3 16 0t16 0 16 0 16 0" fill="none" stroke="#E8452C" stroke-width="1.1" opacity=".45"/></svg>';
   const empty='<button class="cell empty" data-add="1">+ Save a place to plan a stamp</button>';
   $('bkPages').innerHTML=pages.map((p,i)=>{const av=p.all.filter(g=>g.visited).length,ar=[...new Set(p.items.map(g=>g.area).filter(a=>a&&a!==p.k))],sub=ar.slice(0,3).join(' · ')+(ar.length>3?' …':'');
-    const cells=p.items.map((g,j)=>`<button class="cell ${g.visited?'got':'plan'}" data-id="${esc(g.id)}" style="animation-delay:${j*60}ms" aria-label="${esc(g.name)}, ${g.visited?'collected':'planned'}"><span class="sw">${stamp(g,g.visited,g.visited?rotOf(g):0)}</span><b>${esc(g.name)}</b><small>${g.visited?'Collected '+hhmm(g.visitedAt):'Planned'}</small>${g.visited&&rarity(g)!=='common'?`<span class="rr r-${rarity(g)}">${esc(RNAME[rarity(g)])}</span>`:''}${g.note?`<i class="nt">“${esc(g.note)}”</i>`:''}</button>`).join('');
+    const cells=p.items.map((g,j)=>`<button class="cell ${g.visited?'got':'plan'}" data-id="${esc(g.id)}" style="animation-delay:${j*60}ms" aria-label="${esc(g.name)}, ${g.visited?'collected':'planned'}"><span class="sw">${stamp(g,g.visited,g.visited?rotOf(g):0)}</span><b>${esc(g.name)}</b><small>${g.visited?'Collected '+hhmm(g.visitedAt)+(g.verified===false?' · self check-in':''):'Planned'}</small>${g.visited&&rarity(g)!=='common'?`<span class="rr r-${rarity(g)}">${esc(RNAME[rarity(g)])}</span>`:''}${g.note?`<i class="nt">“${esc(g.note)}”</i>`:''}</button>`).join('');
     return `<article class="page"><header><span class="pt">${esc(p.k)}</span>${sub?`<small>${esc(sub)}</small>`:''}<span class="pp">${av}/${p.all.length}</span></header><div class="pgrid">${cells}${p.items.length%2?empty:''}</div><footer><span>${esc(cn.toUpperCase())} · ${i+1}</span>${av?pm:''}</footer></article>`}).join('')
     ||`<article class="page"><header><span class="pt">${esc(CITY&&CITY.country===cn?CITY.name:cn)}</span><span class="pp">0/0</span></header><div class="pgrid">${empty.repeat(4)}</div><footer><span>${esc(cn.toUpperCase())} · 1</span></footer></article>`;
 }
@@ -2775,7 +2823,7 @@ let coachHidden=false;
 function coachRender(){const c=$('coach');const onMap=$('vMap').getAttribute('aria-pressed')==='true';
   if(!S.onboarded||tourOn||coachHidden||!onMap||S.coach>=2){c.hidden=true;$('msheet').style.visibility=onMap?'visible':'hidden';return}
   if(S.coach===0)c.innerHTML=`<b>Share your first reel</b><p>Saw a place on TikTok or Instagram? Tap Share, then Itta!, and it lands in your ${esc(CITY.country)} book as a planned stamp.</p><div class="r"><button class="no" data-c="later">Later</button><button class="go" data-c="try">Show me</button></div><span class="arrow" aria-hidden="true">▼</span>`;
-  else c.innerHTML=`<b>That’s a planned stamp</b><p>When you get there, open it and tap I’m here to collect it. With alerts on, we’ll nudge you when you’re close.</p><div class="r"><button class="go" data-c="done">Got it</button></div>`;
+  else c.innerHTML=`<b>That’s a planned stamp</b><p>When you get there with Itta! open, Pon asks if you’re there and checks your location, then inks it. You can also tap I’m here.</p><div class="r"><button class="go" data-c="done">Got it</button></div>`;
   c.hidden=false;$('msheet').style.visibility='hidden'}
 $('coach').onclick=e=>{const a=e.target.closest('button')?.dataset.c;if(a==='later'){coachHidden=true;coachRender()}else if(a==='try')openShare();else if(a==='done'){S.coach=2;save();coachRender()}};
 
@@ -3175,7 +3223,7 @@ function socialChanged(kind){scKinds.add(kind||'all');if(scRaf)return;scRaf=requ
   if(all||K.has('people')||K.has('pub')){const fk=friendsMutual().join(',')+'|'+(S.showFriends!==false)+'|'+(K.has('pub')?Date.now():mapFrKey.split('|')[2]);if(fk!==mapFrKey){mapFrKey=fk;if(curView==='map')draw()}}
   if(all||K.has('people')){renderFilt();checkAch()}idlePre()})}
 function schedulePub(now){if(!(DB&&ME&&S.acct))return;clearTimeout(pubT);pubT=setTimeout(async()=>{
-  const share=S.acct.share!==false;const st=share?S.ghosts.filter(g=>g.visited&&g.lat!=null).slice(-400).map(g=>({id:g.id,recId:g.recId||null,name:g.name,country:ctry(g),city:g.city||'',area:g.area||'',cat:g.cat,lat:g.lat,lng:g.lng,visitedAt:g.visitedAt,moment:g.moment||null,gold:!!g.gold,ink:g.ink})):[];
+  const share=S.acct.share!==false;const st=share?S.ghosts.filter(g=>g.visited&&g.lat!=null).slice(-400).map(g=>({id:g.id,recId:g.recId||null,name:g.name,country:ctry(g),city:g.city||'',area:g.area||'',cat:g.cat,lat:g.lat,lng:g.lng,visitedAt:g.visitedAt,moment:g.moment||null,gold:!!g.gold,ink:g.ink,verified:g.verified!==false})):[];
   const body={stamps:st,ach:Object.keys(S.ach||{}),share};const js=JSON.stringify(body);if(js===lastPub)return;try{await DB.doc('pub/'+ME).set(body);lastPub=js}catch(_){}},now?50:1500)}
 async function setLinks(list){const v=[...new Set(list)].filter(x=>x&&x!==ME).slice(0,200);LINKS={...LINKS,[ME]:v};socialChanged('people');try{await DB.doc('links/'+ME).set({friends:v})}catch(_){toast('Couldn’t update friends. Try again.')}}
 const addFriend=lock(async u=>{if(!S.acct)return;await setLinks([...(LINKS[ME]||[]),u]);toast((LINKS[u]||[]).includes(ME)?`You and ${handleOf(u)} are now friends`:`Request sent to ${handleOf(u)}`);checkAch()},600);
@@ -3390,7 +3438,7 @@ function renderTripV(){const t=tvOpen,T=TRIPS[t],B=$('tvBody');if(!T){B.innerHTM
   if(T.by!==ME){const l=document.createElement('button');l.className='link';l.textContent='Leave this trip';l.onclick=()=>ask('Leave the trip?','Your shared places and trip stamps will be hidden from the group. Your own book keeps everything.','Leave',async()=>{await tWrite(t,{left:true});sheet(null)},{no:'Stay'});f.appendChild(l)}
   else{const d=document.createElement('button');d.className='link';d.textContent='Delete this trip';d.onclick=()=>ask('Delete the trip?','It disappears for everyone. Your own stamp book keeps everything.','Delete',async()=>{try{await DB.doc('trips/'+t).delete();await DB.doc('tripme/'+t+'.'+ME).delete().catch(()=>{});const o={...TRIPS};delete o[t];TRIPS=o;sheet(null);tChanged();toast('Trip deleted')}catch(_){toast('Couldn’t delete the trip. Try again.')}},{no:'Keep it'});f.appendChild(d)}
   B.appendChild(f);requestAnimationFrame(()=>$('sTripV').scrollTop=keep)}
-function tAwards(t){const P=tPeople(t),st=tStamps(t),pl=tPlaces(t),per=u=>st.filter(s=>s.u===u),RK={ultra:3,epic:2,rare:1,common:0};
+function tAwards(t){const P=tPeople(t),st=tStamps(t),pl=tPlaces(t),per=u=>st.filter(s=>s.u===u&&s.verified!==false),RK={ultra:3,epic:2,rare:1,common:0};
   const best=(title,ic,f,fmt)=>{let top=0,who=[];for(const u of P){const v=f(u);if(v>top){top=v;who=[u]}else if(v===top&&v>0)who.push(u)}return top>0?{title,ic,who,txt:fmt(top)}:null};
   return [best('Most stamps','trophy',u=>per(u).length,n=>`${n} ${n===1?'stamp':'stamps'}`),
     best('Rarest find','gem',u=>Math.max(0,...per(u).map(s=>RK[rarity({...s,visited:true})]||0)),n=>['','A First Class stamp','A Gold Seal stamp','A Collector’s Edition stamp'][n]),
@@ -3415,7 +3463,7 @@ async function tShare(t,g,on){const m=tMe(t)||{},k=pKey(g),cur=(m.places||[]).fi
 
 /* After a stamp: add it to any trip on now in this city */
 function tStamped(g){tLast=null;if(!S.acct||!DB||!ME)return;const ts=tActive(S.city);if(!ts.length)return;
-  const e={id:g.id,recId:g.recId||null,name:g.name,cat:g.cat,area:g.area||'',lat:g.lat,lng:g.lng,visitedAt:g.visitedAt,moment:g.moment||null,gold:!!g.gold,ink:g.ink};
+  const e={id:g.id,recId:g.recId||null,name:g.name,cat:g.cat,area:g.area||'',lat:g.lat,lng:g.lng,visitedAt:g.visitedAt,moment:g.moment||null,gold:!!g.gold,ink:g.ink,verified:g.verified!==false};
   for(const t of ts){const m=tMe(t)||{};tWrite(t,{stamps:[...(m.stamps||[]).filter(s=>s.id!==g.id),e].slice(-300),steps:Math.round(S.steps||0)})}tLast={g,trips:ts}}
 function tGot(g){const W=$('gotTrip');if(!(tLast&&tLast.g===g)){W.hidden=true;return}const names=tLast.trips.map(t=>TRIPS[t].name).join(' and ');
   W.querySelector('span').textContent=ON_WEB?`Added to ${names}. Snap a quick photo for the group?`:`Added to the team book for ${names}.`;$('gotPhoto').hidden=!ON_WEB;W.hidden=false}
@@ -3609,6 +3657,7 @@ function closeTop(){
   if($('recap').classList.contains('on')){$('rClose').click();return true}
   if($('sCol').classList.contains('on')){closeCol();return true}
   if(SHEETS.some(x=>$(x).classList.contains('on'))){sheet(null);return true}
+  if($('arrive').classList.contains('on')){closeArrive();return true}
   if($('alert').classList.contains('on')){$('alert').classList.remove('on');return true}
   if($('card').classList.contains('on')){$('kClose').click();return true}
   if($('bk').classList.contains('on')){$('bkBack').click();return true}
@@ -3625,7 +3674,7 @@ function renderAll(){if(!CITY)return;renderHeader();renderFilt();routeBar();draw
 $('restart').onclick=()=>{bkKey='';DIR=null;dirReq++;if(aiAbort){aiAbort.abort();aiAbort=null}S=fresh();flush();stamping=false;bookDirty=true;alerted.clear();noted.clear();coachHidden=false;curBk=null;clearTimeout(holdT);$('recap').classList.remove('paused');['card','alert','recap','sCol','bk','mAsk','mGot','opening'].forEach(i=>$(i).classList.remove('on','go'));sheet(null);
   $('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true));view('map');stopSocial();PROF={};LINKS={};PUB={};SENDS=[];REACT={};loginRender();show('login');welcomeStart();tourOn=false;$('tour').classList.remove('on')};
 const ro=new ResizeObserver(en=>{const r=en[0].contentRect;if(r.width){vb.h=vb.w*r.height/r.width;draw()}});ro.observe(svg);
-if(S.onboarded&&S.city){setCity();show('home');requestAnimationFrame(()=>{fitCity();renderAll()});followOnOpen()}else if(S.acct||S.localOnly){openIntro();if(!S.guided)openGuide()}else{show('login');welcomeStart()}
+if(S.onboarded&&S.city){setCity();show('home');requestAnimationFrame(()=>{fitCity();renderAll()});followOnOpen();setTimeout(arrivalOnOpen,1500)}else if(S.acct||S.localOnly){openIntro();if(!S.guided)openGuide()}else{show('login');welcomeStart()}
 initCloud();
 setInterval(()=>{if(!document.hidden&&$('home').classList.contains('on')){draw();routeBar();if(!$('book').classList.contains('off'))markBook()}},60000);
 let sampleTried=false;
