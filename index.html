@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.37</title>
+<title>Itta! App v1.38</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,11 +184,22 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 .wpin{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;pointer-events:auto;display:grid;place-items:center;transition:opacity .25s;cursor:pointer;color:var(--ink)}
 .wpin .wst{display:block;transform:rotate(var(--t));filter:drop-shadow(0 3px 4px rgba(18,50,74,.28));transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
 .wpin .wst svg{display:block}
-.wpin em{position:absolute;top:39px;left:50%;transform:translateX(-50%);font:500 9.5px/1.3 "DM Mono",monospace;background:rgba(247,243,234,.9);padding:0 4px;border-radius:3px;font-style:normal;white-space:nowrap;pointer-events:none}
+.wpin em{position:absolute;top:46px;left:50%;transform:translateX(-50%);font:600 12px/1.4 "Plus Jakarta Sans",sans-serif;color:var(--ink);background:#fff;padding:1px 8px;border-radius:8px;box-shadow:0 1px 3px rgba(18,50,74,.18);font-style:normal;white-space:nowrap;pointer-events:none}
 .wpin i{position:absolute;left:50%;top:50%;height:1.2px;background:rgba(18,50,74,.5);transform-origin:0 50%;pointer-events:none;z-index:-1}
 .wpin i::after{content:"";position:absolute;right:-3px;top:-2.4px;width:6px;height:6px;border-radius:50%;background:var(--ver);box-shadow:0 0 0 1.5px #F7F3EA}
 .wpin.off{visibility:hidden}
-.compact .wpin .wst{transform:rotate(var(--t)) scale(.62)}.compact .wpin em{display:none}.compact .wpin.sel em{display:block}
+#wm.ov .wpin{display:none}
+.wmregs{position:absolute;inset:0;pointer-events:none;z-index:2}
+.wrg{position:absolute;left:0;top:0;display:none;transform-origin:0 0;min-height:52px;padding:8px 16px;margin:-26px 0 0 -60px;width:120px;border:0;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 6px 16px rgba(18,50,74,.22);pointer-events:auto;text-align:center;cursor:pointer}
+#wm.ov .wrg{display:block}
+.wrg b{display:block;font:700 15px/1.2 "Playfair Display",Georgia,serif}.wrg small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
+.wrg:active{scale:.97}.wrg:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wmstrip{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(238,242,241,0),var(--paper) 30%);transition:opacity .2s,transform .3s cubic-bezier(.2,1,.3,1)}
+#wm.picked~.wmstrip,#intro.listing .wmstrip{opacity:0;transform:translateY(30px);pointer-events:none}
+.wsh{font-size:13px;font-weight:600;color:var(--soft);padding:0 16px 8px}
+.wsr{display:flex;gap:8px;overflow-x:auto;padding:0 16px 2px;scrollbar-width:none;scroll-snap-type:x proximity}.wsr::-webkit-scrollbar{display:none}
+.wsc{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 14px 4px 8px;border:0;border-radius:14px;background:#fff;color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 1px 4px rgba(18,50,74,.14);scroll-snap-align:start}
+.wsc svg{flex:none;transform:rotate(-4deg)}.wsc:active{scale:.97}
 .wpin.dim{opacity:.45}
 .wpin.sel{z-index:3;opacity:1}.wpin.sel .wst{transform:rotate(var(--t)) translateY(-6px) scale(1.45)}
 .wpin.sel .wst svg{outline:2px solid var(--ver);outline-offset:1px}
@@ -275,7 +286,7 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
     <section class="scr" id="intro" aria-label="Where are you headed">
       <div class="wm" id="wm">
         <div class="wmin" id="wmIn"></div>
-        <div class="wmpins" id="wmPins"></div>
+        <div class="wmpins" id="wmPins"></div><div class="wmregs" id="wmRegs"></div>
         <svg class="wmfly" id="wmFly" aria-hidden="true"><path id="wmTrail" class="trail"/><path id="wmPath" class="path"/></svg>
         <div class="wmplane" id="wmPlane" aria-hidden="true"></div>
       </div>
@@ -286,6 +297,7 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
         <div class="wmreg" id="wmReg" role="group" aria-label="Regions"></div>
       </div>
       <div class="wmlist" id="wmList" hidden><div class="dl" id="dlIntro"></div></div>
+      <div class="wmstrip" id="wmStrip"><div class="wsh" id="wmStripH"></div><div class="wsr" id="wmStripR" role="list"></div></div>
       <div class="wmcard" id="wmCard" aria-live="polite"><div class="wcst" id="wcSt"></div><div class="wctx"><b id="wcName"></b><small id="wcSub"></small></div><button class="btn" id="wcGo"></button></div>
     </section>
 <style>
@@ -2021,6 +2033,7 @@ const WORLD_LAND='M281 345l6 2-1 1-3-1-3 2-3 0-8-3-6-4 9 3 2-3 3-1 1 1 3 3zM304 
 const WK=2.5,WMW=900,WMH=358,wx=ln=>(ln+180)*WK,wy=la=>(84-la)*WK;
 const REGION={'Asia':['Japan','South Korea','Thailand','Vietnam','Singapore','Indonesia','India','Australia'],'Europe':['France','Italy','United Kingdom','Spain','Portugal','Greece','Netherlands','Germany','Turkey'],'Americas':['United States','Mexico','Canada','Brazil','Peru','Ecuador'],'Africa and Middle East':['Morocco','United Arab Emirates','Israel']};
 const RBOX={'All':[-150,70,170,-46],'Asia':[68,46,156,-38],'Europe':[-11,57,31,36],'Americas':[-126,54,-36,-34],'Africa and Middle East':[-18,38,60,-34]};
+const RLABEL=r=>r==='Africa and Middle East'?'Africa & Middle East':r;
 const regionOf=cn=>Object.keys(REGION).find(r=>REGION[r].includes(cn))||'Europe';
 const cityIcon=k=>(COVER[CITIES[k].country]||[])[2]||'view';
 function cityStampSvg(k,w){const T=stampTint({country:CITIES[k].country}),h=w*1.2;return `<svg viewBox="${-w/2-1} ${-h/2-1} ${w+2} ${h+2}" width="${w+2}" height="${h+2}" aria-hidden="true">${miniStamp(w,T.sky,T.deep,cityIcon(k),'','perfM')}</svg>`}
@@ -2029,22 +2042,35 @@ function wmBuild(){if(wmBuilt)return;wmBuilt=true;
   let lat='';for(let la=60;la>=-40;la-=20)lat+=`<path d="M0 ${wy(la)}H${WMW}"/>`;
   $('wmIn').innerHTML=`<svg viewBox="0 0 ${WMW} ${WMH}" width="${WMW}" height="${WMH}" aria-hidden="true"><g fill="none" stroke="#12324A" stroke-opacity=".18" stroke-dasharray="3 5" vector-effect="non-scaling-stroke">${lat}</g><path d="${WORLD_LAND}" fill="#F7F3EA" stroke="#12324A" stroke-opacity=".55" stroke-width=".8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
   const P=$('wmPins');P.innerHTML='';for(const k of ORDER){const c=CITIES[k],b=document.createElement('button');b.type='button';b.className='wpin';b.dataset.k=k;b.style.setProperty('--t',(((k.charCodeAt(0)*7+k.length*3)%9)-4)+'deg');
-    b.setAttribute('aria-label',`${c.name}, ${c.country}`);b.innerHTML='<i></i><span class="wst">'+cityStampSvg(k,28)+'</span><em></em>';b.querySelector('em').textContent=c.name;b.onclick=e=>{e.stopPropagation();wmPick(k)};P.appendChild(b)}
-  const R=$('wmReg');R.innerHTML='';for(const r of Object.keys(RBOX)){const b=document.createElement('button');b.type='button';b.className='rchip';b.textContent=r;b.setAttribute('aria-pressed',r==='All');b.onclick=()=>{wmRegion=r;R.querySelectorAll('.rchip').forEach(x=>x.setAttribute('aria-pressed',x===b));wmGo(RBOX[r])};R.appendChild(b)}
+    b.setAttribute('aria-label',`${c.name}, ${c.country}`);b.innerHTML='<i></i><span class="wst">'+cityStampSvg(k,34)+'</span><em></em>';b.querySelector('em').textContent=c.name;b.onclick=e=>{e.stopPropagation();wmPick(k)};P.appendChild(b)}
+  const R=$('wmReg');R.innerHTML='';for(const r of Object.keys(RBOX)){const b=document.createElement('button');b.type='button';b.className='rchip';b.dataset.r=r;b.textContent=RLABEL(r);b.setAttribute('aria-pressed',r==='All');b.onclick=()=>{wmUnpick();setRegion(r)};R.appendChild(b)}
+  const G=$('wmRegs');G.innerHTML='';for(const r of Object.keys(REGION)){const n=ORDER.filter(k=>regionOf(CITIES[k].country)===r).length,b=document.createElement('button');b.type='button';b.className='wrg';b.dataset.r=r;
+    b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=RLABEL(r);b.querySelector('small').textContent=`${n} ${n===1?'city':'cities'}`;b.setAttribute('aria-label',`${RLABEL(r)}, ${n} cities`);b.onclick=e=>{e.stopPropagation();setRegion(r)};G.appendChild(b)}
   wmGestures()}
-function wmArea(){const m=$('wm').getBoundingClientRect(),top=($('wmTop').getBoundingClientRect().bottom-m.top)+14,bot=(wmSel?$('wmCard').offsetHeight+16:24);return{W:m.width,H:m.height,top,bot,ah:Math.max(80,m.height-top-bot)}}
+// one place that changes region: chips, the labels on the world view and the strip all follow it
+function setRegion(r,keepView){wmRegion=r;$('wmReg').querySelectorAll('.rchip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===r));wmStrip();if(!keepView)wmGo(RBOX[r])}
+function wmStrip(){const list=wmRegion==='All'?ORDER.slice(0,12):ORDER.filter(k=>regionOf(CITIES[k].country)===wmRegion);
+  $('wmStripH').textContent=wmRegion==='All'?'Popular cities · or tap a region':`Cities in ${RLABEL(wmRegion)}`;const R=$('wmStripR');R.innerHTML='';R.scrollLeft=0;
+  for(const k of list){const b=document.createElement('button');b.type='button';b.className='wsc';b.setAttribute('role','listitem');b.innerHTML=cityStampSvg(k,22)+'<span></span>';b.querySelector('span').textContent=CITIES[k].name;b.setAttribute('aria-label',`${CITIES[k].name}, ${CITIES[k].country}`);b.onclick=()=>wmPick(k);R.appendChild(b)}}
+function wmArea(){const m=$('wm').getBoundingClientRect(),top=($('wmTop').getBoundingClientRect().bottom-m.top)+14,bot=(wmSel?$('wmCard').offsetHeight+16:$('wmStrip').offsetHeight+20);return{W:m.width,H:m.height,top,bot,ah:Math.max(80,m.height-top-bot)}}
 function wmFit(b){const A=wmArea(),x0=wx(b[0]),y0=wy(b[1]),x1=wx(b[2]),y1=wy(b[3]),s=Math.min((A.W-36)/(x1-x0),A.ah/(y1-y0));return{s,tx:A.W/2-s*(x0+x1)/2,ty:A.top+A.ah/2-s*(y0+y1)/2}}
 function wmClamp(v){const A=wmArea(),mn=Math.max(A.W/WMW*.9,.3);v.s=Math.min(Math.max(v.s,mn),14);const w=WMW*v.s,h=WMH*v.s;
   v.tx=Math.min(Math.max(v.tx,A.W-w-A.W*.3),A.W*.3);v.ty=Math.min(Math.max(v.ty,A.H-h-A.ah*.4),A.top+A.ah*.3);return v}
 function wmGo(b,instant){const to=wmClamp(wmFit(b)),from={...WV},t0=performance.now(),D=instant||RM.matches?0:650;cancelAnimationFrame(wmAnim);
   const step=n=>{const t=D?Math.min(1,(n-t0)/D):1,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;WV={s:from.s+(to.s-from.s)*e,tx:from.tx+(to.tx-from.tx)*e,ty:from.ty+(to.ty-from.ty)*e};wmDraw();if(t<1)wmAnim=requestAnimationFrame(step)};step(t0)}
 function wmDraw(){const In=$('wmIn');In.style.transform=`translate(${WV.tx}px,${WV.ty}px) scale(${WV.s})`;
-  const A=wmArea(),pins=[...$('wmPins').children],pts=pins.map(b=>{const c=CITIES[b.dataset.k],x=WV.tx+WV.s*wx(c.lng),y=WV.ty+WV.s*wy(c.lat);return{b,x0:x,y0:y,x,y:y-(WV.s<1.1?12:22)}});
-  const sm=WV.s<1.1;$('wmPins').classList.toggle('compact',sm);const D=sm?28:46,DY=sm?32:50;for(let it=0;it<24;it++){let moved=false;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],dx=b.x-a.x,dy=b.y-a.y;
+  const A=wmArea(),pins=[...$('wmPins').children],pts=pins.map(b=>{const c=CITIES[b.dataset.k],x=WV.tx+WV.s*wx(c.lng),y=WV.ty+WV.s*wy(c.lat);return{b,x0:x,y0:y,x,y:y-26}});
+  const ov=WV.s<1.1;$('wm').classList.toggle('ov',ov);if(ov)wmRegs();const D=64,DY=62;for(let it=0;it<24;it++){let moved=false;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],dx=b.x-a.x,dy=b.y-a.y;
     if(Math.abs(dx)<D&&Math.abs(dy)<DY){moved=true;const px=(D-Math.abs(dx))/2,py=(DY-Math.abs(dy))/2;if(px<py){const sx=dx<0?-1:1;a.x-=sx*px;b.x+=sx*px}else{const sy=dy<0?-1:1;a.y-=sy*py;b.y+=sy*py}}}if(!moved)break}
   for(const p of pts){p.b.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;const i=p.b.firstChild,dx=p.x0-p.x,dy=p.y0-p.y,L=Math.hypot(dx,dy);i.style.width=L.toFixed(1)+'px';i.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
     p.b.classList.toggle('off',p.y<A.top-30||p.y>A.H+30||p.x<-40||p.x>A.W+40)}
   wmPath(false)}
+// region labels sit over their cities, nudged apart so none hides another, and kept on screen
+function wmRegs(){const A=wmArea(),P=[...$('wmRegs').children].map(b=>{const ks=ORDER.filter(k=>regionOf(CITIES[k].country)===b.dataset.r);let x=0,y=0;for(const k of ks){x+=wx(CITIES[k].lng);y+=wy(CITIES[k].lat)}return{b,x:WV.tx+WV.s*x/ks.length,y:WV.ty+WV.s*y/ks.length}});
+  const D=128,DY=62;for(let it=0;it<30;it++){let mv=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y;
+    if(Math.abs(dx)<D&&Math.abs(dy)<DY){mv=true;const px=(D-Math.abs(dx))/2,py=(DY-Math.abs(dy))/2;if(py<px){const sy=dy<0?-1:dy>0?1:(i%2?1:-1);a.y-=sy*py;b.y+=sy*py}else{const sx=dx<0?-1:1;a.x-=sx*px;b.x+=sx*px}}}
+    for(const p of P){p.x=Math.min(Math.max(p.x,68),A.W-68);p.y=Math.min(Math.max(p.y,A.top+30),A.H-A.bot-30)}if(!mv)break}
+  for(const p of P)p.b.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`}
 function wmPlaneAt(){const A=wmArea();return{x:60,y:A.H-A.bot-52}}
 function wmPath(anim){const S2=$('wmFly'),p=$('wmPath'),pl=$('wmPlane');const A=wmArea(),o=wmPlaneAt();if(!wmFlying){pl.style.transform=`translate(${o.x}px,${o.y}px) rotate(${wmSel?wmAngle(o):0}deg)`}
   S2.setAttribute('viewBox',`0 0 ${A.W} ${A.H}`);if(!wmSel){p.setAttribute('d','');return}
@@ -2053,10 +2079,11 @@ function wmPath(anim){const S2=$('wmFly'),p=$('wmPath'),pl=$('wmPlane');const A=
 const wmCtrl=(a,b)=>({x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-Math.max(40,Math.abs(b.x-a.x)*.35)});
 function wmAngle(o){const b=$('wmPins').querySelector(`[data-k="${wmSel}"]`);if(!b)return 0;const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(b.style.transform);if(!m)return 0;const c=wmCtrl(o,{x:+m[1],y:+m[2]});return Math.atan2(c.y-o.y,c.x-o.x)*180/Math.PI+90}
 let wmFlying=false,FLYFROM=null,OBC=null;
-function wmPick(k){if(wmFlying)return;wmSel=k;const c=CITIES[k],n=(PICKS[k]||[]).length;
+function wmPick(k){if(wmFlying)return;wmSel=k;const c=CITIES[k],n=(PICKS[k]||[]).length,r=regionOf(c.country),pin=$('wmPins').querySelector(`[data-k="${k}"]`),away=wmRegion!==r||$('wm').classList.contains('ov')||pin.classList.contains('off');
   $('wmPins').querySelectorAll('.wpin').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);b.classList.toggle('dim',b.dataset.k!==k)});
   $('wcSt').innerHTML=cityStampSvg(k,52);$('wcName').textContent=c.name;$('wcSub').textContent=`${c.country} · ${n} Pon’s picks`;$('wcGo').textContent=`Fly to ${c.name}`;
-  $('wmCard').classList.add('on');$('wm').classList.add('picked');(window.requestIdleCallback||setTimeout)(()=>{if(wmSel===k)OBC={cn:c.country,html:cover(c.country)}});requestAnimationFrame(()=>{wmDraw();wmPath(true)})}
+  $('wmCard').classList.add('on');$('wm').classList.add('picked');(window.requestIdleCallback||setTimeout)(()=>{if(wmSel===k)OBC={cn:c.country,html:cover(c.country)}});
+  if(away){setRegion(r);setTimeout(()=>{if(wmSel===k)wmPath(true)},RM.matches?30:680)}else requestAnimationFrame(()=>{wmDraw();wmPath(true)})}
 function wmUnpick(){if(!wmSel||wmFlying)return false;wmSel=null;$('wmPins').querySelectorAll('.wpin').forEach(b=>b.classList.remove('sel','dim'));$('wmCard').classList.remove('on');$('wm').classList.remove('picked');wmDraw();return true}
 function wmFly(){if(!wmSel||wmFlying)return;const k=wmSel,p=$('wmPath'),pl=$('wmPlane');
   const done=()=>{wmFlying=false;pickCity(k,true);setTimeout(()=>{wmUnpick();$('wmPlane').style.opacity=''},700);$('wmPlane').style.opacity=0};if(RM.matches||!p.getTotalLength()){done();return}
@@ -2065,7 +2092,7 @@ function wmFly(){if(!wmSel||wmFlying)return;const k=wmSel,p=$('wmPath'),pl=$('wm
     pl.style.transform=`translate(${a.x}px,${a.y}px) rotate(${ang}deg) scale(${1-.35*e})`;if(t<1)requestAnimationFrame(step);else{const r=$('wm').getBoundingClientRect();FLYFROM={x:r.left+a.x,y:r.top+a.y,ang,s:64*(1-.35)/126};done()}};requestAnimationFrame(step)}
 function wmGestures(){const M=$('wm'),pts=new Map();let last=null,moved=0;
   const mid=()=>{const v=[...pts.values()];return v.length>1?{x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2,d:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)}:{x:v[0].x,y:v[0].y,d:0}};
-  M.addEventListener('pointerdown',e=>{if(e.target.closest('.wpin,#wmCard,#wmTop,button'))return;M.setPointerCapture(e.pointerId);const r=M.getBoundingClientRect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});last=mid();moved=0;cancelAnimationFrame(wmAnim)});
+  M.addEventListener('pointerdown',e=>{if(e.target.closest('.wpin,.wrg,#wmCard,#wmTop,#wmStrip,button'))return;M.setPointerCapture(e.pointerId);const r=M.getBoundingClientRect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});last=mid();moved=0;cancelAnimationFrame(wmAnim)});
   M.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const r=M.getBoundingClientRect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});const m=mid();
     if(last){let s=WV.s;if(m.d&&last.d)s*=m.d/last.d;const k=s/WV.s;WV=wmClamp({s,tx:m.x-(last.x-WV.tx)*k,ty:m.y-(last.y-WV.ty)*k});moved+=Math.abs(m.x-last.x)+Math.abs(m.y-last.y);wmDraw()}last=m});
   const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);last=pts.size?mid():null;if(!pts.size&&moved<6)wmUnpick()};
@@ -2073,7 +2100,7 @@ function wmGestures(){const M=$('wm'),pts=new Map();let last=null,moved=0;
   M.addEventListener('wheel',e=>{e.preventDefault();const r=M.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=Math.exp(-e.deltaY*.0018),s=WV.s*k,kk=s/WV.s;WV=wmClamp({s,tx:x-(x-WV.tx)*kk,ty:y-(y-WV.ty)*kk});wmDraw()},{passive:false})}
 function wmList(on){wmListOn=on;if(on)$('wmList').style.paddingTop=($('wmTop').offsetHeight+4)+'px';$('wmMapB').setAttribute('aria-pressed',!on);$('wmListB').setAttribute('aria-pressed',on);$('wmList').hidden=!on;$('intro').classList.toggle('listing',on);if(on)wmUnpick()}
 function openIntro(){show('intro');wmBuild();$('wmPlane').innerHTML=planeImg(true);wmList(false);$('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true),true);wmSel=null;$('wmCard').classList.remove('on');
-  requestAnimationFrame(()=>{WV=wmClamp(wmFit(RBOX.All));wmDraw();const pl=$('wmPlane');if(!RM.matches){const o=wmPlaneAt();pl.animate([{transform:`translate(${o.x-120}px,${o.y+220}px) rotate(30deg) scale(1.4)`},{transform:`translate(${o.x}px,${o.y}px) rotate(0deg)`}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'});
+  setRegion('All',true);requestAnimationFrame(()=>{WV=wmClamp(wmFit(RBOX.All));wmDraw();const pl=$('wmPlane');if(!RM.matches){const o=wmPlaneAt();pl.animate([{transform:`translate(${o.x-120}px,${o.y+220}px) rotate(30deg) scale(1.4)`},{transform:`translate(${o.x}px,${o.y}px) rotate(0deg)`}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'});
     const T=$('wmTrail');T.setAttribute('d',`M${o.x-120} ${o.y+240}Q${o.x-80} ${o.y+60} ${o.x} ${o.y+20}`);T.animate([{opacity:0,strokeDashoffset:200},{opacity:1,strokeDashoffset:0,offset:.6},{opacity:0,strokeDashoffset:0}],{duration:1800,easing:'ease-out'})}})}
 $('wmMapB').onclick=()=>wmList(false);$('wmListB').onclick=()=>wmList(true);$('wcGo').onclick=wmFly;
 function openTrip(){$('qTrip').value='';renderSearch('',$('dlTrip'),k=>pickCity(k,false));sheet('sTrip')}
