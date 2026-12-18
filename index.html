@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.36</title>
+<title>Itta! App v1.37</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3157,7 +3157,9 @@ function welcomeStart(){const W=$('lgWel'),P=$('lgPP');if(S.onboarded||S.acct){W
     pos.forEach(([x,y,r],i)=>{const d=document.createElement('div');d.className='loose1';d.style.cssText=`--x:${x}px;--y:${y}px;--r:${r}deg;--d:${(i*.16).toFixed(2)}s`;
       d.innerHTML=`<svg viewBox="-19 -22 38 44" width="38" height="44">${miniStamp(34,PASTEL[i],PDEEP[i],WORLD_IC[i*2],VALS[i],'perfM')}</svg>`;L.appendChild(d)})}
   W.classList.remove('off');pl.classList.remove('go');void W.offsetWidth;W.classList.add('play')}
-$('welGo').onclick=lock(()=>{const W=$('lgWel'),fin=()=>{W.hidden=true;W.classList.remove('play','off');$('lgPP').hidden=false;loginRender();if(!S.guided)openGuide()};
+$('welGo').onclick=lock(()=>{const W=$('lgWel'),swap=()=>{W.hidden=true;W.classList.remove('play','off');$('lgPP').hidden=false;loginRender()},
+    // the guide fades in over the empty welcome sky first; the passport is swapped in underneath only once the guide covers it
+    fin=()=>{if(S.guided){swap();return}openGuide();setTimeout(swap,RM.matches?0:380)};
   if(RM.matches){fin();return}$('welPlane').innerHTML=planeImg(false);W.classList.add('off');welTakeoff(fin)},1200);
 // the plane takes off along its dashed trail; the trail draws itself behind the plane
 function welTakeoff(done){const pl=$('welPlane'),P=$('welTrailP'),M=$('welTrailM'),L=P.getTotalLength(),t0=performance.now(),D=1150;M.style.strokeDasharray=L;M.style.strokeDashoffset=L;
