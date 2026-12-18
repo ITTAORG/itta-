@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.35</title>
+<title>Itta! App v1.36</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,8 +129,14 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 /* welcome flight (DESIGN.md › 1) */
 .wel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px 36px;text-align:center;position:relative;overflow:hidden}
 .welsky{position:relative;width:250px;height:250px;display:grid;place-items:center}
-.welplane{width:236px;height:236px;filter:drop-shadow(0 14px 18px rgba(18,50,74,.22));}
-.welplane svg,.wmplane svg,.obplane svg{width:100%;height:100%;display:block;overflow:visible}
+.welplane{width:236px;height:236px;will-change:transform}
+.welplane .pimg,.pbase{filter:drop-shadow(0 14px 18px rgba(18,50,74,.22))}
+.pimg{width:100%;height:100%;display:block;-webkit-user-drag:none}
+.pbx{position:relative;width:100%;height:100%}.pbx>img,.ptl{position:absolute;inset:0;width:100%;height:100%}
+.pt2{position:absolute;display:block}
+.wel.play .pt2{animation:ptIn .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--d) + 1.05s);will-change:transform,opacity}
+.wel.play .pbase,.wel.play .ptop{opacity:0;animation:embIn .4s ease 1s forwards}
+.wmplane,.obplane{will-change:transform}
 .wel[hidden],#lgPP[hidden],.ponask[hidden]{display:none!important}
 .wel.play .pb{animation:embIn .4s ease 1s both;opacity:0}
 .wel.play .pt{animation:ptIn .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--d) + 1.05s);transform-box:fill-box;transform-origin:center}
@@ -141,7 +147,8 @@ button:active:not(:disabled):not(.rnav button):not(.cell){transform:scale(.97)}
 @keyframes lsIn{from{opacity:0;transform:translate(var(--x),calc(var(--y) - 70px)) rotate(var(--r))}to{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @keyframes lsGo{from{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}to{opacity:0;transform:translate(0,0) rotate(0) scale(.4)}}
 .weltrail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.weltrail #welTrailP{fill:none;stroke:var(--red);stroke-width:2.4;stroke-dasharray:5 7;stroke-linecap:round}
+.weltrail #welTrailP{fill:none;stroke:var(--red);stroke-width:2.4;stroke-dasharray:5 7;stroke-linecap:round;opacity:0}
+.wel.off #welTrailP{opacity:1}
 .welplane{position:relative;z-index:1}
 @keyframes trailIn{from{opacity:0;stroke-dashoffset:120}to{opacity:1;stroke-dashoffset:0}}
 .weltitle{font:700 56px/1 "Playfair Display",Georgia,serif;color:var(--ink);margin:20px 0 0}
@@ -1114,7 +1121,7 @@ button.prow{width:100%;border:0;background:none;text-align:left;color:var(--ink)
 .wtake{position:relative;width:200px;height:240px;margin:0 auto}
 .wtrail{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .wtrail .tp2{fill:none;stroke:#2D6FA3;stroke-width:2.4;stroke-dasharray:5 7;stroke-linecap:round}
-.wpl{position:absolute;left:40px;top:110px;width:120px;height:120px;filter:drop-shadow(0 10px 14px rgba(18,50,74,.25))}
+.wpl{position:absolute;left:40px;top:110px;width:120px;height:120px;will-change:transform}.wpl .pimg{filter:drop-shadow(0 10px 14px rgba(18,50,74,.25))}
 .wpl svg,.mtn .splane{width:100%;height:100%;display:block}
 .trace{background:#F7F3EA}
 .mtn{position:relative;margin:44px 0 6px}.mtn>svg{width:100%;display:block}
@@ -1204,8 +1211,8 @@ a.btn{display:grid;place-items:center;text-decoration:none}
 .gtrail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
 .gart .gslot,.gart .greel{z-index:1}
 .gtrail .gtp{fill:none;stroke:var(--red);stroke-width:2.4;stroke-dasharray:5 7;stroke-linecap:round}
-.gplane{position:absolute;left:-46px;top:-46px;width:92px;height:92px;z-index:4;pointer-events:none;opacity:0;filter:drop-shadow(0 8px 12px rgba(18,50,74,.25))}
-.gplane svg{width:100%;height:100%;display:block}
+.gplane{position:absolute;left:-46px;top:-46px;width:92px;height:92px;z-index:4;pointer-events:none;opacity:0;will-change:transform}
+.gplane .pimg{filter:drop-shadow(0 8px 12px rgba(18,50,74,.25))}
 /* 1: a reel turns into a planned stamp */
 .g1{display:flex;align-items:flex-end;justify-content:center;gap:28px;padding-bottom:8px}
 .greel{position:relative;flex:none;width:100px;height:172px;border-radius:18px;background:linear-gradient(160deg,#557A5C,#2f4a35 60%,#12324A);box-shadow:0 12px 26px rgba(18,50,74,.25);display:grid;place-items:center;overflow:hidden}
@@ -1477,6 +1484,18 @@ const perfMask=id=>{let c='';for(let i=0;i<=8;i++){const t=(i/8).toFixed(3);c+=`
 function stampPlane(o={}){const id='sp'+(uid++),T=planeTiles(),mine=o.mine?(S.ghosts||[]).filter(g=>g.visited).map(g=>ICON[g.cat]?g.cat:'view'):[];
   const tiles=T.map((t,i)=>`<g transform="translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.r.toFixed(0)})"><g class="pt" style="--d:${(i*.012).toFixed(3)}s">${miniStamp(t.w,PASTEL[t.c],PDEEP[t.c],mine.length?mine[i%mine.length]:WORLD_IC[t.k],VALS[t.v],id+'m')}</g></g>`).join('');
   return `<svg class="splane" viewBox="-8 -8 216 216" ${o.label?`role="img" aria-label="${esc(o.label)}"`:'aria-hidden="true"'}><defs><clipPath id="${id}c"><path d="${PLANE_P}"/></clipPath>${perfMask(id+'m')}</defs><path class="pb" d="${PLANE_P}" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><g clip-path="url(#${id}c)">${tiles}</g><path class="pb" d="${PLANE_P}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`}
+// Moving planes use the drawing as a single image: the browser rasterises it once, so flights stay smooth on slow phones.
+const PIMG={},svgData=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+function planeSrc(mine){const key=mine?'m:'+(S.ghosts||[]).filter(g=>g.visited).map(g=>g.cat).join(','):'g';return PIMG[key]||(PIMG[key]=svgData(stampPlane({mine})))}
+// decode an image ahead of time so showing it later doesn't stall a frame
+const warmImg=src=>{try{const i=new Image();i.src=src;i.decode&&i.decode().catch(()=>{})}catch(_){}};
+const planeImg=(mine,cls='')=>`<img class="pimg${cls?' '+cls:''}" src="${planeSrc(mine)}" alt="" draggable="false" decoding="sync">`;
+// The welcome assembly: each stamp tile is its own small image on its own layer, clipped to the plane's outline,
+// so dozens of tiles can drop in without redrawing the whole drawing every frame.
+function planeBuild(el,size){const T=planeTiles(),k=size/216,clip=PLANE_P.replace(/\d+(\.\d+)?/g,n=>((+n+8)*k).toFixed(1)),sil=w=>svgData(`<svg viewBox="-8 -8 216 216"><path d="${PLANE_P}" fill="${w?'#fff':'none'}" stroke="#fff" stroke-width="${w?7:2.2}" stroke-linejoin="round"/></svg>`);
+  const tiles=T.map((t,i)=>{const w=t.w,h=w*1.2,px=(w+2)*k,py=(h+2)*k,src=svgData(`<svg viewBox="${-w/2-1} ${-h/2-1} ${w+2} ${h+2}"><defs>${perfMask('m')}</defs>${miniStamp(w,PASTEL[t.c],PDEEP[t.c],WORLD_IC[t.k],VALS[t.v],'m')}</svg>`);
+    return `<img class="pt2" src="${src}" alt="" style="left:${((t.x+8)*k-px/2).toFixed(1)}px;top:${((t.y+8)*k-py/2).toFixed(1)}px;width:${px.toFixed(1)}px;height:${py.toFixed(1)}px;rotate:${t.r.toFixed(0)}deg;--d:${(i*.012).toFixed(3)}s">`}).join('');
+  el.innerHTML=`<div class="pbx" role="img" aria-label="A plane made of stamps"><img class="pbase" src="${sil(true)}" alt=""><div class="ptl" style="clip-path:path('${clip}')">${tiles}</div><img class="ptop" src="${sil(false)}" alt=""></div>`}
 const planeEmblem=(x,y,sz,fill)=>`<path transform="translate(${x} ${y}) scale(${(sz/200).toFixed(4)})" d="${PLANE_P}" fill="${fill}"/>`;
 
 /* ---------- book covers (DESIGN.md › 3. Book opening › Cover system) ----------
@@ -2033,11 +2052,11 @@ function wmPath(anim){const S2=$('wmFly'),p=$('wmPath'),pl=$('wmPlane');const A=
   p.setAttribute('d',`M${o.x} ${o.y}Q${c.x} ${c.y} ${tx} ${ty}`);if(anim&&!RM.matches){const L=p.getTotalLength();p.style.transition='none';p.animate([{strokeDashoffset:L,opacity:0},{strokeDashoffset:0,opacity:1}],{duration:600,easing:'ease-out'})}}
 const wmCtrl=(a,b)=>({x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-Math.max(40,Math.abs(b.x-a.x)*.35)});
 function wmAngle(o){const b=$('wmPins').querySelector(`[data-k="${wmSel}"]`);if(!b)return 0;const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(b.style.transform);if(!m)return 0;const c=wmCtrl(o,{x:+m[1],y:+m[2]});return Math.atan2(c.y-o.y,c.x-o.x)*180/Math.PI+90}
-let wmFlying=false,FLYFROM=null;
+let wmFlying=false,FLYFROM=null,OBC=null;
 function wmPick(k){if(wmFlying)return;wmSel=k;const c=CITIES[k],n=(PICKS[k]||[]).length;
   $('wmPins').querySelectorAll('.wpin').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);b.classList.toggle('dim',b.dataset.k!==k)});
   $('wcSt').innerHTML=cityStampSvg(k,52);$('wcName').textContent=c.name;$('wcSub').textContent=`${c.country} · ${n} Pon’s picks`;$('wcGo').textContent=`Fly to ${c.name}`;
-  $('wmCard').classList.add('on');$('wm').classList.add('picked');requestAnimationFrame(()=>{wmDraw();wmPath(true)})}
+  $('wmCard').classList.add('on');$('wm').classList.add('picked');(window.requestIdleCallback||setTimeout)(()=>{if(wmSel===k)OBC={cn:c.country,html:cover(c.country)}});requestAnimationFrame(()=>{wmDraw();wmPath(true)})}
 function wmUnpick(){if(!wmSel||wmFlying)return false;wmSel=null;$('wmPins').querySelectorAll('.wpin').forEach(b=>b.classList.remove('sel','dim'));$('wmCard').classList.remove('on');$('wm').classList.remove('picked');wmDraw();return true}
 function wmFly(){if(!wmSel||wmFlying)return;const k=wmSel,p=$('wmPath'),pl=$('wmPlane');
   const done=()=>{wmFlying=false;pickCity(k,true);setTimeout(()=>{wmUnpick();$('wmPlane').style.opacity=''},700);$('wmPlane').style.opacity=0};if(RM.matches||!p.getTotalLength()){done();return}
@@ -2053,7 +2072,7 @@ function wmGestures(){const M=$('wm'),pts=new Map();let last=null,moved=0;
   M.addEventListener('pointerup',up);M.addEventListener('pointercancel',up);
   M.addEventListener('wheel',e=>{e.preventDefault();const r=M.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=Math.exp(-e.deltaY*.0018),s=WV.s*k,kk=s/WV.s;WV=wmClamp({s,tx:x-(x-WV.tx)*kk,ty:y-(y-WV.ty)*kk});wmDraw()},{passive:false})}
 function wmList(on){wmListOn=on;if(on)$('wmList').style.paddingTop=($('wmTop').offsetHeight+4)+'px';$('wmMapB').setAttribute('aria-pressed',!on);$('wmListB').setAttribute('aria-pressed',on);$('wmList').hidden=!on;$('intro').classList.toggle('listing',on);if(on)wmUnpick()}
-function openIntro(){show('intro');wmBuild();$('wmPlane').innerHTML=stampPlane({mine:true});wmList(false);$('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true),true);wmSel=null;$('wmCard').classList.remove('on');
+function openIntro(){show('intro');wmBuild();$('wmPlane').innerHTML=planeImg(true);wmList(false);$('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true),true);wmSel=null;$('wmCard').classList.remove('on');
   requestAnimationFrame(()=>{WV=wmClamp(wmFit(RBOX.All));wmDraw();const pl=$('wmPlane');if(!RM.matches){const o=wmPlaneAt();pl.animate([{transform:`translate(${o.x-120}px,${o.y+220}px) rotate(30deg) scale(1.4)`},{transform:`translate(${o.x}px,${o.y}px) rotate(0deg)`}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'});
     const T=$('wmTrail');T.setAttribute('d',`M${o.x-120} ${o.y+240}Q${o.x-80} ${o.y+60} ${o.x} ${o.y+20}`);T.animate([{opacity:0,strokeDashoffset:200},{opacity:1,strokeDashoffset:0,offset:.6},{opacity:0,strokeDashoffset:0}],{duration:1800,easing:'ease-out'})}})}
 $('wmMapB').onclick=()=>wmList(false);$('wmListB').onclick=()=>wmList(true);$('wcGo').onclick=wmFly;
@@ -2061,12 +2080,13 @@ function openTrip(){$('qTrip').value='';renderSearch('',$('dlTrip'),k=>pickCity(
 $('cityB').onclick=openTrip;
 
 function pickCity(k,fromIntro){
-  const prev=S.city;S.city=k;S.route=null;if(prev!==k){S.tripStart=Date.now();S.walked=0;S.steps=0;DIR=null}save();setCity();
-  if(fromIntro){playOpening()}else{sheet(null);renderAll();toast(`Trip set to ${CITY.name} · your ${CITY.country} book is open`)}
+  const prev=S.city;S.city=k;S.route=null;if(prev!==k){S.tripStart=Date.now();S.walked=0;S.steps=0;DIR=null}save();
+  // from the world map, the book opens first and the city map is built once the plane has landed, so the flight stays smooth
+  if(fromIntro){CITY=CITIES[S.city]||CITIES.tokyo;cityPending=true;playOpening();setTimeout(ensureCity,1500);return}setCity();if(false){}else{sheet(null);renderAll();toast(`Trip set to ${CITY.name} · your ${CITY.country} book is open`)}
 }
 function playOpening(){
   const O=$('opening'),cn=CITY.country,mine=S.ghosts.filter(g=>ctry(g)===cn),v=mine.filter(g=>g.visited).length,tot=mine.length||(PICKS[S.city]||[]).length;
-  $('obCover').innerHTML=cover(cn);$('obPlane').innerHTML=stampPlane({mine:true});$('obCity').textContent=CITY.name;$('obCount').textContent=`${v} / ${tot}`;$('obCountry').textContent=cn.toUpperCase()+' · PAGE 1';
+  $('obCover').innerHTML=OBC&&OBC.cn===cn?OBC.html:cover(cn);OBC=null;$('obPlane').innerHTML=planeImg(true);$('obCity').textContent=CITY.name;$('obCount').textContent=`${v} / ${tot}`;$('obCountry').textContent=cn.toUpperCase()+' · PAGE 1';
   $('obSlots').innerHTML=Array.from({length:Math.min(6,Math.max(3,tot))},(_,i)=>`<i style="animation-delay:${(1.9+i*.07).toFixed(2)}s"></i>`).join('');
   $('obArr').innerHTML=`<svg viewBox="0 0 100 100"><g fill="none" stroke="#E8452C" stroke-width="2.6"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="35" stroke-width="1"/></g><g fill="#E8452C" text-anchor="middle" font-family="DM Mono,monospace"><text x="50" y="40" font-size="9" letter-spacing="2">ARRIVED</text><text x="50" y="57" font-size="${CITY.name.length>9?8:10}" font-weight="500">${esc(CITY.name.toUpperCase())}</text><text x="50" y="71" font-size="7.5">${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}).toUpperCase()}</text></g></svg>`;
   const first=!S.onboarded;$('obPon').hidden=!first;$('obNo').hidden=!first;$('obText').hidden=first;$('obGo').textContent=first?'Yes, turn them on':'Continue';$('obGo').disabled=false;
@@ -2085,7 +2105,7 @@ function obFlight(from){const pl=$('obPlane'),O=$('opening'),B=O.querySelector('
     let a=Math.atan2(dy,dx)*180/Math.PI+90;a=((a+180)%360+360)%360-180;a*=1-Math.max(0,(e-.7)/.3);
     pl.style.opacity=1;pl.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(1)}deg) scale(${(s0+(se-s0)*e+.3*Math.sin(Math.PI*e)).toFixed(3)})`;
     if(t<1)obRaf=requestAnimationFrame(step);else{O.classList.add('landed');setTimeout(()=>pl.style.opacity=0,120)}};obRaf=requestAnimationFrame(step)}
-const leaveOpening=()=>{$('opening').classList.remove('on','go');if(S.onboarded){show('home');requestAnimationFrame(()=>{fitCity();renderAll()})}else finishOnboarding()};
+const leaveOpening=()=>{ensureCity();$('opening').classList.remove('on','go');if(S.onboarded){show('home');requestAnimationFrame(()=>{fitCity();renderAll()})}else finishOnboarding()};
 // Pon asks once, right after the first book opens: alerts first (needs the tap), then location. Never blocking.
 $('obGo').onclick=lock(()=>{if(S.onboarded){leaveOpening();return}const B=$('obGo');B.disabled=true;B.textContent='One moment…';
   let n=Promise.resolve();try{if(window.Notification&&Notification.requestPermission)n=Promise.resolve(Notification.requestPermission()).catch(()=>{})}catch(_){}
@@ -2130,7 +2150,8 @@ const U=(x,y)=>[C0.lat-y*UPM/110540,C0.lng+x*UPM/KX()];
 const inCity=g=>g.lat!=null&&dist(g.lat,g.lng,C0.lat,C0.lng)<120000;
 const svg=$('map');let vb={x:-410,y:-410,w:820,h:820},BASE='',LABELS=[];
 const mapRect=()=>svg.parentElement.getBoundingClientRect();
-function setCity(){CITY=CITIES[S.city]||CITIES.tokyo;C0={lat:CITY.lat,lng:CITY.lng};LABELS=cityLabels();BASE=buildBase();baseKey=''}
+let cityPending=false;const ensureCity=()=>{if(cityPending){cityPending=false;setCity()}};
+function setCity(){cityPending=false;CITY=CITIES[S.city]||CITIES.tokyo;C0={lat:CITY.lat,lng:CITY.lng};LABELS=cityLabels();BASE=buildBase();baseKey=''}
 function cityLabels(){if(CITY.full)return TOKYO_LABELS.map(([n,a,b])=>({n,lat:a,lng:b}));const m=new Map();for(const r of RECS[S.city]||[]){if(!m.has(r.area))m.set(r.area,{n:r.area,lat:0,lng:0,k:0});const o=m.get(r.area);o.lat+=r.lat;o.lng+=r.lng;o.k++}return [...m.values()].map(o=>({n:o.n,lat:o.lat/o.k,lng:o.lng/o.k}))}
 const pts=a=>a.map(([la,lo])=>P(la,lo).map(v=>v.toFixed(0)).join(' ')).join(' L');
 function buildBase(){
@@ -2843,10 +2864,10 @@ function personality(R){const n=R.trip.length,steps=Math.round(S.steps||0),perDa
   c.sort((a,b)=>b[0]-a[0]);return[c[0][1],c[0][2]]}
 const RKN={common:0,rare:1,epic:2,ultra:3};
 const byRarity=list=>list.slice().sort((a,b)=>RKN[rarity(b)]-RKN[rarity(a)]||b.visitedAt-a.visitedAt);
-function planeSvg(cls,mine=true){return stampPlane({mine}).replace('<svg class="splane"',`<svg class="splane ${cls}"`)}
+function planeSvg(cls,mine=true){return planeImg(mine,'splane'+(cls?' '+cls:''))}
 function traceFly(list){let h=traceSVG(list);if(!h)return'';const m=/<path class="tl" d="([^"]+)"/.exec(h),vb=/viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+)/.exec(h);if(!m||!vb||RM.matches)return h;
   const w=+vb[3],sz=w/7,dur=Math.max(1.2,(list.length-1)*.55);
-  const pl=planeSvg('').replace('<svg class="splane "',`<svg class="splane" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}"`);
+  const pl=`<image href="${planeSrc(true)}" x="${-sz/2}" y="${-sz/2}" width="${sz}" height="${sz}"/>`;
   return h.replace('</svg></div>',`<g opacity="0"><set attributeName="opacity" to="1" begin=".5s" fill="freeze"/><g transform="rotate(90)">${pl}</g><animateMotion dur="${dur}s" begin=".5s" fill="freeze" rotate="auto" path="${m[1]}"/></g></svg></div>`)}
 const WT_P='M100 170C100 100 118 30 170 -160';
 // move a plane along an svg path (same coordinates as its box), nose following the path; the dashed trail draws itself behind it
@@ -3129,13 +3150,15 @@ async function loginRender(){
 }
 /* ---------- welcome flight and passport (DESIGN.md › 1) ---------- */
 function welcomeStart(){const W=$('lgWel'),P=$('lgPP');if(S.onboarded||S.acct){W.hidden=true;P.hidden=false;return}
-  W.hidden=false;P.hidden=true;const pl=$('welPlane');if(!pl.firstChild)pl.innerHTML=stampPlane({label:'A plane made of stamps'});
+  W.hidden=false;P.hidden=true;const pl=$('welPlane');pl.style.transform='';if(RM.matches)pl.innerHTML=planeImg(false);else planeBuild(pl,236);
+  // get the guide ready while the plane assembles, so it opens without a stall
+  setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{try{guideArt();warmImg(planeSrc(false))}catch(_){}}),2600);
   const L=$('welLoose');L.innerHTML='';if(!RM.matches){const pos=[[-120,-150,-14],[110,-170,12],[-140,40,9],[130,30,-10],[-30,-200,4],[20,120,-8]];
     pos.forEach(([x,y,r],i)=>{const d=document.createElement('div');d.className='loose1';d.style.cssText=`--x:${x}px;--y:${y}px;--r:${r}deg;--d:${(i*.16).toFixed(2)}s`;
       d.innerHTML=`<svg viewBox="-19 -22 38 44" width="38" height="44">${miniStamp(34,PASTEL[i],PDEEP[i],WORLD_IC[i*2],VALS[i],'perfM')}</svg>`;L.appendChild(d)})}
   W.classList.remove('off');pl.classList.remove('go');void W.offsetWidth;W.classList.add('play')}
 $('welGo').onclick=lock(()=>{const W=$('lgWel'),fin=()=>{W.hidden=true;W.classList.remove('play','off');$('lgPP').hidden=false;loginRender();if(!S.guided)openGuide()};
-  if(RM.matches){fin();return}W.classList.add('off');welTakeoff(fin)},1200);
+  if(RM.matches){fin();return}$('welPlane').innerHTML=planeImg(false);W.classList.add('off');welTakeoff(fin)},1200);
 // the plane takes off along its dashed trail; the trail draws itself behind the plane
 function welTakeoff(done){const pl=$('welPlane'),P=$('welTrailP'),M=$('welTrailM'),L=P.getTotalLength(),t0=performance.now(),D=1150;M.style.strokeDasharray=L;M.style.strokeDashoffset=L;
   const step=n=>{const t=Math.min(1,(n-t0)/D),e=t*t*(1.6-.6*t),a=P.getPointAtLength(L*e),b=P.getPointAtLength(Math.min(L,L*e+4)),c=P.getPointAtLength(Math.max(0,L*e-4)),ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+90;
@@ -3586,7 +3609,7 @@ function guideArt(){if(GS.dataset.built)return;GS.dataset.built='1';const t=RECS
   const pon='<svg class="gpon" viewBox="0 0 48 56" aria-hidden="true"><use href="#pon"/></svg>';
   $('ga1').innerHTML=`<div class="greel"><span class="gplay">▶</span><i></i><i></i><span class="gsh">Share → Itta!</span></div><div class="gslot perf">${stamp(t[1],false,0)}</div>${pon}`;
   $('ga2').innerHTML=`<div class="gslot perf big"><div class="gpl">${stamp(t[0],false,0)}</div><div class="gink">${stamp(ink(t[0]),true,-6)}</div></div><div class="gpop">Itta!</div><svg class="gtool" viewBox="0 0 48 56" aria-hidden="true"><use href="#pon"/></svg>`;
-  for(const a of [$('ga1'),$('ga2')])a.insertAdjacentHTML('beforeend','<svg class="gtrail" aria-hidden="true"><path class="gtp"/></svg><div class="gplane">'+stampPlane({mine:false})+'</div>')}
+  for(const a of [$('ga1'),$('ga2')])a.insertAdjacentHTML('beforeend','<svg class="gtrail" aria-hidden="true"><path class="gtp"/></svg><div class="gplane">'+planeImg(false)+'</div>')}
 // slide 1: the plane flies in over the reel and drops the planned stamp; slide 2: it flies over the stamp before Pon inks it
 function gFly(i){const A=GS.children[i]?.querySelector('.gart');if(!A)return;const W=A.clientWidth,H=A.clientHeight,sv=A.querySelector('.gtrail'),P=A.querySelector('.gtp'),pl=A.querySelector('.gplane');
   sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const ar=A.getBoundingClientRect(),sr=A.querySelector('.gslot').getBoundingClientRect(),ex=sr.left-ar.left+sr.width/2,ey=sr.top-ar.top+sr.height*.45;
