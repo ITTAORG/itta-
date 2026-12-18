@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Itta! App v1.34</title>
+<title>Itta! App v1.35</title>
 <meta name="claude:search" content="A phone-app prototype for a travel stamp-collecting app. You pick where you are headed, a country stamp book opens, and places you save from video reels become planned stamps that you collect by checking in, with a stamping animation. Reels that show several places list them all so you can pick some or all. New users get a short swipeable welcome guide and a spotlight tour of the home screen. Includes a city map, suggested places, opening hours, collections, saves along your route and a story-style trip recap, in coral, cream and sage like a paper passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1200,80 +1200,55 @@ a.btn{display:grid;place-items:center;text-decoration:none}
 .perf{background:radial-gradient(circle at 5px 5px,var(--paper) 3.2px,transparent 3.8px) -5px -5px/10px 10px,#fff;box-shadow:0 8px 20px rgba(18,50,74,.18)}
 .perf::before{content:"";position:absolute;inset:5px;background:#fff;border:1px solid #E3EAEC}
 @keyframes gpop{from{opacity:0;transform:scale(.5) translateY(20px)}to{opacity:1;transform:none}}
-/* 1: Pon and a few stamps */
-.g1 .gpon{position:absolute;left:50%;top:50%;margin:-64px 0 0 -55px;z-index:2}
-.gs.on .g1 .gpon{animation:gbob 2.6s ease-in-out 3}
-@keyframes gbob{50%{transform:translateY(-10px)}}
-.gorb{position:absolute;width:88px;height:88px;padding:8px;opacity:0}
-.gorb svg{position:relative;width:100%;height:100%;display:block}
-.gorb.o0{left:2%;top:2%;rotate:-10deg}.gorb.o1{right:2%;top:8%;rotate:8deg}.gorb.o2{left:8%;bottom:0;rotate:7deg}.gorb.o3{right:6%;bottom:4%;rotate:-6deg}
-.gs.on .gorb{animation:gpop .55s cubic-bezier(.2,1.4,.4,1) forwards}
-.gs.on .gorb.o1{animation-delay:.12s}.gs.on .gorb.o2{animation-delay:.24s}.gs.on .gorb.o3{animation-delay:.36s}
-/* 2: reel becomes a planned stamp */
-.g2{display:flex;align-items:center;justify-content:center;gap:10px}
-.greel{position:relative;flex:none;width:104px;height:180px;border-radius:18px;background:linear-gradient(160deg,#557A5C,#2f4a35 60%,#E8452C);box-shadow:0 12px 26px rgba(18,50,74,.25);display:grid;place-items:center;overflow:hidden}
-.greel .gplay{color:#fff;font-size:26px;opacity:.9}
+/* the stamp plane flies through both slides on a dashed trail (drawn behind it) */
+.gtrail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.gart .gslot,.gart .greel{z-index:1}
+.gtrail .gtp{fill:none;stroke:var(--red);stroke-width:2.4;stroke-dasharray:5 7;stroke-linecap:round}
+.gplane{position:absolute;left:-46px;top:-46px;width:92px;height:92px;z-index:4;pointer-events:none;opacity:0;filter:drop-shadow(0 8px 12px rgba(18,50,74,.25))}
+.gplane svg{width:100%;height:100%;display:block}
+/* 1: a reel turns into a planned stamp */
+.g1{display:flex;align-items:flex-end;justify-content:center;gap:28px;padding-bottom:8px}
+.greel{position:relative;flex:none;width:100px;height:172px;border-radius:18px;background:linear-gradient(160deg,#557A5C,#2f4a35 60%,#12324A);box-shadow:0 12px 26px rgba(18,50,74,.25);display:grid;place-items:center;overflow:hidden}
+.greel .gplay{color:#fff;font-size:24px;opacity:.9}
 .greel i{position:absolute;left:12px;height:6px;border-radius:3px;background:rgba(255,255,255,.7)}
-.greel i:nth-of-type(1){bottom:46px;width:66px}.greel i:nth-of-type(2){bottom:36px;width:44px;opacity:.6}
-.gsh{position:absolute;left:7px;right:7px;bottom:8px;background:#EEF2F1;color:var(--red);font-weight:600;font-size:11px;text-align:center;border-radius:9px;padding:4px 0}
-.gs.on .gsh{animation:gtap 1.6s ease-in-out .4s 3}
+.greel i:nth-of-type(1){bottom:44px;width:64px}.greel i:nth-of-type(2){bottom:34px;width:44px;opacity:.6}
+.gsh{position:absolute;left:8px;right:8px;bottom:8px;background:#EEF2F1;color:var(--red);font-weight:600;font-size:11px;text-align:center;border-radius:8px;padding:4px 0}
+.gs.on .gsh{animation:gtap 1.2s ease-in-out .2s 2}
 @keyframes gtap{0%,60%,100%{transform:none}30%{transform:scale(.9)}}
-.garrow{width:40px;flex:none}
-.gs.on .garrow path{animation:gdash .9s linear 4}
-@keyframes gdash{to{stroke-dashoffset:-10}}
-.gslot{position:relative;flex:none;width:112px;aspect-ratio:1;padding:10px}
+.gslot{position:relative;flex:none;width:124px;aspect-ratio:1;padding:10px}
 .gslot svg{position:relative;width:100%;height:100%;display:block}
-.gs.on .g2 .gslot{animation:gpop .55s cubic-bezier(.2,1.4,.4,1) .7s both}
-/* 3: the stamping moment */
-.g3{display:grid;place-items:center}
+.g1 .gslot{opacity:0}
+.gs.on .g1 .gslot{animation:gpop .55s cubic-bezier(.2,1.4,.4,1) 1.05s forwards}
+.gpon{position:absolute;width:54px;height:63px;z-index:3}
+.g1 .gpon{right:calc(50% - 172px);bottom:0;opacity:0}
+.gs.on .g1 .gpon{animation:gpop .5s cubic-bezier(.2,1.4,.4,1) 1.45s forwards}
+@keyframes gpop{from{opacity:0;transform:scale(.5) translateY(20px)}to{opacity:1;transform:none}}
+/* 2: Pon stamps it */
+.g2{display:grid;place-items:center}
 .gslot.big{width:190px}
 .gslot.big>div{position:absolute;inset:14px}
 .gink{opacity:0}
-.gs.on .gink{animation:gland .5s cubic-bezier(.3,1.6,.5,1) 1.05s forwards}
+.gs.on .gink{animation:gland .5s cubic-bezier(.3,1.6,.5,1) 1.75s forwards}
 @keyframes gland{0%{opacity:0;transform:scale(1.3)}60%{opacity:1;transform:scale(.95)}100%{opacity:1;transform:none}}
-.gs.on .gpl{animation:gfade .2s linear 1.3s forwards}
+.gs.on .gpl{animation:gfade .2s linear 2s forwards}
 @keyframes gfade{to{opacity:0}}
 .gtool{position:absolute;left:50%;top:50%;width:70px;height:82px;margin:-41px 0 0 -35px;opacity:0;z-index:3;pointer-events:none}
-.gs.on .gtool{animation:gtool 1.4s cubic-bezier(.5,0,.3,1) .4s forwards}
+.gs.on .gtool{animation:gtool 1.4s cubic-bezier(.5,0,.3,1) 1.1s forwards}
 @keyframes gtool{0%{transform:translateY(-150px);opacity:0}15%{opacity:1}45%{transform:translateY(-8px)}52%{transform:translateY(-2px) scaleY(.86)}62%{transform:translateY(-14px)}100%{transform:translateY(-190px);opacity:0}}
-.gpop{position:absolute;top:4%;right:6%;font:700 38px "Playfair Display",Georgia,serif;color:var(--red);opacity:0;rotate:-8deg}
-.gs.on .gpop{animation:gpopt .6s cubic-bezier(.2,1.5,.4,1) 1.15s forwards}
+.gpop{position:absolute;top:6%;right:8%;font:600 40px Caveat,cursive;color:var(--ver);opacity:0;rotate:-8deg}
+.gs.on .gpop{animation:gpopt .6s cubic-bezier(.2,1.5,.4,1) 1.85s forwards}
 @keyframes gpopt{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
-/* 4: a book per country */
-.gcov{position:absolute;width:112px;top:50%;left:50%;margin:-82px 0 0 -56px;opacity:0}
-.gcov svg{width:100%;display:block;border-radius:6px;box-shadow:0 14px 26px rgba(18,50,74,.28)}
-.gcov.c0{--x:-74px;--r:-12deg}.gcov.c1{--x:0px;--r:0deg;z-index:2}.gcov.c2{--x:74px;--r:12deg}
-.gs.on .gcov{animation:gfan .7s cubic-bezier(.2,1.2,.4,1) forwards}
-.gs.on .gcov.c0{animation-delay:.15s}.gs.on .gcov.c2{animation-delay:.3s}
-@keyframes gfan{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateX(var(--x)) rotate(var(--r))}}
-@media(prefers-reduced-motion:reduce){.gorb,.gink,.gpop{opacity:1}.gpl,.gtool{opacity:0}.gcov{opacity:1;transform:translateX(var(--x)) rotate(var(--r))}}
-/* home tour: spotlight + tip */
-#tour{position:absolute;inset:0;z-index:18;display:none}
-#tour.on{display:block}
-.thole{position:absolute;border-radius:18px;box-shadow:0 0 0 2000px rgba(14,30,44,.66);transition:left .35s cubic-bezier(.2,.9,.3,1),top .35s cubic-bezier(.2,.9,.3,1),width .35s cubic-bezier(.2,.9,.3,1),height .35s cubic-bezier(.2,.9,.3,1),border-radius .35s;pointer-events:none}
-.thole::after{content:"";position:absolute;inset:-4px;border:2.5px solid var(--red);border-radius:inherit;animation:tring 1.6s ease-out 3}
-@keyframes tring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
-.ttip{position:absolute;left:14px;right:14px;background:var(--paper);color:var(--ink);border-radius:20px;padding:16px 16px 12px;box-shadow:0 16px 40px rgba(20,12,8,.4);transition:top .35s cubic-bezier(.2,.9,.3,1)}
-.ttip small{display:block;font-weight:600;font-size:12px;letter-spacing:.06em;color:var(--red);margin-bottom:2px}
-.ttip b{display:block;font:700 21px "Playfair Display",Georgia,serif}
-.ttip p{margin:4px 0 12px;font-weight:600;color:var(--soft);font-size:15px}
-.ttip .r{display:flex;gap:8px}
-.ttip button{min-height:44px;border:0;border-radius:12px;font-weight:600;padding:0 16px}
-.ttip .go{flex:1;background:var(--red);color:#fff}.ttip .no{background:var(--chip);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.g1 .gslot,.g1 .gpon,.gink,.gpop{opacity:1}.gpl,.gtool{opacity:0}}
 </style>
     <!-- FIRST-TIME GUIDE -->
     <section id="guide" aria-label="How Itta! works" aria-roledescription="carousel">
       <div class="gtop"><div class="brand"><svg width="22" height="26" aria-hidden="true"><use href="#pon"/></svg>Itta!</div><button class="gskip" id="gSkip">Skip</button></div>
       <div class="gslides" id="gSlides" tabindex="0">
-        <article class="gs" aria-label="1 of 4"><div class="gart g1" id="ga1" aria-hidden="true"></div><h2 class="h1">Welcome to Itta!</h2><p>“Itta!” is Japanese for <b>“I went!”</b>. Turn the places you save into stamps you actually go and collect.</p></article>
-        <article class="gs" aria-label="2 of 4"><div class="gart g2" id="ga2" aria-hidden="true"></div><h2 class="h1">Save places from reels</h2><p>Spot somewhere on TikTok or Instagram? Tap <b>Share → Itta!</b>, or paste the link with the <b>+</b> button. It lands in your book as a <b>planned stamp</b>.</p></article>
-        <article class="gs" aria-label="3 of 4"><div class="gart g3" id="ga3" aria-hidden="true"></div><h2 class="h1">Go there, stamp it</h2><p>When you arrive with Itta! open, Pon asks if you’re there and checks your location before inking the stamp. You can also tap <b>I’m here</b>. Go at sunrise or after dark for rarer stamps.</p></article>
-        <article class="gs" aria-label="4 of 4"><div class="gart g4" id="ga4" aria-hidden="true"></div><h2 class="h1">A book for every country</h2><p>Fill the pages, finish whole areas, then end your trip for a <b>recap</b> you can share with friends.</p></article>
+        <article class="gs" aria-label="1 of 2"><div class="gart g1" id="ga1" aria-hidden="true"></div><h2 class="h1">Save it from a reel</h2><p>Share a TikTok or Instagram reel to <b>Itta!</b>, or paste the link with <b>+</b>. Pon turns the place into a <b>planned stamp</b>.</p></article>
+        <article class="gs" aria-label="2 of 2"><div class="gart g2" id="ga2" aria-hidden="true"></div><h2 class="h1">Go there, get the stamp</h2><p>When you arrive, Pon checks you’re really there and inks the stamp into your country’s book. End a trip for a recap to share.</p></article>
       </div>
-      <div class="gfoot"><div class="gdots" id="gDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button class="btn" id="gNext">Next</button></div>
+      <div class="gfoot"><div class="gdots" id="gDots" aria-hidden="true"><i></i><i></i></div><button class="btn" id="gNext">Next</button></div>
     </section>
-    <!-- HOME TOUR -->
-    <div id="tour"><div class="thole" id="tHole"></div><div class="ttip" id="tTip" role="dialog" aria-modal="true" aria-labelledby="tT" aria-live="polite"><small id="tN"></small><b id="tT"></b><p id="tP"></p><div class="r"><button class="no" id="tSkip">Skip tour</button><button class="go" id="tNext">Next</button></div></div></div>
     <div class="toast" id="toast" role="status"></div>
   </div></div>
 </div>
@@ -1930,7 +1905,7 @@ const TOKYO_LABELS=[['Shinjuku',35.6896,139.7006],['Shibuya',35.658,139.7016],['
 /* ---------- state (kept in this browser only) ---------- */
 const KEY='itta-app-v1';
 let S=load()||fresh();
-if(S.onboarded){if(S.guided==null)S.guided=true;if(S.toured==null)S.toured=true}
+if(S.onboarded){if(S.guided==null)S.guided=true}
 function fresh(){return{onboarded:false,city:null,perms:{loc:false,notif:false},ghosts:[],collections:[],filter:'all',showIdeas:true,route:null,you:null,youSrc:null,walked:0,steps:0,tripStart:Date.now(),alerts:[],coach:0,guided:false,toured:false}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.ghosts?s:null}catch(_){return null}}
 let saveT=0,noSave=false;
@@ -2146,7 +2121,7 @@ function askLocation(done){
   let finished=false;const t=setTimeout(()=>{if(!finished){finished=true;fail()}},9000);
   try{navigator.geolocation.getCurrentPosition(p=>{if(finished)return;finished=true;clearTimeout(t);S.perms.loc=true;save();setYou(p.coords.latitude,p.coords.longitude,'gps',p.coords.accuracy);startWatch();done(true)},()=>{if(finished)return;finished=true;clearTimeout(t);fail()},{enableHighAccuracy:true,timeout:8000})}catch(_){finished=true;clearTimeout(t);fail()}
 }
-const finishOnboarding=()=>{S.onboarded=true;if(!S.toured)tourOn=true;save();show('home');requestAnimationFrame(()=>{fitCity();renderAll();if(tourOn)setTimeout(startTour,450)})};
+const finishOnboarding=()=>{S.onboarded=true;save();show('home');requestAnimationFrame(()=>{fitCity();renderAll()})};
 
 /* ---------- map ---------- */
 const UPM=10,KX=()=>111320*Math.cos(C0.lat*Math.PI/180);
@@ -2821,7 +2796,7 @@ $('miniBk').onclick=()=>openBk(CITY.country);
 /* ---------- coach marks ---------- */
 let coachHidden=false;
 function coachRender(){const c=$('coach');const onMap=$('vMap').getAttribute('aria-pressed')==='true';
-  if(!S.onboarded||tourOn||coachHidden||!onMap||S.coach>=2){c.hidden=true;$('msheet').style.visibility=onMap?'visible':'hidden';return}
+  if(!S.onboarded||coachHidden||!onMap||S.coach>=2){c.hidden=true;$('msheet').style.visibility=onMap?'visible':'hidden';return}
   if(S.coach===0)c.innerHTML=`<b>Share your first reel</b><p>Saw a place on TikTok or Instagram? Tap Share, then Itta!, and it lands in your ${esc(CITY.country)} book as a planned stamp.</p><div class="r"><button class="no" data-c="later">Later</button><button class="go" data-c="try">Show me</button></div><span class="arrow" aria-hidden="true">▼</span>`;
   else c.innerHTML=`<b>That’s a planned stamp</b><p>When you get there with Itta! open, Pon asks if you’re there and checks your location, then inks it. You can also tap I’m here.</p><div class="r"><button class="go" data-c="done">Got it</button></div>`;
   c.hidden=false;$('msheet').style.visibility='hidden'}
@@ -3590,7 +3565,7 @@ function renderMe(force){
   set.appendChild(setRow('Nearby alerts','When a planned stamp is close and open',toggle(S.perms.notif,v=>{S.perms.notif=v;save()},'Nearby alerts')));
   const lr=setRow('Location',S.perms.loc?'On, used live, never stored':'Off · check in with “I’m here”','button');lr.onclick=()=>askLocation(ok=>{toast(ok?'Location is on':'Location isn’t available here');renderMe()});set.appendChild(lr);
   const tr=setRow('Change destination',CITY?`Now: ${CITY.name}, ${CITY.country}`:'', 'button');tr.onclick=()=>{view('map');openTrip()};set.appendChild(tr);
-  const gr=setRow('Replay the guide','The welcome slides and a quick tour of the app','button');gr.onclick=()=>{view('map');openGuide(()=>setTimeout(startTour,300))};set.appendChild(gr);
+  const gr=setRow('Replay the guide','The two welcome slides','button');gr.onclick=()=>{view('map');openGuide()};set.appendChild(gr);
   if(ON_WEB&&S.acct){const has=sbHasPw(),pr=setRow(has?'Change password':'Set a password',has?`For logging in as @${S.acct.username}`:'So you can log in on another phone','button'),pf=document.createElement('form');
     pf.className='card2';pf.hidden=true;pf.style.margin='6px 0';pf.innerHTML='<label class="f" for="mePw">New password</label><div class="uin"><input id="mePw" type="password" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></div><div class="msg" role="status"></div><button class="btn" type="submit">Save password</button>';
     pr.onclick=()=>{pf.hidden=!pf.hidden;if(!pf.hidden)setTimeout(()=>{try{pf.querySelector('input').focus()}catch(_){}},50)};
@@ -3607,13 +3582,19 @@ async function deleteAll(){if(S.acct&&DB&&ME){const un=S.acct.username;try{await
 
 /* ---------- first-time guide ---------- */
 const GS=$('gSlides');let gDone=null,gI=0,gLockT=0,gRaf=0;
-function guideArt(){if(GS.dataset.built)return;GS.dataset.built='1';const t=RECS.tokyo,p=RECS.paris,r=RECS.rome;
-  const ink=(g,i,m)=>({...g,visited:true,visitedAt:Date.now()-i*864e5*20,ink:INK[i%INK.length],moment:m||null});
-  $('ga1').innerHTML='<svg class="gpon" width="110" height="128" aria-hidden="true"><use href="#pon"/></svg>'+[ink(t[3],0),ink(p[2],1,'night'),ink(r[0],2),ink(t[4],3)].map((g,i)=>`<div class="gorb perf o${i}">${stamp(g,true,0)}</div>`).join('');
-  $('ga2').innerHTML=`<div class="greel"><span class="gplay">▶</span><i></i><i></i><span class="gsh">Share → Itta!</span></div><svg class="garrow" viewBox="0 0 60 20" aria-hidden="true"><path d="M2 10h48M42 3l9 7-9 7" fill="none" stroke="#E8452C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/></svg><div class="gslot perf">${stamp(t[1],false,0)}</div>`;
-  $('ga3').innerHTML=`<div class="gslot perf big"><div class="gpl">${stamp(t[0],false,0)}</div><div class="gink">${stamp(ink(t[0],0),true,-6)}</div></div><div class="gpop">Itta!</div><svg class="gtool" viewBox="0 0 48 56" aria-hidden="true"><use href="#pon"/></svg>`;
-  $('ga4').innerHTML=['Italy','Japan','France'].map((c,i)=>`<div class="gcov c${i}">${cover(c)}</div>`).join('')}
-function gSet(i){gI=i;[...GS.children].forEach((s,k)=>{s.classList.toggle('on',k===i);s.setAttribute('aria-hidden',String(k!==i))});[...$('gDots').children].forEach((d,k)=>d.classList.toggle('cur',k===i));const last=i===GS.children.length-1;$('gNext').textContent=last?'Let’s go':'Next';$('gSkip').style.visibility=last?'hidden':'visible'}
+function guideArt(){if(GS.dataset.built)return;GS.dataset.built='1';const t=RECS.tokyo,ink=g=>({...g,visited:true,visitedAt:Date.now(),ink:INK[0]});
+  const pon='<svg class="gpon" viewBox="0 0 48 56" aria-hidden="true"><use href="#pon"/></svg>';
+  $('ga1').innerHTML=`<div class="greel"><span class="gplay">▶</span><i></i><i></i><span class="gsh">Share → Itta!</span></div><div class="gslot perf">${stamp(t[1],false,0)}</div>${pon}`;
+  $('ga2').innerHTML=`<div class="gslot perf big"><div class="gpl">${stamp(t[0],false,0)}</div><div class="gink">${stamp(ink(t[0]),true,-6)}</div></div><div class="gpop">Itta!</div><svg class="gtool" viewBox="0 0 48 56" aria-hidden="true"><use href="#pon"/></svg>`;
+  for(const a of [$('ga1'),$('ga2')])a.insertAdjacentHTML('beforeend','<svg class="gtrail" aria-hidden="true"><path class="gtp"/></svg><div class="gplane">'+stampPlane({mine:false})+'</div>')}
+// slide 1: the plane flies in over the reel and drops the planned stamp; slide 2: it flies over the stamp before Pon inks it
+function gFly(i){const A=GS.children[i]?.querySelector('.gart');if(!A)return;const W=A.clientWidth,H=A.clientHeight,sv=A.querySelector('.gtrail'),P=A.querySelector('.gtp'),pl=A.querySelector('.gplane');
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const ar=A.getBoundingClientRect(),sr=A.querySelector('.gslot').getBoundingClientRect(),ex=sr.left-ar.left+sr.width/2,ey=sr.top-ar.top+sr.height*.45;
+  const d=i===0?`M-60 ${H*.1}C${W*.18} ${H*-.04} ${ex-30} ${ey-120} ${ex} ${ey}`:`M-50 ${H*.72}C${W*.1} ${H*.1} ${W*.5} ${H*-.1} ${W+70} ${H*-.16}`;
+  P.setAttribute('d',d);if(RM.matches){pl.style.opacity=0;P.style.opacity=1;return}
+  const D=i===0?1150:1300;P.animate([{opacity:0,strokeDashoffset:60},{opacity:1,strokeDashoffset:0}],{duration:D,easing:'ease-in',fill:'forwards'});
+  pl.style.opacity=1;flyAlong(pl,P,null,0,0,i===0?1150:1300,()=>{if(i===0){pl.animate([{opacity:1},{opacity:0,transform:pl.style.transform+' scale(.4)'}],{duration:260,fill:'forwards'})}},i===0?.25:.1)}
+function gSet(i){gI=i;[...GS.children].forEach((s,k)=>{s.classList.toggle('on',k===i);s.setAttribute('aria-hidden',String(k!==i))});[...$('gDots').children].forEach((d,k)=>d.classList.toggle('cur',k===i));const last=i===GS.children.length-1;$('gNext').textContent=last?'Let’s go':'Next';$('gSkip').style.visibility=last?'hidden':'visible';requestAnimationFrame(()=>gFly(i))}
 function gGo(i){i=Math.max(0,Math.min(GS.children.length-1,i));gLockT=performance.now()+650;GS.scrollTo({left:i*GS.clientWidth,behavior:RM.matches?'auto':'smooth'});gSet(i)}
 GS.addEventListener('scroll',()=>{if(performance.now()<gLockT)return;cancelAnimationFrame(gRaf);gRaf=requestAnimationFrame(()=>{const i=Math.round(GS.scrollLeft/Math.max(GS.clientWidth,1));if(i!==gI)gSet(i)})});
 function openGuide(done){guideArt();gDone=done||null;$('guide').classList.add('on');GS.scrollLeft=0;gSet(0);setTimeout(()=>{try{$('gNext').focus({preventScroll:true})}catch(_){}},80)}
@@ -3622,34 +3603,12 @@ $('gNext').onclick=()=>{if(gI>=GS.children.length-1)closeGuide();else gGo(gI+1)}
 $('gSkip').onclick=closeGuide;
 document.addEventListener('keydown',e=>{if(!$('guide').classList.contains('on'))return;if(e.key==='ArrowRight'){e.preventDefault();gGo(gI+1)}else if(e.key==='ArrowLeft'){e.preventDefault();gGo(gI-1)}});
 
-/* ---------- home tour: spotlight on the main controls ---------- */
-var tourOn=false,tI=0;
-const TOUR=[
- {el:()=>$('cityB'),t:'Your trip',p:'This is where you’re headed. Tap it any time to switch cities and open another country’s book.'},
- {el:()=>document.querySelector('#home .view'),pad:-8,inside:true,t:'Your city map',p:'Dashed pins are your planned stamps. Pins with a little + are ideas: tap one to save it. Long-press anywhere to mark where you are.'},
- {el:()=>$('msheet'),pad:0,t:'Your saves',p:'Pull this up to see every place you saved, nearest first. Plan my day lets Pon pick a walking route.'},
- {el:()=>$('share'),round:true,t:'Save a reel',p:'Tap + to paste a TikTok or Instagram link, or try an example reel to see how it works.'},
- {el:()=>$('miniBk'),t:'Your stamp book',p:'How many stamps you’ve collected in this country. Tap it to flip through the pages.'},
- {el:()=>$('vBook'),t:'Book tab',p:'Ideas for this city, all your country books, and End trip for a story-style recap.'},
- {el:()=>$('vFriends'),t:'Friends',p:'Add friends to see where they’ve been, react to their stamps and send them places.'}];
-function tourPlace(){if(!tourOn)return;const s=TOUR[tI],el=s.el();if(!el){tourNext();return}const A=$('app').getBoundingClientRect(),r=el.getBoundingClientRect(),pad=s.pad??6;
-  const x=r.left-A.left-pad,y=r.top-A.top-pad,w=r.width+pad*2,h=r.height+pad*2;
-  Object.assign($('tHole').style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:s.round?'50%':'18px'});
-  $('tN').textContent=`${tI+1} OF ${TOUR.length}`;$('tT').textContent=s.t;$('tP').textContent=s.p;$('tNext').textContent=tI===TOUR.length-1?'Start exploring':'Next';$('tSkip').hidden=tI===TOUR.length-1;
-  const T=$('tTip'),th=T.offsetHeight;let top;if(s.inside)top=y+h-th-14;else if(y+h+14+th<A.height-8)top=y+h+14;else top=Math.max(12,y-th-14);T.style.top=top+'px'}
-function startTour(){if(!$('home').classList.contains('on')){tourOn=false;return}view('map');sheet(null);tourOn=true;tI=0;coachRender();$('tour').classList.add('on');requestAnimationFrame(()=>{tourPlace();try{$('tNext').focus({preventScroll:true})}catch(_){}})}
-function tourNext(){if(tI<TOUR.length-1){tI++;tourPlace()}else endTour()}
-function endTour(){tourOn=false;S.toured=true;save();$('tour').classList.remove('on');coachRender()}
-$('tNext').onclick=e=>{e.stopPropagation();tourNext()};$('tSkip').onclick=e=>{e.stopPropagation();endTour()};
-$('tour').addEventListener('click',e=>{if(!e.target.closest('.ttip'))tourNext()});
-addEventListener('resize',()=>{if(tourOn)tourPlace()});
 
 /* ---------- keyboard ---------- */
 function closeTop(){
   if($('intro').classList.contains('on')&&wmUnpick())return true;
   if($('cam').classList.contains('on')){closeCam();return true}
   if($('guide').classList.contains('on')){closeGuide();return true}
-  if(tourOn){endTour();return true}
   if($('mTicket').classList.contains('on')){closeTicket();return true}
   if($('mAsk').classList.contains('on')){$('askNo').click();return true}
   if($('mGot').classList.contains('on')){$('gotDone').click();return true}
@@ -3672,7 +3631,7 @@ let bookDirty=true;
 function markBook(){bookDirty=true;if(!$('book').classList.contains('off'))renderBook()}
 function renderAll(){if(!CITY)return;renderHeader();renderFilt();routeBar();draw();markBook();coachRender();checkAch();if(curView==='me')renderMe()}
 $('restart').onclick=()=>{bkKey='';DIR=null;dirReq++;if(aiAbort){aiAbort.abort();aiAbort=null}S=fresh();flush();stamping=false;bookDirty=true;alerted.clear();noted.clear();coachHidden=false;curBk=null;clearTimeout(holdT);$('recap').classList.remove('paused');['card','alert','recap','sCol','bk','mAsk','mGot','opening'].forEach(i=>$(i).classList.remove('on','go'));sheet(null);
-  $('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true));view('map');stopSocial();PROF={};LINKS={};PUB={};SENDS=[];REACT={};loginRender();show('login');welcomeStart();tourOn=false;$('tour').classList.remove('on')};
+  $('qIntro').value='';renderSearch('',$('dlIntro'),k=>pickCity(k,true));view('map');stopSocial();PROF={};LINKS={};PUB={};SENDS=[];REACT={};loginRender();show('login');welcomeStart()};
 const ro=new ResizeObserver(en=>{const r=en[0].contentRect;if(r.width){vb.h=vb.w*r.height/r.width;draw()}});ro.observe(svg);
 if(S.onboarded&&S.city){setCity();show('home');requestAnimationFrame(()=>{fitCity();renderAll()});followOnOpen();setTimeout(arrivalOnOpen,1500)}else if(S.acct||S.localOnly){openIntro();if(!S.guided)openGuide()}else{show('login');welcomeStart()}
 initCloud();
